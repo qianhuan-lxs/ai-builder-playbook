@@ -61,7 +61,7 @@
 
 ## F. 建模库对照
 
-行业数据建模库（`schema-library`，索引见其 README）把专题落到真实项目上。对照入口：
+行业数据建模库（`skills/playbook-data-modeling/SKILL.md`）把专题落到真实项目上。对照入口：
 
 | 想看的专题 | 可对照的项目卡片 |
 | --- | --- |

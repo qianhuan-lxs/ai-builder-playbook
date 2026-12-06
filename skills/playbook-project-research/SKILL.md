@@ -13,7 +13,7 @@ description: 拆解一个陌生项目或开源仓库，以及做竞品 / 技术�
 | --- | --- |
 | A. 手上有代码，要搞清它怎么做的、为什么这么做、能学什么或改什么 | 拆解 → `references/teardown-method.md` |
 | B. 要做一个决策（选型、借鉴哪家的做法、自建还是采购），需要外部证据 | 调研 → `references/competitor-research.md` |
-| C. 想学某个行业的数据表建模 | 拆解的「建模」分支 → `references/teardown-method.md` 第 7 节，先看 `schema-library/README.md` 里已有的卡片 |
+| C. 想学某个行业的数据表建模 | 拆解的「建模」分支 → `references/teardown-method.md` 第 7 节，先看行业数据建模库技能 `skills/playbook-data-modeling/SKILL.md` 里已有的卡片 |
 | D. 「看看别人怎么做的，再决定我们怎么做」 | 先按 B 定共同维度，再对自己的仓库做一次 A 作为现状审计 |
 
 ## 拆解的工作流

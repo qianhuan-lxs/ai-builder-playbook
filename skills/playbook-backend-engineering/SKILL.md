@@ -13,7 +13,7 @@ description: 后端/服务端工程手册：API 设计、分层与依赖方向�
 
 1. **先定规模与一致性要求，再选方案**：读写路径分别是什么？峰值 QPS 与数据量多少？延迟目标？必须强一致还是可接受最终一致？这一步的答案决定后面所有选择——不要拿「高并发」方案套小流量系统，也不要为单机系统预先引入分布式组件。
 2. **分层、依赖方向、API 合同** → `references/layering-and-api-contract.md`：模块怎么拆、依赖往哪指、统一响应信封与 HTTP status 怎么定、OpenAPI 怎么维护。
-3. **建模** → 先过 `references/data-modeling-checklist.md`（主键、索引、软删除、审计列、租户列、幂等键、状态机、引用保护）；要看成熟项目怎么建表，查仓库的行业数据建模库 `schema-library/`：先在它的跨项目对照里找模式，再读对应行业的卡片。
+3. **建模** → 先过 `references/data-modeling-checklist.md`（主键、索引、软删除、审计列、租户列、幂等键、状态机、引用保护）；要看成熟项目怎么建表，查行业数据建模库技能 `skills/playbook-data-modeling/SKILL.md`：先在它的跨项目对照里找模式，再读对应行业的卡片。
 4. **事务与锁** → `references/transactions-and-locks.md`：事务边界、行锁 + 锁内重校验 + 条件更新、乐观锁、死锁预防、隔离级别与 MVCC、schema 迁移账本、SQLite/PostgreSQL 双方言。
 5. **命中经典问题** → 对应 classic 文件：登录/SSO → `references/classic-sso-oauth.md`；排行榜 → `references/classic-leaderboard.md`；秒杀 → `references/classic-seckill.md`；Feed/IM → `references/classic-feed-and-im.md`；任务队列 → `references/classic-task-queue.md`；工作流/Saga/Outbox → `references/classic-workflow-saga-outbox.md`；计费 → `references/classic-billing-ledger.md`；多租户 → `references/classic-multi-tenant.md`；分布式锁/幂等 → `references/classic-distributed-lock-and-idempotency.md`；唯一 ID/限流 → `references/classic-unique-id-and-rate-limiting.md`。
 6. **可迁移的工程模式**（租约、冻结-结算、收件箱、准入限流等）→ `references/patterns-catalog.md`。

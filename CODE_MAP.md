@@ -47,6 +47,7 @@
 | --- | --- |
 | 模块怎么分层、依赖往哪指、统一响应与错误码怎么定 | `skills/playbook-backend-engineering/references/layering-and-api-contract.md` |
 | 建表或改表前的检查清单 | `skills/playbook-backend-engineering/references/data-modeling-checklist.md` |
+| 建表时想看某个行业的成熟项目怎么建模 | `skills/playbook-data-modeling/SKILL.md`（行业数据建模库） |
 | 事务边界、行锁、乐观锁、死锁预防、迁移账本 | `skills/playbook-backend-engineering/references/transactions-and-locks.md` |
 | 登录态、SSO、OAuth / OIDC，以及身份系统的表 | `skills/playbook-backend-engineering/references/classic-sso-oauth.md` |
 | 多租户隔离与租户上下文 | `skills/playbook-backend-engineering/references/classic-multi-tenant.md` |
@@ -152,7 +153,10 @@
 
 ## 行业数据建模库
 
+技能入口是 `skills/playbook-data-modeling/SKILL.md`，里面按建模问题、行业和下钻层次写了读法。
+
 | 我要解决 | 读 |
 | --- | --- |
-| 设计某类业务的表，想先看成熟项目怎么建 | `schema-library/README.md` 的卡片索引 |
-| 同一类建模问题（多租户、乐观锁、账本、历史版本、自定义字段……）在不同行业怎么解 | `schema-library/patterns-across-projects.md` |
+| 设计某类业务的表，想先看成熟项目怎么建 | `skills/playbook-data-modeling/SKILL.md` 的卡片索引 |
+| 同一类建模问题（多租户、乐观锁、账本、历史版本、自定义字段……）在不同行业怎么解 | `skills/playbook-data-modeling/references/patterns-across-projects.md` |
+| 要往建模库里加一个项目，或修改卡片、全景、深读 | `skills/playbook-data-modeling/references/library-guide.md` |

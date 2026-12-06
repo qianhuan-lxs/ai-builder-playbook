@@ -4,7 +4,7 @@
 
 ## 1. 仓库是什么
 
-一套用 Agent Skills 格式写的个人工程手册：把「设计 / 前端 / 服务端 / 架构与部署 / 数据与实验 / 设计模式 / AI coding / 代码瘦身 / 严谨模式 / 项目调研」沉淀成可被 Agent 按需加载的技能，同时是一份可读、可核对的知识库。
+一套用 Agent Skills 格式写的个人工程手册：把「设计 / 前端 / 服务端 / 架构与部署 / 数据与实验 / 设计模式 / AI coding / 代码瘦身 / 严谨模式 / 项目调研 / 行业数据建模」沉淀成可被 Agent 按需加载的技能，同时是一份可读、可核对的知识库。
 
 所有改动都要服务两个硬性目标之一：
 
@@ -18,25 +18,26 @@
 | `skills/<name>/SKILL.md` | 技能入口：只写「何时用 → 判断流程 → 该读哪个 reference」。不堆细节 |
 | `skills/<name>/references/` | 按主题拆的参考文档，Agent 需要时才读。一个文件只讲一个主题 |
 | `skills/<name>/assets/` | 模板（AGENTS.md、ADR、代码地图等），供直接复制使用 |
-| `schema-library/cards/` | 行业数据建模库：各行业优秀开源项目的数据表建模、性能与数据库优化拆解。每张卡片带 `路径:行号`，并声明基于哪个 commit |
-| `schema-library/detail/<项目>/` | 卡片的细读，目录名与卡片文件名同名。`object-map.md` 是该项目全部业务表的全景，其余文件是按子域展开的深读。卡片里必须有链接指向它们 |
-| `schema-library/patterns-across-projects.md` | 跨项目对照：同一类建模问题，不同行业的项目分别怎么解。由脚本生成，不手改 |
+| `skills/playbook-data-modeling/references/cards/` | 行业数据建模库：各行业优秀开源项目的数据表建模、性能与数据库优化拆解。每张卡片带 `路径:行号`，并声明基于哪个 commit |
+| `skills/playbook-data-modeling/references/detail/<项目>/` | 卡片的细读，目录名与卡片文件名同名。`object-map.md` 是该项目全部业务表的全景，其余文件是按子域展开的深读。卡片里必须有链接指向它们 |
+| `skills/playbook-data-modeling/references/patterns-across-projects.md` | 跨项目对照：同一类建模问题，不同行业的项目分别怎么解。由脚本生成，不手改 |
+| `skills/playbook-data-modeling/references/library-guide.md` | 建模库指南：读卡片的约定、卡片 / 全景 / 深读的编写规格、维护流程、覆盖范围 |
 | `CODE_MAP.md` | 「我要解决什么问题 → 读哪个文件」的查找表，人和 Agent 共用 |
 | `scripts/check-skills.mjs` | 结构、内链、引用完整性检查；`--urls` 额外检查外链 |
-| `scripts/build-pattern-index.mjs` | 汇总各卡片的模式，生成跨项目对照与卡片索引；`--check` 校验索引是否最新 |
+| `scripts/build-pattern-index.mjs` | 汇总各卡片的模式，生成跨项目对照，并刷新建模库技能入口里的卡片索引；`--check` 校验索引是否最新 |
 | `skills/playbook-project-research/scripts/` | 拆解工具：只读快照下载、提交历史导出、`路径:行号` 引用审计 |
 
-依赖方向只有一条：`SKILL.md` → `references/` / `assets/`。指向别的技能时一律指向对方的 `SKILL.md` 或技能目录，不指到对方 `references/` 里的内部文件——技能可能被单独安装。唯一的例外是 AI coding、严谨模式、代码瘦身：后两个是从 AI coding 拆出来的，参考文件直接引用它的参考文件和模板，这三个要整组安装。
+依赖方向：`SKILL.md` → 自己的 `references/` / `assets/`。技能可能被单独安装，所以技能入口（`SKILL.md`）指向别的技能时，只指向对方的 `SKILL.md` 或技能目录；参考文件可以引用别的技能的内部文件，但要写成仓库相对路径（`skills/<name>/references/...`），让读者知道那是另一个技能的文件。例外是 AI coding、严谨模式、代码瘦身：它们是从一个技能拆出来的，入口之间也直接引用彼此的参考文件，要整组安装。两个技能的参考文件来回引用得多了，说明它们该合并，或者该在 README 的「怎么用」里注明要一起安装。
 
-路径写法：技能内部文件写相对技能根目录的路径（`references/xxx.md`）；仓库根的文档写相对仓库根的路径（`skills/...`、`schema-library/...`）。检查脚本按这两种规则解析。引用外部仓库（被拆解的项目、pstack、deepseek-harness 等）的文件时，把能区分的仓库前缀放进反引号里（`pstack/skills/tdd/SKILL.md`、`.agents/notes/...`），否则外部仓库里恰好同名的 `scripts/`、`skills/` 目录会被当成本仓库文件报错。
+路径写法：技能内部文件写相对技能根目录的路径（`references/xxx.md`）；仓库根的文档写相对仓库根的路径（`skills/...`）。检查脚本按这两种规则解析。引用外部仓库（被拆解的项目、pstack、deepseek-harness 等）的文件时，把能区分的仓库前缀放进反引号里（`pstack/skills/tdd/SKILL.md`、`.agents/notes/...`），否则外部仓库里恰好同名的 `scripts/`、`skills/` 目录会被当成本仓库文件报错。
 
 本仓库只收可复用的通用知识。针对某个项目的学习笔记、拆解和实测记录放在别的仓库；这里的做法可以引用公开项目的代码作证据（`路径:行号` + commit），但不收录项目专属的整篇拆解。
 
 ## 3. 写作规范
 
-- **证据分级**：在 reference 和 `schema-library/` 的卡片、细读里，事实性论断后用 `[n]` 指向文末 `## 来源`。来源条目写成 `- [1] [doc] …` 或 `1. [doc] …`，类型标签有：`[doc]` 官方文档、`[paper]` 论文、`[oss]` 开源仓库（写许可证和路径）、`[book]` 书、`[exp]` 可复现实验（写步骤）、`[case]` 本仓库的案例拆解。没有来源的判断以「判断：」开头，表明是作者观点。
+- **证据分级**：在 `references/` 里（含建模库的卡片、全景与深读），事实性论断后用 `[n]` 指向文末 `## 来源`。来源条目写成 `- [1] [doc] …` 或 `1. [doc] …`，类型标签有：`[doc]` 官方文档、`[paper]` 论文、`[oss]` 开源仓库（写许可证和路径）、`[book]` 书、`[exp]` 可复现实验（写步骤）、`[case]` 本仓库的案例拆解。没有来源的判断以「判断：」开头，表明是作者观点。
 - **代码位置**：写成 `路径:行号`。行号只对文件开头声明的 commit 有效，必须对着带行号的原文数出来，不估：引用一段结构体时，范围是 `type X struct {` 到它对应的 `}`。写完用 `skills/playbook-project-research/scripts/audit-citations.mjs` 对着本地快照核一遍。
-- **索引类文件**：建模库的 README 和以 `-index.md` 结尾的资源索引本身是链接清单，不要求 `## 来源`，但每个链接都要打开核实过；本机打不开的放进文内的「未核实」小节，由持续集成里的外链检查兜底。
+- **约定与索引类文件**：建模库的 `skills/playbook-data-modeling/references/library-guide.md`、生成物 `patterns-across-projects.md`，以及以 `-index.md` 结尾的资源索引，本身是撰写约定或链接清单，不要求 `## 来源`，但每个链接都要打开核实过；本机打不开的放进文内的「未核实」小节，由持续集成里的外链检查兜底。
 - **原创**：用自己的话写。可以短句引用并注明出处，不搬运文章、书籍或付费专栏的正文、图表、PDF；引用专栏或书籍只写名称与作者，作为延伸阅读。
 - **不编造**：URL、行号、star 数、许可证、版本号必须核实过才写；没核实就写「未核实」或删掉。
 - **语言**：中文为主，术语、代码、命令保留英文。读者是有后端经验的工程师：先讲问题与取舍，再讲操作。
@@ -53,7 +54,7 @@
 1. 在 `CODE_MAP.md` 找到主题归属；没有合适位置就先讨论，不新建顶层目录。
 2. 核实来源（打开链接、读代码），再写内容。
 3. 新文件要在对应 `SKILL.md` 或同目录其他文件里挂上链接，否则 Agent 找不到它。
-4. 运行 `node scripts/check-skills.mjs`，错误清零；改动涉及外链时加 `--urls`。改动了 `schema-library/` 的卡片或细读、且本地有对应快照时，再跑一次引用审计 `node skills/playbook-project-research/scripts/audit-citations.mjs <目录> <快照根>`。
+4. 运行 `node scripts/check-skills.mjs`，错误清零；改动涉及外链时加 `--urls`。改动了建模库（`skills/playbook-data-modeling/references/`）的卡片或细读时，运行 `node scripts/build-pattern-index.mjs` 更新入口里的卡片索引；本地有对应快照时再跑一次引用审计 `node skills/playbook-project-research/scripts/audit-citations.mjs <目录> <快照根>`。
 5. 在 `CHANGELOG.md` 的「未发布」下加一行。
 
 内容过期时（上游代码、文档版本变化）：直接更新对应条目和来源，不要在旁边追加「注意已过期」——读者要的是当前正确的说法。

@@ -1,14 +1,18 @@
 #!/usr/bin/env node
-// 汇总 schema-library/cards/*.md 的「可迁移的建模模式」，生成跨项目对照，并刷新 README 的卡片索引。
+// 汇总建模库 cards/*.md 的「可迁移的建模模式」，生成跨项目对照，并刷新技能入口里的卡片索引。
 // 用法：
 //   node scripts/build-pattern-index.mjs           生成 / 更新
 //   node scripts/build-pattern-index.mjs --check  只校验（卡片能否解析、索引是否最新），不写文件
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const libDir = join(root, "schema-library");
+// 建模库是技能 playbook-data-modeling：卡片、全景、深读都在它的 references/ 下
+const skillDir = join(root, "skills", "playbook-data-modeling");
+const skillRel = relative(root, skillDir).split(sep).join("/");
+const libRel = `${skillRel}/references`;
+const libDir = join(skillDir, "references");
 const cardsDir = join(libDir, "cards");
 const checkOnly = process.argv.includes("--check");
 
@@ -61,7 +65,8 @@ for (const file of readdirSync(cardsDir).filter((f) => f.endsWith(".md")).sort()
   const text = readFileSync(join(cardsDir, file), "utf8");
   const title = (text.match(/^# (.+)$/m)?.[1] ?? "").trim();
   const quote = (text.match(/^> (.+)$/m)?.[1] ?? "").trim();
-  const highlight = (quote.split(/最值得学(?:的|的是)/)[1] ?? quote).replace(/^[是:：\s]+/, "").trim();
+  // 引语里可能带指向卡片「来源」的引用编号（如「…… [2]」）；索引没有来源可查，去掉
+  const highlight = (quote.split(/最值得学(?:的|的是)/)[1] ?? quote).replace(/^[是:：\s]+/, "").replace(/\s*\[\d+\]/g, "").trim();
   const facts = {};
   for (const line of section(text, "概况").split("\n")) {
     if (!isRow(line)) continue;
@@ -119,14 +124,14 @@ const detailRoot = join(libDir, "detail");
 for (const dir of existsSync(detailRoot) ? readdirSync(detailRoot).sort() : []) {
   const card = cardByDetailName.get(dir);
   if (!card) {
-    problems.push(`schema-library/detail/${dir}/: 没有同名的卡片 cards/${dir}.md`);
+    problems.push(`${libRel}/detail/${dir}/: 没有同名的卡片 cards/${dir}.md`);
     continue;
   }
   const files = readdirSync(join(detailRoot, dir)).filter((f) => f.endsWith(".md")).sort();
   const texts = [readFileSync(join(cardsDir, card.file), "utf8"), ...files.map((f) => readFileSync(join(detailRoot, dir, f), "utf8"))];
   files.forEach((f, i) => {
     const elsewhere = texts.filter((_, j) => j !== i + 1).join("\n");
-    if (!elsewhere.includes(f)) problems.push(`schema-library/detail/${dir}/${f}: 卡片和其他细读文件都没有链接到它`);
+    if (!elsewhere.includes(f)) problems.push(`${libRel}/detail/${dir}/${f}: 卡片和其他细读文件都没有链接到它`);
   });
 }
 
@@ -182,10 +187,12 @@ const patternsDoc = [
   "",
 ].join("\n");
 
-// 2. README 的卡片索引（只替换标记之间的内容）
-const readmePath = join(libDir, "README.md");
+// 2. 技能入口里的卡片索引（只替换标记之间的内容）
+const skillMdPath = join(skillDir, "SKILL.md");
 const START = "<!-- cards:start -->";
 const END = "<!-- cards:end -->";
+// 入口在技能根目录，链接要带 references/ 前缀
+const at = (p) => `references/${p}`;
 const cardsBlock = [
   START,
   "| 项目 | 行业 | 最值得学的建模问题 | 表数量 | 全景与深读 | 卡片 |",
@@ -194,28 +201,29 @@ const cardsBlock = [
     const { detailName, detailFiles } = c;
     const hasMap = detailFiles.includes("object-map.md");
     const dives = detailFiles.filter((f) => f !== "object-map.md").length;
-    const detail = hasMap ? `[全景](detail/${detailName}/object-map.md)${dives ? `，深读 ${dives} 篇` : ""}` : "—";
-    return `| ${c.project} | ${c.industry} | ${trim(c.highlight, 150)} | ${c.tables} | ${detail} | [卡片](cards/${c.file}) |`;
+    const detail = hasMap ? `[全景](${at(`detail/${detailName}/object-map.md`)})${dives ? `，深读 ${dives} 篇` : ""}` : "—";
+    return `| ${c.project} | ${c.industry} | ${trim(c.highlight, 150)} | ${c.tables} | ${detail} | [卡片](${at(`cards/${c.file}`)}) |`;
   }),
   END,
 ].join("\n");
 
-let readmeOut = null;
-if (existsSync(readmePath)) {
-  const readme = readFileSync(readmePath, "utf8");
-  if (!readme.includes(START) || !readme.includes(END)) {
-    problems.push("schema-library/README.md 缺少 cards:start / cards:end 标记");
+let skillOut = null;
+if (existsSync(skillMdPath)) {
+  const skillMd = readFileSync(skillMdPath, "utf8");
+  if (!skillMd.includes(START) || !skillMd.includes(END)) {
+    problems.push(`${skillRel}/SKILL.md 缺少 cards:start / cards:end 标记`);
   } else {
-    readmeOut = readme.replace(new RegExp(`${START.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}[\\s\\S]*?${END.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`), cardsBlock);
+    const mark = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    skillOut = skillMd.replace(new RegExp(`${mark(START)}[\\s\\S]*?${mark(END)}`), cardsBlock);
   }
 } else {
-  problems.push("schema-library/README.md 不存在");
+  problems.push(`${skillRel}/SKILL.md 不存在`);
 }
 
 const patternsPath = join(libDir, "patterns-across-projects.md");
 const upToDate =
   existsSync(patternsPath) && readFileSync(patternsPath, "utf8") === patternsDoc &&
-  (readmeOut === null || readFileSync(readmePath, "utf8") === readmeOut);
+  (skillOut === null || readFileSync(skillMdPath, "utf8") === skillOut);
 
 if (checkOnly) {
   if (problems.length || !upToDate) {
@@ -225,7 +233,7 @@ if (checkOnly) {
   console.log(`索引是最新的：${cards.length} 张卡片`);
 } else {
   writeFileSync(patternsPath, patternsDoc);
-  if (readmeOut !== null) writeFileSync(readmePath, readmeOut);
+  if (skillOut !== null) writeFileSync(skillMdPath, skillOut);
   for (const p of problems) console.error(`error ${p}`);
   console.log(`已生成：${cards.length} 张卡片，${[...TAGS, OTHER].filter((t) => byTag.get(t).length).length} 个模式有范例，${uncovered.length} 个暂无范例`);
   if (problems.length) process.exit(1);

@@ -181,7 +181,7 @@
 - [3] [doc] GitHub Docs，Licensing a repository：https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository —— 许可证的识别方式，以及识别失败的原因
 - [4] [doc] SPDX Specification 2.3.1，Package Information：https://spdx.github.io/spdx-spec/v2.3.1/package-information/ —— `NOASSERTION` 的定义
 - [5] [exp] 本仓库为建模库选型时，对 16 个公开仓库调用 GitHub 仓库接口 `GET /api/repos/{owner}/{repo}` 的返回：许可证标识为 `NOASSERTION` 的有 5 个（Redmine、Chatwoot、LiteLLM、Dify、OpenMRS），star 数从约 2 千到约 16 万。复核方法：对任一仓库发同一请求，看 `license.spdx_id` 与 `stargazers_count`
-- [6] [case] 本仓库 `schema-library/cards/support-chatwoot.md` 的许可证说明：主体 MIT，`enterprise/` 目录另行授权
+- [6] [case] 本仓库 `skills/playbook-data-modeling/references/cards/support-chatwoot.md` 的许可证说明：主体 MIT，`enterprise/` 目录另行授权
 - [7] [doc] GitHub REST API，Repositories：https://docs.github.com/en/rest/repos/repos —— 仓库对象的 `stargazers_count`、`license.spdx_id`、`pushed_at`、`archived` 字段
 - [8] [case] open-ai-canvas，`docs/design/short-drama-shot-continuity-research.md`：范围与边界 :3；断点表 :11-18；展示与事实 :20；外部做法表 :22-36；不应照搬 :38；对照实验 :40-48；先做哪一步 :50-55；如何验证 :57-61
 - [9] [doc] GitHub REST API，Resources in the REST API：https://docs.github.com/en/rest/overview/resources-in-the-rest-api —— 限流响应头；登录后每小时可发的请求更多
@@ -189,6 +189,6 @@
 - [11] [case] open-ai-canvas，`docs/plans/share-meeting-todo-research-plan.md`：头部声明 :3-5；优先级定义与清单 :20-42；三段式 :46-52；实施顺序 :191
 - [12] [case] open-ai-canvas，`docs/plans/boardui-absorption-plan.mdx`：吸收清单 :20；已吸收 :24；待吸收 :33；形态参考 :43；落地样板 :49；按投入产出比排序 :89
 - [13] [doc] Strategyzer，The Value Proposition Canvas：https://www.strategyzer.com/library/the-value-proposition-canvas —— 两块结构与各要素
-- [14] [case] 本仓库 `schema-library/README.md`「覆盖范围」一节：选项目的标准与待排期名单
-- [15] [case] 本仓库 `schema-library/cards/ecommerce-mall.md`：项目定位与教学项目说明
+- [14] [case] 本仓库 `skills/playbook-data-modeling/references/library-guide.md`「覆盖范围」一节：选项目的标准与待排期名单
+- [15] [case] 本仓库 `skills/playbook-data-modeling/references/cards/ecommerce-mall.md`：项目定位与教学项目说明
 - [16] [case] open-ai-canvas，`AGENTS.md:3`

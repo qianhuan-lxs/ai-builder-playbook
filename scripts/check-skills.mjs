@@ -107,6 +107,7 @@ for (const file of mdFiles) {
   }
 
   // 反引号里的仓库内路径：技能内写相对技能根目录（references/ assets/ scripts/），其余相对仓库根目录
+  // schema-library 是建模库迁入技能前的旧位置：留着它，残留的旧路径会因文件不存在而报错
   const skillDir = file.startsWith(skillsDir + sep) ? join(skillsDir, file.slice(skillsDir.length + 1).split(sep)[0]) : null;
   for (const m of text.matchAll(/`((?:\.\.\/)*?(?:references|assets|scripts|skills|case-studies|schema-library)\/[A-Za-z0-9._\/-]+)`/g)) {
     const target = m[1];
@@ -124,9 +125,9 @@ for (const file of mdFiles) {
   for (const m of stripCode(text).matchAll(/https?:\/\/[^\s<>)"'，。；）」』】》]+/g)) recordUrl(m[0], file);
 
   // 引用编号：正文用到的 [n] 必须在「## 来源」里定义
-  // 索引类文件本身就是链接清单，不需要「## 来源」：建模库的 README 与生成物、以 -index.md 结尾的资源索引
-  const isIndex = /^schema-library\/(README|patterns-across-projects)\.md$/.test(rel(file)) || /-index\.md$/.test(rel(file));
-  const needsSources = !isIndex && /^(skills\/[^/]+\/references\/.*|schema-library\/.*)\.md$/.test(rel(file));
+  // 约定与索引类文件本身是撰写约定或链接清单，不需要「## 来源」：建模库的指南与生成物、以 -index.md 结尾的资源索引
+  const isIndex = /^skills\/playbook-data-modeling\/references\/(library-guide|patterns-across-projects)\.md$/.test(rel(file)) || /-index\.md$/.test(rel(file));
+  const needsSources = !isIndex && /^skills\/[^/]+\/references\/.*\.md$/.test(rel(file));
   if (!needsSources) continue;
   const sourceAt = text.search(/^## 来源\s*$/m);
   if (sourceAt === -1) {
