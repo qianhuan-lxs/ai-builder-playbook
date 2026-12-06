@@ -2,6 +2,8 @@
 
 > 基线：openmrs/openmrs-core @ 9119330（GitHub tarball 只读快照）。`路径:行号` 相对快照根目录；`snap.xml` 指 `api/src/main/resources/org/openmrs/liquibase/snapshots/schema-only/liquibase-schema-only-2.9.x.xml`。
 
+> 本子域每张表的全部字段（列、类型、约束与索引）见 [schema/concept-dictionary.md](schema/concept-dictionary.md)。
+
 ## 1. 这个子域解决什么业务问题
 
 医疗软件最贵的资产不是病历，而是词汇表：「疟疾」「收缩压」「青霉素」这些术语要被全系统一致地引用——观测的答案、医嘱的条目、诊断的编码、表单的选项都指向它们。词汇表必须回答五个问题：

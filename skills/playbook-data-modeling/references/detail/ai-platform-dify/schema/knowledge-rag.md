@@ -161,8 +161,8 @@
 | `created_at` | `created_at` | `DateTime` | 非空；数据库端默认 `sa.func.current_timestamp()` | — | — |
 | `updated_by` | `updated_by` | `StringUUID` | — | — | — |
 | `updated_at` | `updated_at` | `DateTime` | 非空；数据库端默认 `sa.func.current_timestamp()`；更新时刷新 `func.current_timestamp()` | — | — |
-| `indexing_at` | `indexing_at` | `DateTime` | 数据库端默认 `None` | — | — |
-| `completed_at` | `completed_at` | `DateTime` | 数据库端默认 `None` | — | — |
+| `indexing_at` | `indexing_at` | `DateTime` | — | — | — |
+| `completed_at` | `completed_at` | `DateTime` | — | — | — |
 | `index_node_id` | `index_node_id` | `String(255)` | — | `child_chunk_dataset_id_idx`（复合） `child_chunks_node_idx`（复合） | — |
 | `index_node_hash` | `index_node_hash` | `String(255)` | — | — | — |
 | `type` | `type` | `EnumText(SegmentType, length=255)` | 非空；默认 `SegmentType.AUTOMATIC`（Python 端） | — | — |
@@ -479,15 +479,15 @@
 
 ## knowledge_fs_control_space_permissions
 
-来源：`api/models/knowledge_fs.py:371-411`（模型类 `KnowledgeFSControlSpacePermission`），12 列。`id`、`created_at`、`updated_at` 三列继承自 DefaultFieldsDCMixin（`api/models/base.py:60-90`）。
+来源：`api/models/knowledge_fs.py:371-411`（模型类 `KnowledgeFSControlSpacePermission`），12 列。`id`、`created_at`、`updated_at` 三列继承自 DefaultFieldsDCMixin（`api/models/base.py:60-90`）。 复合外键 kfs_control_space_permission_space_fk：(tenant_id, control_space_id) → (knowledge_fs_control_spaces.tenant_id, knowledge_fs_control_spaces.id)，ondelete RESTRICT。
 
 | 列 | Python 字段 | 类型 | 约束与默认值 | 索引 | 说明 |
 | --- | --- | --- | --- | --- | --- |
 | `id` | `id` | `StringUUID` | 主键（`kfs_control_space_permission_pkey`）；非空；默认 `lambda: str(uuidv7())`（Python 端） | — | — |
 | `created_at` | `created_at` | `DateTime` | 非空；默认 `naive_utc_now`（Python 端）；数据库端默认 `func.current_timestamp()` | — | — |
 | `updated_at` | `updated_at` | `DateTime` | 非空；默认 `naive_utc_now`（Python 端）；数据库端默认 `func.current_timestamp()`；更新时刷新 `func.current_timestamp()` | — | — |
-| `tenant_id` | `tenant_id` | `StringUUID` | 非空；外键 → ``（kfs_control_space_permission_space_fk），ondelete RESTRICT | `kfs_control_space_permission_identity_uq`（唯一，复合） `kfs_control_space_permission_account_idx`（复合） | — |
-| `control_space_id` | `control_space_id` | `StringUUID` | 非空 | `kfs_control_space_permission_identity_uq`（唯一，复合） | — |
+| `tenant_id` | `tenant_id` | `StringUUID` | 非空；复合外键 → `knowledge_fs_control_spaces.tenant_id`（`kfs_control_space_permission_space_fk`），ondelete RESTRICT | `kfs_control_space_permission_identity_uq`（唯一，复合） `kfs_control_space_permission_account_idx`（复合） | — |
+| `control_space_id` | `control_space_id` | `StringUUID` | 非空；复合外键 → `knowledge_fs_control_spaces.id`（`kfs_control_space_permission_space_fk`），ondelete RESTRICT | `kfs_control_space_permission_identity_uq`（唯一，复合） | — |
 | `account_id` | `account_id` | `StringUUID` | 非空 | `kfs_control_space_permission_identity_uq`（唯一，复合） `kfs_control_space_permission_account_idx`（复合） | — |
 | `role` | `role` | `EnumText(KnowledgeFSControlSpacePermissionRole, length=32)` | 非空 | — | — |
 | `status` | `status` | `EnumText(KnowledgeFSControlSpacePermissionStatus, length=32)` | 非空；默认 `KnowledgeFSControlSpacePermissionStatus.ACTIVE`（Python 端）；数据库端默认 `sa.text("'active'")` | `kfs_control_space_permission_account_idx`（复合） | — |
@@ -503,15 +503,15 @@
 
 ## knowledge_fs_api_credentials
 
-来源：`api/models/knowledge_fs.py:453-490`（模型类 `KnowledgeFSApiCredential`），18 列。`id`、`created_at`、`updated_at` 三列继承自 DefaultFieldsDCMixin（`api/models/base.py:60-90`）。
+来源：`api/models/knowledge_fs.py:453-490`（模型类 `KnowledgeFSApiCredential`），18 列。`id`、`created_at`、`updated_at` 三列继承自 DefaultFieldsDCMixin（`api/models/base.py:60-90`）。 复合外键 kfs_api_credential_space_fk：(tenant_id, control_space_id) → (knowledge_fs_control_spaces.tenant_id, knowledge_fs_control_spaces.id)，ondelete RESTRICT。
 
 | 列 | Python 字段 | 类型 | 约束与默认值 | 索引 | 说明 |
 | --- | --- | --- | --- | --- | --- |
 | `id` | `id` | `StringUUID` | 主键（`kfs_api_credential_pkey`）；非空；默认 `lambda: str(uuidv7())`（Python 端） | — | — |
 | `created_at` | `created_at` | `DateTime` | 非空；默认 `naive_utc_now`（Python 端）；数据库端默认 `func.current_timestamp()` | — | — |
 | `updated_at` | `updated_at` | `DateTime` | 非空；默认 `naive_utc_now`（Python 端）；数据库端默认 `func.current_timestamp()`；更新时刷新 `func.current_timestamp()` | — | — |
-| `tenant_id` | `tenant_id` | `StringUUID` | 非空；外键 → ``（kfs_api_credential_space_fk），ondelete RESTRICT | `kfs_api_credential_tenant_space_status_idx`（复合） `kfs_api_credential_tenant_prefix_idx`（复合） | — |
-| `control_space_id` | `control_space_id` | `StringUUID` | 非空 | `kfs_api_credential_tenant_space_status_idx`（复合） | — |
+| `tenant_id` | `tenant_id` | `StringUUID` | 非空；复合外键 → `knowledge_fs_control_spaces.tenant_id`（`kfs_api_credential_space_fk`），ondelete RESTRICT | `kfs_api_credential_tenant_space_status_idx`（复合） `kfs_api_credential_tenant_prefix_idx`（复合） | — |
+| `control_space_id` | `control_space_id` | `StringUUID` | 非空；复合外键 → `knowledge_fs_control_spaces.id`（`kfs_api_credential_space_fk`），ondelete RESTRICT | `kfs_api_credential_tenant_space_status_idx`（复合） | — |
 | `credential_hash` | `credential_hash` | `String(255)` | 非空；唯一（`kfs_api_credential_hash_uq`） | — | — |
 | `credential_prefix` | `credential_prefix` | `String(32)` | 非空 | `kfs_api_credential_tenant_prefix_idx`（复合） | — |
 | `credential_last4` | `credential_last4` | `String(4)` | 非空 | — | — |
@@ -533,15 +533,15 @@
 
 ## knowledge_fs_authorization_revisions
 
-来源：`api/models/knowledge_fs.py:534-579`（模型类 `KnowledgeFSAuthorizationRevision`），10 列。`id`、`created_at`、`updated_at` 三列继承自 DefaultFieldsDCMixin（`api/models/base.py:60-90`）。
+来源：`api/models/knowledge_fs.py:534-579`（模型类 `KnowledgeFSAuthorizationRevision`），10 列。`id`、`created_at`、`updated_at` 三列继承自 DefaultFieldsDCMixin（`api/models/base.py:60-90`）。 复合外键 kfs_authorization_revision_space_fk：(tenant_id, control_space_id) → (knowledge_fs_control_spaces.tenant_id, knowledge_fs_control_spaces.id)，ondelete RESTRICT。
 
 | 列 | Python 字段 | 类型 | 约束与默认值 | 索引 | 说明 |
 | --- | --- | --- | --- | --- | --- |
 | `id` | `id` | `StringUUID` | 主键（`kfs_authorization_revision_pkey`）；非空；默认 `lambda: str(uuidv7())`（Python 端） | — | — |
 | `created_at` | `created_at` | `DateTime` | 非空；默认 `naive_utc_now`（Python 端）；数据库端默认 `func.current_timestamp()` | — | — |
 | `updated_at` | `updated_at` | `DateTime` | 非空；默认 `naive_utc_now`（Python 端）；数据库端默认 `func.current_timestamp()`；更新时刷新 `func.current_timestamp()` | — | — |
-| `tenant_id` | `tenant_id` | `StringUUID` | 非空；外键 → ``（kfs_authorization_revision_space_fk），ondelete RESTRICT | `kfs_authorization_revision_space_uq`（唯一，复合） | — |
-| `control_space_id` | `control_space_id` | `StringUUID` | 非空 | `kfs_authorization_revision_space_uq`（唯一，复合） | — |
+| `tenant_id` | `tenant_id` | `StringUUID` | 非空；复合外键 → `knowledge_fs_control_spaces.tenant_id`（`kfs_authorization_revision_space_fk`），ondelete RESTRICT | `kfs_authorization_revision_space_uq`（唯一，复合） | — |
+| `control_space_id` | `control_space_id` | `StringUUID` | 非空；复合外键 → `knowledge_fs_control_spaces.id`（`kfs_authorization_revision_space_fk`），ondelete RESTRICT | `kfs_authorization_revision_space_uq`（唯一，复合） | — |
 | `membership_epoch` | `membership_epoch` | `sa.BigInteger` | 非空；默认 `0`（Python 端）；数据库端默认 `sa.text("0")`；检查 `membership_epoch >= 0`（`kfs_authorization_membership_epoch_ck`） | — | — |
 | `space_acl_epoch` | `space_acl_epoch` | `sa.BigInteger` | 非空；默认 `0`（Python 端）；数据库端默认 `sa.text("0")`；检查 `space_acl_epoch >= 0`（`kfs_authorization_space_acl_epoch_ck`） | — | — |
 | `external_access_epoch` | `external_access_epoch` | `sa.BigInteger` | 非空；默认 `0`（Python 端）；数据库端默认 `sa.text("0")`；检查 `external_access_epoch >= 0`（`kfs_authorization_external_access_epoch_ck`） | — | — |
@@ -554,15 +554,15 @@
 
 ## knowledge_fs_capability_issuance_audits
 
-来源：`api/models/knowledge_fs.py:582-608`（模型类 `KnowledgeFSCapabilityIssuanceAudit`），8 列。`id`、`created_at`、`updated_at` 三列继承自 DefaultFieldsDCMixin（`api/models/base.py:60-90`）。
+来源：`api/models/knowledge_fs.py:582-608`（模型类 `KnowledgeFSCapabilityIssuanceAudit`），8 列。`id`、`created_at`、`updated_at` 三列继承自 DefaultFieldsDCMixin（`api/models/base.py:60-90`）。 复合外键 kfs_capability_issuance_audit_space_fk：(tenant_id, control_space_id) → (knowledge_fs_control_spaces.tenant_id, knowledge_fs_control_spaces.id)，ondelete RESTRICT。
 
 | 列 | Python 字段 | 类型 | 约束与默认值 | 索引 | 说明 |
 | --- | --- | --- | --- | --- | --- |
 | `id` | `id` | `StringUUID` | 主键（`kfs_capability_issuance_audit_pkey`）；非空；默认 `lambda: str(uuidv7())`（Python 端） | — | — |
 | `created_at` | `created_at` | `DateTime` | 非空；默认 `naive_utc_now`（Python 端）；数据库端默认 `func.current_timestamp()` | `kfs_capability_issuance_audit_space_created_idx`（复合） | — |
 | `updated_at` | `updated_at` | `DateTime` | 非空；默认 `naive_utc_now`（Python 端）；数据库端默认 `func.current_timestamp()`；更新时刷新 `func.current_timestamp()` | — | — |
-| `tenant_id` | `tenant_id` | `StringUUID` | 非空；外键 → ``（kfs_capability_issuance_audit_space_fk），ondelete RESTRICT | `kfs_capability_issuance_audit_space_created_idx`（复合） `kfs_capability_issuance_audit_trace_idx`（复合） | — |
-| `control_space_id` | `control_space_id` | `StringUUID` | — | `kfs_capability_issuance_audit_space_created_idx`（复合） | — |
+| `tenant_id` | `tenant_id` | `StringUUID` | 非空；复合外键 → `knowledge_fs_control_spaces.tenant_id`（`kfs_capability_issuance_audit_space_fk`），ondelete RESTRICT | `kfs_capability_issuance_audit_space_created_idx`（复合） `kfs_capability_issuance_audit_trace_idx`（复合） | — |
+| `control_space_id` | `control_space_id` | `StringUUID` | 复合外键 → `knowledge_fs_control_spaces.id`（`kfs_capability_issuance_audit_space_fk`），ondelete RESTRICT | `kfs_capability_issuance_audit_space_created_idx`（复合） | — |
 | `trace_id` | `trace_id` | `String(128)` | 非空 | `kfs_capability_issuance_audit_trace_idx`（复合） | — |
 | `jti_hash` | `jti_hash` | `String(80)` | 非空；唯一（`kfs_capability_issuance_audit_jti_hash_uq`） | — | — |
 | `claims_summary` | `claims_summary` | `sa.JSON` | 非空 | — | — |
@@ -574,15 +574,15 @@
 
 ## knowledge_fs_capability_issuance_reservations
 
-来源：`api/models/knowledge_fs.py:611-682`（模型类 `KnowledgeFSCapabilityIssuanceReservation`），17 列。`id`、`created_at`、`updated_at` 三列继承自 DefaultFieldsDCMixin（`api/models/base.py:60-90`）。 多列检查约束：`"(status = 'reserved' AND issued_at IS NULL AND token_expires_at IS NULL " "AND failed_at IS NULL AND failure_code IS NULL AND cleanup_after IS NULL) OR " "(status = 'issued' AND issued_at IS NOT NULL AND token_expires_at IS NOT NULL " "AND failed_at IS NULL AND failure_code IS NULL AND cleanup_after IS NOT NULL) OR " "(status = 'failed' AND issued_at IS NULL AND token_expires_at IS NULL " "AND failed_at IS NOT NULL AND failure_code IS NOT NULL AND cleanup_after IS NOT NULL)"`（`kfs_capability_issuance_reservation_status_fields_ck`）；`token_expires_at IS NULL OR cleanup_after >= token_expires_at`（`kfs_capability_issuance_reservation_cleanup_window_ck`）。
+来源：`api/models/knowledge_fs.py:611-682`（模型类 `KnowledgeFSCapabilityIssuanceReservation`），17 列。`id`、`created_at`、`updated_at` 三列继承自 DefaultFieldsDCMixin（`api/models/base.py:60-90`）。 复合外键 kfs_capability_issuance_reservation_space_fk：(tenant_id, control_space_id) → (knowledge_fs_control_spaces.tenant_id, knowledge_fs_control_spaces.id)，ondelete RESTRICT。 多列检查约束：`"(status = 'reserved' AND issued_at IS NULL AND token_expires_at IS NULL " "AND failed_at IS NULL AND failure_code IS NULL AND cleanup_after IS NULL) OR " "(status = 'issued' AND issued_at IS NOT NULL AND token_expires_at IS NOT NULL " "AND failed_at IS NULL AND failure_code IS NULL AND cleanup_after IS NOT NULL) OR " "(status = 'failed' AND issued_at IS NULL AND token_expires_at IS NULL " "AND failed_at IS NOT NULL AND failure_code IS NOT NULL AND cleanup_after IS NOT NULL)"`（`kfs_capability_issuance_reservation_status_fields_ck`）；`token_expires_at IS NULL OR cleanup_after >= token_expires_at`（`kfs_capability_issuance_reservation_cleanup_window_ck`）。
 
 | 列 | Python 字段 | 类型 | 约束与默认值 | 索引 | 说明 |
 | --- | --- | --- | --- | --- | --- |
 | `id` | `id` | `StringUUID` | 主键（`kfs_capability_issuance_reservation_pkey`）；非空；默认 `lambda: str(uuidv7())`（Python 端） | — | — |
 | `created_at` | `created_at` | `DateTime` | 非空；默认 `naive_utc_now`（Python 端）；数据库端默认 `func.current_timestamp()` | — | — |
 | `updated_at` | `updated_at` | `DateTime` | 非空；默认 `naive_utc_now`（Python 端）；数据库端默认 `func.current_timestamp()`；更新时刷新 `func.current_timestamp()` | — | — |
-| `tenant_id` | `tenant_id` | `StringUUID` | 非空；外键 → ``（kfs_capability_issuance_reservation_space_fk），ondelete RESTRICT | `kfs_capability_issuance_reservation_grant_uq`（唯一，复合） `kfs_capability_issuance_reservation_subject_idx`（复合） `kfs_capability_issuance_reservation_trace_idx`（复合） | — |
-| `control_space_id` | `control_space_id` | `StringUUID` | 非空 | `kfs_capability_issuance_reservation_subject_idx`（复合） | — |
+| `tenant_id` | `tenant_id` | `StringUUID` | 非空；复合外键 → `knowledge_fs_control_spaces.tenant_id`（`kfs_capability_issuance_reservation_space_fk`），ondelete RESTRICT | `kfs_capability_issuance_reservation_grant_uq`（唯一，复合） `kfs_capability_issuance_reservation_subject_idx`（复合） `kfs_capability_issuance_reservation_trace_idx`（复合） | — |
+| `control_space_id` | `control_space_id` | `StringUUID` | 非空；复合外键 → `knowledge_fs_control_spaces.id`（`kfs_capability_issuance_reservation_space_fk`），ondelete RESTRICT | `kfs_capability_issuance_reservation_subject_idx`（复合） | — |
 | `grant_id` | `grant_id` | `StringUUID` | 非空 | `kfs_capability_issuance_reservation_grant_uq`（唯一，复合） | — |
 | `trace_id` | `trace_id` | `String(128)` | 非空 | `kfs_capability_issuance_reservation_trace_idx`（复合） | — |
 | `subject` | `subject` | `String(255)` | 非空 | `kfs_capability_issuance_reservation_subject_idx`（复合） | — |
@@ -604,15 +604,15 @@
 
 ## knowledge_fs_cleanup_authorizations
 
-来源：`api/models/knowledge_fs_cleanup.py:32-123`（模型类 `KnowledgeFSCleanupAuthorization`），26 列。`id`、`created_at`、`updated_at` 三列继承自 DefaultFieldsDCMixin（`api/models/base.py:60-90`）。 多列检查约束：`"readiness_ledger_cas_version >= 0 " "AND (approved_ledger_cas_version IS NULL OR approved_ledger_cas_version >= 0) " "AND (started_ledger_cas_version IS NULL OR started_ledger_cas_version >= 0) " "AND (completed_ledger_cas_version IS NULL OR completed_ledger_cas_version >= 0)"`（`kfs_cleanup_authorization_ledger_versions_ck`）；`"(status = 'requested' " "AND approved_by_account_id IS NULL AND approved_at IS NULL " "AND approval_expires_at IS NULL AND approved_ledger_cas_version IS NULL " "AND started_by_account_id IS NULL AND started_at IS NULL " "AND started_ledger_cas_version IS NULL " "AND completed_by_account_id IS NULL AND completed_at IS NULL " "AND completion_evidence IS NULL AND completed_ledger_cas_version IS NULL) OR " "(status = 'approved' " "AND approved_by_account_id IS NOT NULL AND approved_at IS NOT NULL " "AND approval_expires_at IS NOT NULL AND approved_ledger_cas_version IS NOT NULL " "AND started_by_account_id IS NULL AND started_at IS NULL " "AND started_ledger_cas_version IS NULL " "AND completed_by_account_id IS NULL AND completed_at IS NULL " "AND completion_evidence IS NULL AND completed_ledger_cas_version IS NULL) OR " "(status = 'started' " "AND approved_by_account_id IS NOT NULL AND approved_at IS NOT NULL " "AND approval_expires_at IS NOT NULL AND approved_ledger_cas_version IS NOT NULL " "AND started_by_account_id IS NOT NULL AND started_at IS NOT NULL " "AND started_ledger_cas_version IS NOT NULL " "AND completed_by_account_id IS NULL AND completed_at IS NULL " "AND completion_evidence IS NULL AND completed_ledger_cas_version IS NULL) OR " "(status = 'completed' " "AND approved_by_account_id IS NOT NULL AND approved_at IS NOT NULL " "AND approval_expires_at IS NOT NULL AND approved_ledger_cas_version IS NOT NULL " "AND started_by_account_id IS NOT NULL AND started_at IS NOT NULL " "AND started_ledger_cas_version IS NOT NULL " "AND completed_by_account_id IS NOT NULL AND completed_at IS NOT NULL " "AND completion_evidence IS NOT NULL AND completed_ledger_cas_version IS NOT NULL)"`（`kfs_cleanup_authorization_status_fields_ck`）；`approval_expires_at IS NULL OR approval_expires_at > approved_at`（`kfs_cleanup_authorization_approval_window_ck`）；`completed_at IS NULL OR completed_at >= started_at`（`kfs_cleanup_authorization_completion_time_ck`）。
+来源：`api/models/knowledge_fs_cleanup.py:32-123`（模型类 `KnowledgeFSCleanupAuthorization`），26 列。`id`、`created_at`、`updated_at` 三列继承自 DefaultFieldsDCMixin（`api/models/base.py:60-90`）。 复合外键 kfs_cleanup_authorization_ledger_fk：(tenant_id, ledger_id) → (knowledge_fs_workspace_cutover_ledgers.tenant_id, knowledge_fs_workspace_cutover_ledgers.id)。 多列检查约束：`"readiness_ledger_cas_version >= 0 " "AND (approved_ledger_cas_version IS NULL OR approved_ledger_cas_version >= 0) " "AND (started_ledger_cas_version IS NULL OR started_ledger_cas_version >= 0) " "AND (completed_ledger_cas_version IS NULL OR completed_ledger_cas_version >= 0)"`（`kfs_cleanup_authorization_ledger_versions_ck`）；`"(status = 'requested' " "AND approved_by_account_id IS NULL AND approved_at IS NULL " "AND approval_expires_at IS NULL AND approved_ledger_cas_version IS NULL " "AND started_by_account_id IS NULL AND started_at IS NULL " "AND started_ledger_cas_version IS NULL " "AND completed_by_account_id IS NULL AND completed_at IS NULL " "AND completion_evidence IS NULL AND completed_ledger_cas_version IS NULL) OR " "(status = 'approved' " "AND approved_by_account_id IS NOT NULL AND approved_at IS NOT NULL " "AND approval_expires_at IS NOT NULL AND approved_ledger_cas_version IS NOT NULL " "AND started_by_account_id IS NULL AND started_at IS NULL " "AND started_ledger_cas_version IS NULL " "AND completed_by_account_id IS NULL AND completed_at IS NULL " "AND completion_evidence IS NULL AND completed_ledger_cas_version IS NULL) OR " "(status = 'started' " "AND approved_by_account_id IS NOT NULL AND approved_at IS NOT NULL " "AND approval_expires_at IS NOT NULL AND approved_ledger_cas_version IS NOT NULL " "AND started_by_account_id IS NOT NULL AND started_at IS NOT NULL " "AND started_ledger_cas_version IS NOT NULL " "AND completed_by_account_id IS NULL AND completed_at IS NULL " "AND completion_evidence IS NULL AND completed_ledger_cas_version IS NULL) OR " "(status = 'completed' " "AND approved_by_account_id IS NOT NULL AND approved_at IS NOT NULL " "AND approval_expires_at IS NOT NULL AND approved_ledger_cas_version IS NOT NULL " "AND started_by_account_id IS NOT NULL AND started_at IS NOT NULL " "AND started_ledger_cas_version IS NOT NULL " "AND completed_by_account_id IS NOT NULL AND completed_at IS NOT NULL " "AND completion_evidence IS NOT NULL AND completed_ledger_cas_version IS NOT NULL)"`（`kfs_cleanup_authorization_status_fields_ck`）；`approval_expires_at IS NULL OR approval_expires_at > approved_at`（`kfs_cleanup_authorization_approval_window_ck`）；`completed_at IS NULL OR completed_at >= started_at`（`kfs_cleanup_authorization_completion_time_ck`）。
 
 | 列 | Python 字段 | 类型 | 约束与默认值 | 索引 | 说明 |
 | --- | --- | --- | --- | --- | --- |
 | `id` | `id` | `StringUUID` | 主键（`kfs_cleanup_authorization_pkey`）；非空；默认 `lambda: str(uuidv7())`（Python 端） | — | — |
 | `created_at` | `created_at` | `DateTime` | 非空；默认 `naive_utc_now`（Python 端）；数据库端默认 `func.current_timestamp()` | — | — |
 | `updated_at` | `updated_at` | `DateTime` | 非空；默认 `naive_utc_now`（Python 端）；数据库端默认 `func.current_timestamp()`；更新时刷新 `func.current_timestamp()` | `kfs_cleanup_authorization_status_idx`（复合） | — |
-| `tenant_id` | `tenant_id` | `StringUUID` | 非空；外键 → ``（kfs_cleanup_authorization_ledger_fk） | `kfs_cleanup_authorization_request_uq`（唯一，复合） `kfs_cleanup_authorization_status_idx`（复合） | — |
-| `ledger_id` | `ledger_id` | `StringUUID` | 非空 | `kfs_cleanup_authorization_request_uq`（唯一，复合） | — |
+| `tenant_id` | `tenant_id` | `StringUUID` | 非空；复合外键 → `knowledge_fs_workspace_cutover_ledgers.tenant_id`（`kfs_cleanup_authorization_ledger_fk`） | `kfs_cleanup_authorization_request_uq`（唯一，复合） `kfs_cleanup_authorization_status_idx`（复合） | — |
+| `ledger_id` | `ledger_id` | `StringUUID` | 非空；复合外键 → `knowledge_fs_workspace_cutover_ledgers.id`（`kfs_cleanup_authorization_ledger_fk`） | `kfs_cleanup_authorization_request_uq`（唯一，复合） | — |
 | `request_id` | `request_id` | `StringUUID` | 非空 | `kfs_cleanup_authorization_request_uq`（唯一，复合） | — |
 | `plan_schema_version` | `plan_schema_version` | `String(32)` | 非空 | — | — |
 | `plan_digest` | `plan_digest` | `String(71)` | 非空 | — | — |
@@ -642,15 +642,15 @@
 
 ## knowledge_fs_external_access_policies
 
-来源：`api/models/knowledge_fs.py:414-450`（模型类 `KnowledgeFSExternalAccessPolicy`），12 列。`id`、`created_at`、`updated_at` 三列继承自 DefaultFieldsDCMixin（`api/models/base.py:60-90`）。
+来源：`api/models/knowledge_fs.py:414-450`（模型类 `KnowledgeFSExternalAccessPolicy`），12 列。`id`、`created_at`、`updated_at` 三列继承自 DefaultFieldsDCMixin（`api/models/base.py:60-90`）。 复合外键 kfs_external_access_policy_space_fk：(tenant_id, control_space_id) → (knowledge_fs_control_spaces.tenant_id, knowledge_fs_control_spaces.id)，ondelete RESTRICT。
 
 | 列 | Python 字段 | 类型 | 约束与默认值 | 索引 | 说明 |
 | --- | --- | --- | --- | --- | --- |
 | `id` | `id` | `StringUUID` | 主键（`kfs_external_access_policy_pkey`）；非空；默认 `lambda: str(uuidv7())`（Python 端） | — | — |
 | `created_at` | `created_at` | `DateTime` | 非空；默认 `naive_utc_now`（Python 端）；数据库端默认 `func.current_timestamp()` | — | — |
 | `updated_at` | `updated_at` | `DateTime` | 非空；默认 `naive_utc_now`（Python 端）；数据库端默认 `func.current_timestamp()`；更新时刷新 `func.current_timestamp()` | — | — |
-| `tenant_id` | `tenant_id` | `StringUUID` | 非空；外键 → ``（kfs_external_access_policy_space_fk），ondelete RESTRICT | `kfs_external_access_policy_space_uq`（唯一，复合） | — |
-| `control_space_id` | `control_space_id` | `StringUUID` | 非空 | `kfs_external_access_policy_space_uq`（唯一，复合） | — |
+| `tenant_id` | `tenant_id` | `StringUUID` | 非空；复合外键 → `knowledge_fs_control_spaces.tenant_id`（`kfs_external_access_policy_space_fk`），ondelete RESTRICT | `kfs_external_access_policy_space_uq`（唯一，复合） | — |
+| `control_space_id` | `control_space_id` | `StringUUID` | 非空；复合外键 → `knowledge_fs_control_spaces.id`（`kfs_external_access_policy_space_fk`），ondelete RESTRICT | `kfs_external_access_policy_space_uq`（唯一，复合） | — |
 | `service_api_enabled` | `service_api_enabled` | `sa.Boolean` | 非空；默认 `False`（Python 端）；数据库端默认 `sa.text("false")` | — | — |
 | `agent_enabled` | `agent_enabled` | `sa.Boolean` | 非空；默认 `False`（Python 端）；数据库端默认 `sa.text("false")` | — | — |
 | `workflow_enabled` | `workflow_enabled` | `sa.Boolean` | 非空；默认 `False`（Python 端）；数据库端默认 `sa.text("false")` | — | — |
@@ -665,15 +665,15 @@
 
 ## knowledge_fs_lifecycle_outbox
 
-来源：`api/models/knowledge_fs.py:775-851`（模型类 `KnowledgeFSLifecycleOutbox`），22 列。`id`、`created_at`、`updated_at` 三列继承自 DefaultFieldsDCMixin（`api/models/base.py:60-90`）。 多列检查约束：`"(status = 'processing' AND lease_owner IS NOT NULL AND lease_expires_at IS NOT NULL) " "OR (status != 'processing' AND lease_owner IS NULL AND lease_expires_at IS NULL)"`（`kfs_lifecycle_outbox_lease_state_ck`）；`"(status IN ('succeeded', 'dead_letter') AND completed_at IS NOT NULL) " "OR (status NOT IN ('succeeded', 'dead_letter') AND completed_at IS NULL)"`（`kfs_lifecycle_outbox_terminal_state_ck`）。
+来源：`api/models/knowledge_fs.py:775-851`（模型类 `KnowledgeFSLifecycleOutbox`），22 列。`id`、`created_at`、`updated_at` 三列继承自 DefaultFieldsDCMixin（`api/models/base.py:60-90`）。 复合外键 kfs_lifecycle_outbox_space_fk：(tenant_id, control_space_id) → (knowledge_fs_control_spaces.tenant_id, knowledge_fs_control_spaces.id)，ondelete RESTRICT。 多列检查约束：`"(status = 'processing' AND lease_owner IS NOT NULL AND lease_expires_at IS NOT NULL) " "OR (status != 'processing' AND lease_owner IS NULL AND lease_expires_at IS NULL)"`（`kfs_lifecycle_outbox_lease_state_ck`）；`"(status IN ('succeeded', 'dead_letter') AND completed_at IS NOT NULL) " "OR (status NOT IN ('succeeded', 'dead_letter') AND completed_at IS NULL)"`（`kfs_lifecycle_outbox_terminal_state_ck`）。
 
 | 列 | Python 字段 | 类型 | 约束与默认值 | 索引 | 说明 |
 | --- | --- | --- | --- | --- | --- |
 | `id` | `id` | `StringUUID` | 主键（`kfs_lifecycle_outbox_pkey`）；非空；默认 `lambda: str(uuidv7())`（Python 端） | `kfs_lifecycle_outbox_dispatch_idx`（复合） | — |
 | `created_at` | `created_at` | `DateTime` | 非空；默认 `naive_utc_now`（Python 端）；数据库端默认 `func.current_timestamp()` | `kfs_lifecycle_outbox_space_created_idx`（复合） | — |
 | `updated_at` | `updated_at` | `DateTime` | 非空；默认 `naive_utc_now`（Python 端）；数据库端默认 `func.current_timestamp()`；更新时刷新 `func.current_timestamp()` | — | — |
-| `tenant_id` | `tenant_id` | `StringUUID` | 非空；外键 → ``（kfs_lifecycle_outbox_space_fk），ondelete RESTRICT | `kfs_lifecycle_outbox_operation_uq`（唯一，复合） `kfs_lifecycle_outbox_idempotency_uq`（唯一，复合） `kfs_lifecycle_outbox_space_created_idx`（复合） | — |
-| `control_space_id` | `control_space_id` | `StringUUID` | 非空 | `kfs_lifecycle_outbox_space_created_idx`（复合） | — |
+| `tenant_id` | `tenant_id` | `StringUUID` | 非空；复合外键 → `knowledge_fs_control_spaces.tenant_id`（`kfs_lifecycle_outbox_space_fk`），ondelete RESTRICT | `kfs_lifecycle_outbox_operation_uq`（唯一，复合） `kfs_lifecycle_outbox_idempotency_uq`（唯一，复合） `kfs_lifecycle_outbox_space_created_idx`（复合） | — |
+| `control_space_id` | `control_space_id` | `StringUUID` | 非空；复合外键 → `knowledge_fs_control_spaces.id`（`kfs_lifecycle_outbox_space_fk`），ondelete RESTRICT | `kfs_lifecycle_outbox_space_created_idx`（复合） | — |
 | `operation_id` | `operation_id` | `StringUUID` | 非空 | `kfs_lifecycle_outbox_operation_uq`（唯一，复合） | — |
 | `idempotency_key` | `idempotency_key` | `String(255)` | 非空 | `kfs_lifecycle_outbox_idempotency_uq`（唯一，复合） | — |
 | `operation` | `operation` | `EnumText(KnowledgeFSLifecycleOperation, length=32)` | 非空 | — | — |
@@ -701,15 +701,15 @@
 
 ## knowledge_fs_migration_issues
 
-来源：`api/models/knowledge_fs_cutover.py:318-352`（模型类 `KnowledgeFSMigrationIssue`），15 列。`id`、`created_at`、`updated_at` 三列继承自 DefaultFieldsDCMixin（`api/models/base.py:60-90`）。
+来源：`api/models/knowledge_fs_cutover.py:318-352`（模型类 `KnowledgeFSMigrationIssue`），15 列。`id`、`created_at`、`updated_at` 三列继承自 DefaultFieldsDCMixin（`api/models/base.py:60-90`）。 复合外键 kfs_migration_issue_ledger_fk：(tenant_id, ledger_id) → (knowledge_fs_workspace_cutover_ledgers.tenant_id, knowledge_fs_workspace_cutover_ledgers.id)，ondelete CASCADE。
 
 | 列 | Python 字段 | 类型 | 约束与默认值 | 索引 | 说明 |
 | --- | --- | --- | --- | --- | --- |
 | `id` | `id` | `StringUUID` | 主键（`kfs_migration_issue_pkey`）；非空；默认 `lambda: str(uuidv7())`（Python 端） | — | — |
 | `created_at` | `created_at` | `DateTime` | 非空；默认 `naive_utc_now`（Python 端）；数据库端默认 `func.current_timestamp()` | — | — |
 | `updated_at` | `updated_at` | `DateTime` | 非空；默认 `naive_utc_now`（Python 端）；数据库端默认 `func.current_timestamp()`；更新时刷新 `func.current_timestamp()` | — | — |
-| `tenant_id` | `tenant_id` | `StringUUID` | 非空；外键 → ``（kfs_migration_issue_ledger_fk），ondelete CASCADE | `kfs_migration_issue_key_uq`（唯一，复合） `kfs_migration_issue_gate_idx`（复合） | — |
-| `ledger_id` | `ledger_id` | `StringUUID` | 非空 | `kfs_migration_issue_key_uq`（唯一，复合） `kfs_migration_issue_gate_idx`（复合） | — |
+| `tenant_id` | `tenant_id` | `StringUUID` | 非空；复合外键 → `knowledge_fs_workspace_cutover_ledgers.tenant_id`（`kfs_migration_issue_ledger_fk`），ondelete CASCADE | `kfs_migration_issue_key_uq`（唯一，复合） `kfs_migration_issue_gate_idx`（复合） | — |
+| `ledger_id` | `ledger_id` | `StringUUID` | 非空；复合外键 → `knowledge_fs_workspace_cutover_ledgers.id`（`kfs_migration_issue_ledger_fk`），ondelete CASCADE | `kfs_migration_issue_key_uq`（唯一，复合） `kfs_migration_issue_gate_idx`（复合） | — |
 | `issue_key` | `issue_key` | `String(255)` | 非空 | `kfs_migration_issue_key_uq`（唯一，复合） | — |
 | `kind` | `kind` | `EnumText(KnowledgeFSMigrationIssueKind, length=48)` | 非空 | `kfs_migration_issue_gate_idx`（复合） | — |
 | `status` | `status` | `EnumText(KnowledgeFSMigrationIssueStatus, length=32)` | 非空；默认 `KnowledgeFSMigrationIssueStatus.OPEN`（Python 端）；数据库端默认 `sa.text("'open'")` | `kfs_migration_issue_gate_idx`（复合） | — |
@@ -728,15 +728,15 @@
 
 ## knowledge_fs_migration_quarantine
 
-来源：`api/models/knowledge_fs_cutover.py:355-402`（模型类 `KnowledgeFSMigrationQuarantine`），15 列。`id`、`created_at`、`updated_at` 三列继承自 DefaultFieldsDCMixin（`api/models/base.py:60-90`）。 多列检查约束：`"(disposition = 'resolved' " "AND resolved_by_operator IS NOT NULL AND resolved_by_account_id IS NOT NULL " "AND evidence IS NOT NULL AND resolved_at IS NOT NULL) OR " "(disposition <> 'resolved' " "AND resolved_by_operator IS NULL AND resolved_by_account_id IS NULL " "AND evidence IS NULL AND resolved_at IS NULL)"`（`kfs_migration_quarantine_resolution_fields_ck`）。
+来源：`api/models/knowledge_fs_cutover.py:355-402`（模型类 `KnowledgeFSMigrationQuarantine`），15 列。`id`、`created_at`、`updated_at` 三列继承自 DefaultFieldsDCMixin（`api/models/base.py:60-90`）。 复合外键 kfs_migration_quarantine_ledger_fk：(tenant_id, ledger_id) → (knowledge_fs_workspace_cutover_ledgers.tenant_id, knowledge_fs_workspace_cutover_ledgers.id)，ondelete CASCADE。 多列检查约束：`"(disposition = 'resolved' " "AND resolved_by_operator IS NOT NULL AND resolved_by_account_id IS NOT NULL " "AND evidence IS NOT NULL AND resolved_at IS NOT NULL) OR " "(disposition <> 'resolved' " "AND resolved_by_operator IS NULL AND resolved_by_account_id IS NULL " "AND evidence IS NULL AND resolved_at IS NULL)"`（`kfs_migration_quarantine_resolution_fields_ck`）。
 
 | 列 | Python 字段 | 类型 | 约束与默认值 | 索引 | 说明 |
 | --- | --- | --- | --- | --- | --- |
 | `id` | `id` | `StringUUID` | 主键（`kfs_migration_quarantine_pkey`）；非空；默认 `lambda: str(uuidv7())`（Python 端） | — | — |
 | `created_at` | `created_at` | `DateTime` | 非空；默认 `naive_utc_now`（Python 端）；数据库端默认 `func.current_timestamp()` | — | — |
 | `updated_at` | `updated_at` | `DateTime` | 非空；默认 `naive_utc_now`（Python 端）；数据库端默认 `func.current_timestamp()`；更新时刷新 `func.current_timestamp()` | — | — |
-| `tenant_id` | `tenant_id` | `StringUUID` | 非空；外键 → ``（kfs_migration_quarantine_ledger_fk），ondelete CASCADE | `kfs_migration_quarantine_source_uq`（唯一，复合） `kfs_migration_quarantine_disposition_idx`（复合） | — |
-| `ledger_id` | `ledger_id` | `StringUUID` | 非空 | `kfs_migration_quarantine_source_uq`（唯一，复合） `kfs_migration_quarantine_disposition_idx`（复合） | — |
+| `tenant_id` | `tenant_id` | `StringUUID` | 非空；复合外键 → `knowledge_fs_workspace_cutover_ledgers.tenant_id`（`kfs_migration_quarantine_ledger_fk`），ondelete CASCADE | `kfs_migration_quarantine_source_uq`（唯一，复合） `kfs_migration_quarantine_disposition_idx`（复合） | — |
+| `ledger_id` | `ledger_id` | `StringUUID` | 非空；复合外键 → `knowledge_fs_workspace_cutover_ledgers.id`（`kfs_migration_quarantine_ledger_fk`），ondelete CASCADE | `kfs_migration_quarantine_source_uq`（唯一，复合） `kfs_migration_quarantine_disposition_idx`（复合） | — |
 | `source_kind` | `source_kind` | `EnumText(KnowledgeFSMigrationQuarantineKind, length=32)` | 非空 | `kfs_migration_quarantine_source_uq`（唯一，复合） | — |
 | `source_id` | `source_id` | `String(255)` | 非空 | `kfs_migration_quarantine_source_uq`（唯一，复合） | — |
 | `reason_code` | `reason_code` | `String(64)` | 非空 | — | — |
@@ -755,15 +755,15 @@
 
 ## knowledge_fs_shadow_authorization_diffs
 
-来源：`api/models/knowledge_fs_cutover.py:405-443`（模型类 `KnowledgeFSShadowAuthorizationDiff`），21 列。`id`、`created_at`、`updated_at` 三列继承自 DefaultFieldsDCMixin（`api/models/base.py:60-90`）。
+来源：`api/models/knowledge_fs_cutover.py:405-443`（模型类 `KnowledgeFSShadowAuthorizationDiff`），21 列。`id`、`created_at`、`updated_at` 三列继承自 DefaultFieldsDCMixin（`api/models/base.py:60-90`）。 复合外键 kfs_shadow_authorization_diff_ledger_fk：(tenant_id, ledger_id) → (knowledge_fs_workspace_cutover_ledgers.tenant_id, knowledge_fs_workspace_cutover_ledgers.id)，ondelete CASCADE。
 
 | 列 | Python 字段 | 类型 | 约束与默认值 | 索引 | 说明 |
 | --- | --- | --- | --- | --- | --- |
 | `id` | `id` | `StringUUID` | 主键（`kfs_shadow_authorization_diff_pkey`）；非空；默认 `lambda: str(uuidv7())`（Python 端） | — | — |
 | `created_at` | `created_at` | `DateTime` | 非空；默认 `naive_utc_now`（Python 端）；数据库端默认 `func.current_timestamp()` | — | — |
 | `updated_at` | `updated_at` | `DateTime` | 非空；默认 `naive_utc_now`（Python 端）；数据库端默认 `func.current_timestamp()`；更新时刷新 `func.current_timestamp()` | — | — |
-| `tenant_id` | `tenant_id` | `StringUUID` | 非空；外键 → ``（kfs_shadow_authorization_diff_ledger_fk），ondelete CASCADE | `kfs_shadow_authorization_diff_key_uq`（唯一，复合） `kfs_shadow_authorization_diff_gate_idx`（复合） | — |
-| `ledger_id` | `ledger_id` | `StringUUID` | 非空 | `kfs_shadow_authorization_diff_key_uq`（唯一，复合） `kfs_shadow_authorization_diff_gate_idx`（复合） | — |
+| `tenant_id` | `tenant_id` | `StringUUID` | 非空；复合外键 → `knowledge_fs_workspace_cutover_ledgers.tenant_id`（`kfs_shadow_authorization_diff_ledger_fk`），ondelete CASCADE | `kfs_shadow_authorization_diff_key_uq`（唯一，复合） `kfs_shadow_authorization_diff_gate_idx`（复合） | — |
+| `ledger_id` | `ledger_id` | `StringUUID` | 非空；复合外键 → `knowledge_fs_workspace_cutover_ledgers.id`（`kfs_shadow_authorization_diff_ledger_fk`），ondelete CASCADE | `kfs_shadow_authorization_diff_key_uq`（唯一，复合） `kfs_shadow_authorization_diff_gate_idx`（复合） | — |
 | `diff_key` | `diff_key` | `String(255)` | 非空 | `kfs_shadow_authorization_diff_key_uq`（唯一，复合） | — |
 | `principal` | `principal` | `String(255)` | 非空 | — | — |
 | `dify_allowed` | `dify_allowed` | `sa.Boolean` | 非空 | — | — |
@@ -788,15 +788,15 @@
 
 ## knowledge_fs_shadow_authorization_observations
 
-来源：`api/models/knowledge_fs_cutover.py:446-487`（模型类 `KnowledgeFSShadowAuthorizationObservation`），16 列。`id`、`created_at`、`updated_at` 三列继承自 DefaultFieldsDCMixin（`api/models/base.py:60-90`）。
+来源：`api/models/knowledge_fs_cutover.py:446-487`（模型类 `KnowledgeFSShadowAuthorizationObservation`），16 列。`id`、`created_at`、`updated_at` 三列继承自 DefaultFieldsDCMixin（`api/models/base.py:60-90`）。 复合外键 kfs_shadow_authorization_observation_ledger_fk：(tenant_id, ledger_id) → (knowledge_fs_workspace_cutover_ledgers.tenant_id, knowledge_fs_workspace_cutover_ledgers.id)，ondelete CASCADE。
 
 | 列 | Python 字段 | 类型 | 约束与默认值 | 索引 | 说明 |
 | --- | --- | --- | --- | --- | --- |
 | `id` | `id` | `StringUUID` | 主键（`kfs_shadow_authorization_observation_pkey`）；非空；默认 `lambda: str(uuidv7())`（Python 端） | — | — |
 | `created_at` | `created_at` | `DateTime` | 非空；默认 `naive_utc_now`（Python 端）；数据库端默认 `func.current_timestamp()` | — | — |
 | `updated_at` | `updated_at` | `DateTime` | 非空；默认 `naive_utc_now`（Python 端）；数据库端默认 `func.current_timestamp()`；更新时刷新 `func.current_timestamp()` | — | — |
-| `tenant_id` | `tenant_id` | `StringUUID` | 非空；外键 → ``（kfs_shadow_authorization_observation_ledger_fk），ondelete CASCADE | `kfs_shadow_authorization_observation_evidence_uq`（唯一，复合） `kfs_shadow_authorization_observation_window_idx`（复合） | — |
-| `ledger_id` | `ledger_id` | `StringUUID` | 非空 | `kfs_shadow_authorization_observation_evidence_uq`（唯一，复合） `kfs_shadow_authorization_observation_window_idx`（复合） | — |
+| `tenant_id` | `tenant_id` | `StringUUID` | 非空；复合外键 → `knowledge_fs_workspace_cutover_ledgers.tenant_id`（`kfs_shadow_authorization_observation_ledger_fk`），ondelete CASCADE | `kfs_shadow_authorization_observation_evidence_uq`（唯一，复合） `kfs_shadow_authorization_observation_window_idx`（复合） | — |
+| `ledger_id` | `ledger_id` | `StringUUID` | 非空；复合外键 → `knowledge_fs_workspace_cutover_ledgers.id`（`kfs_shadow_authorization_observation_ledger_fk`），ondelete CASCADE | `kfs_shadow_authorization_observation_evidence_uq`（唯一，复合） `kfs_shadow_authorization_observation_window_idx`（复合） | — |
 | `diff_key` | `diff_key` | `String(255)` | 非空 | `kfs_shadow_authorization_observation_evidence_uq`（唯一，复合） | — |
 | `producer` | `producer` | `String(255)` | 非空 | — | — |
 | `principal` | `principal` | `String(255)` | 非空 | — | — |
@@ -816,15 +816,15 @@
 
 ## knowledge_fs_space_tag_bindings
 
-来源：`api/models/knowledge_fs.py:338-368`（模型类 `KnowledgeFSSpaceTagBinding`），7 列。`id`、`created_at`、`updated_at` 三列继承自 DefaultFieldsDCMixin（`api/models/base.py:60-90`）。
+来源：`api/models/knowledge_fs.py:338-368`（模型类 `KnowledgeFSSpaceTagBinding`），7 列。`id`、`created_at`、`updated_at` 三列继承自 DefaultFieldsDCMixin（`api/models/base.py:60-90`）。 复合外键 kfs_space_tag_binding_space_fk：(tenant_id, control_space_id) → (knowledge_fs_control_spaces.tenant_id, knowledge_fs_control_spaces.id)，ondelete CASCADE。
 
 | 列 | Python 字段 | 类型 | 约束与默认值 | 索引 | 说明 |
 | --- | --- | --- | --- | --- | --- |
 | `id` | `id` | `StringUUID` | 主键（`kfs_space_tag_binding_pkey`）；非空；默认 `lambda: str(uuidv7())`（Python 端） | — | — |
 | `created_at` | `created_at` | `DateTime` | 非空；默认 `naive_utc_now`（Python 端）；数据库端默认 `func.current_timestamp()` | — | — |
 | `updated_at` | `updated_at` | `DateTime` | 非空；默认 `naive_utc_now`（Python 端）；数据库端默认 `func.current_timestamp()`；更新时刷新 `func.current_timestamp()` | — | — |
-| `tenant_id` | `tenant_id` | `StringUUID` | 非空；外键 → ``（kfs_space_tag_binding_space_fk），ondelete CASCADE | `kfs_space_tag_binding_identity_uq`（唯一，复合） `kfs_space_tag_binding_tag_idx`（复合） | — |
-| `control_space_id` | `control_space_id` | `StringUUID` | 非空 | `kfs_space_tag_binding_identity_uq`（唯一，复合） | — |
+| `tenant_id` | `tenant_id` | `StringUUID` | 非空；复合外键 → `knowledge_fs_control_spaces.tenant_id`（`kfs_space_tag_binding_space_fk`），ondelete CASCADE | `kfs_space_tag_binding_identity_uq`（唯一，复合） `kfs_space_tag_binding_tag_idx`（复合） | — |
+| `control_space_id` | `control_space_id` | `StringUUID` | 非空；复合外键 → `knowledge_fs_control_spaces.id`（`kfs_space_tag_binding_space_fk`），ondelete CASCADE | `kfs_space_tag_binding_identity_uq`（唯一，复合） | — |
 | `tag_id` | `tag_id` | `StringUUID` | 非空；外键 → `tags.id`（kfs_space_tag_binding_tag_fk），ondelete CASCADE | `kfs_space_tag_binding_identity_uq`（唯一，复合） `kfs_space_tag_binding_tag_idx`（复合） | — |
 | `created_by` | `created_by` | `StringUUID` | 非空 | — | — |
 
@@ -835,14 +835,14 @@
 
 ## knowledge_fs_staged_uploads
 
-来源：`api/models/knowledge_fs.py:685-772`（模型类 `KnowledgeFSStagedUpload`），20 列。`id`、`created_at`、`updated_at` 三列继承自 DefaultFieldsDCMixin（`api/models/base.py:60-90`）。 多列检查约束：`"(status = 'claimed' AND control_space_id IS NOT NULL " "AND knowledge_space_id IS NOT NULL AND upload_session_id IS NOT NULL " "AND document_asset_id IS NOT NULL AND compilation_job_id IS NOT NULL " "AND claimed_at IS NOT NULL) OR " "(status != 'claimed' AND claimed_at IS NULL)"`（`kfs_staged_upload_claimed_fields_ck`）；`"(upload_session_id IS NULL AND knowledge_space_id IS NULL) OR " "(upload_session_id IS NOT NULL AND knowledge_space_id IS NOT NULL " "AND control_space_id IS NOT NULL)"`（`kfs_staged_upload_session_scope_ck`）。
+来源：`api/models/knowledge_fs.py:685-772`（模型类 `KnowledgeFSStagedUpload`），20 列。`id`、`created_at`、`updated_at` 三列继承自 DefaultFieldsDCMixin（`api/models/base.py:60-90`）。 复合外键 kfs_staged_upload_space_fk：(tenant_id, control_space_id) → (knowledge_fs_control_spaces.tenant_id, knowledge_fs_control_spaces.id)，ondelete RESTRICT。 多列检查约束：`"(status = 'claimed' AND control_space_id IS NOT NULL " "AND knowledge_space_id IS NOT NULL AND upload_session_id IS NOT NULL " "AND document_asset_id IS NOT NULL AND compilation_job_id IS NOT NULL " "AND claimed_at IS NOT NULL) OR " "(status != 'claimed' AND claimed_at IS NULL)"`（`kfs_staged_upload_claimed_fields_ck`）；`"(upload_session_id IS NULL AND knowledge_space_id IS NULL) OR " "(upload_session_id IS NOT NULL AND knowledge_space_id IS NOT NULL " "AND control_space_id IS NOT NULL)"`（`kfs_staged_upload_session_scope_ck`）。
 
 | 列 | Python 字段 | 类型 | 约束与默认值 | 索引 | 说明 |
 | --- | --- | --- | --- | --- | --- |
 | `id` | `id` | `StringUUID` | 主键（`kfs_staged_upload_pkey`）；非空；默认 `lambda: str(uuidv7())`（Python 端） | `kfs_staged_upload_owner_status_expiry_idx`（复合） `kfs_staged_upload_expiry_idx`（复合） | — |
 | `created_at` | `created_at` | `DateTime` | 非空；默认 `naive_utc_now`（Python 端）；数据库端默认 `func.current_timestamp()` | — | — |
 | `updated_at` | `updated_at` | `DateTime` | 非空；默认 `naive_utc_now`（Python 端）；数据库端默认 `func.current_timestamp()`；更新时刷新 `func.current_timestamp()` | — | — |
-| `tenant_id` | `tenant_id` | `StringUUID` | 非空；外键 → `tenants.id`（kfs_staged_upload_workspace_fk），ondelete RESTRICT；外键 → ``（kfs_staged_upload_space_fk），ondelete RESTRICT | `kfs_staged_upload_owner_status_expiry_idx`（复合） | — |
+| `tenant_id` | `tenant_id` | `StringUUID` | 非空；外键 → `tenants.id`（kfs_staged_upload_workspace_fk），ondelete RESTRICT；复合外键 → `knowledge_fs_control_spaces.tenant_id`（`kfs_staged_upload_space_fk`），ondelete RESTRICT | `kfs_staged_upload_owner_status_expiry_idx`（复合） | — |
 | `account_id` | `account_id` | `StringUUID` | 非空 | `kfs_staged_upload_owner_status_expiry_idx`（复合） | — |
 | `upload_file_id` | `upload_file_id` | `StringUUID` | 非空；唯一（`kfs_staged_upload_file_uq`）；外键 → `upload_files.id`（kfs_staged_upload_file_fk），ondelete RESTRICT | — | — |
 | `file_name` | `file_name` | `String(512)` | 非空 | — | — |
@@ -851,7 +851,7 @@
 | `checksum_sha256_base64` | `checksum_sha256_base64` | `String(255)` | 非空 | — | — |
 | `expires_at` | `expires_at` | `DateTime` | 非空 | `kfs_staged_upload_owner_status_expiry_idx`（复合） `kfs_staged_upload_expiry_idx`（复合） | — |
 | `status` | `status` | `EnumText(KnowledgeFSStagedUploadStatus, length=16)` | 非空；默认 `KnowledgeFSStagedUploadStatus.UPLOADED`（Python 端）；数据库端默认 `sa.text("'uploaded'")`；检查 `status IN ('uploaded', 'claiming', 'claimed', 'failed', 'aborted', 'expired')`（`kfs_staged_upload_status_ck`） | `kfs_staged_upload_owner_status_expiry_idx`（复合） `kfs_staged_upload_expiry_idx`（复合） | — |
-| `control_space_id` | `control_space_id` | `StringUUID` | — | — | — |
+| `control_space_id` | `control_space_id` | `StringUUID` | 复合外键 → `knowledge_fs_control_spaces.id`（`kfs_staged_upload_space_fk`），ondelete RESTRICT | — | — |
 | `knowledge_space_id` | `knowledge_space_id` | `StringUUID` | — | — | — |
 | `upload_session_id` | `upload_session_id` | `StringUUID` | — | — | — |
 | `document_asset_id` | `document_asset_id` | `StringUUID` | — | — | — |
@@ -927,14 +927,14 @@
 
 ## knowledge_fs_upgrade_jobs
 
-来源：`api/models/knowledge_fs.py:854-926`（模型类 `KnowledgeFSUpgradeJob`），29 列。`id`、`created_at`、`updated_at` 三列继承自 DefaultFieldsDCMixin（`api/models/base.py:60-90`）。
+来源：`api/models/knowledge_fs.py:854-926`（模型类 `KnowledgeFSUpgradeJob`），29 列。`id`、`created_at`、`updated_at` 三列继承自 DefaultFieldsDCMixin（`api/models/base.py:60-90`）。 复合外键 kfs_upgrade_job_space_fk：(tenant_id, new_control_space_id) → (knowledge_fs_control_spaces.tenant_id, knowledge_fs_control_spaces.id)，ondelete RESTRICT。
 
 | 列 | Python 字段 | 类型 | 约束与默认值 | 索引 | 说明 |
 | --- | --- | --- | --- | --- | --- |
 | `id` | `id` | `StringUUID` | 主键（`kfs_upgrade_job_pkey`）；非空；默认 `lambda: str(uuidv7())`（Python 端） | — | — |
 | `created_at` | `created_at` | `DateTime` | 非空；默认 `naive_utc_now`（Python 端）；数据库端默认 `func.current_timestamp()` | `kfs_upgrade_job_dataset_created_idx`（复合） | — |
 | `updated_at` | `updated_at` | `DateTime` | 非空；默认 `naive_utc_now`（Python 端）；数据库端默认 `func.current_timestamp()`；更新时刷新 `func.current_timestamp()` | `kfs_upgrade_job_status_updated_idx`（复合） | — |
-| `tenant_id` | `tenant_id` | `StringUUID` | 非空；外键 → `tenants.id`（kfs_upgrade_job_workspace_fk），ondelete RESTRICT；外键 → ``（kfs_upgrade_job_space_fk），ondelete RESTRICT | `kfs_upgrade_job_idempotency_uq`（唯一，复合） `kfs_upgrade_job_active_dataset_uq`（唯一，复合，带条件） `kfs_upgrade_job_dataset_created_idx`（复合） | — |
+| `tenant_id` | `tenant_id` | `StringUUID` | 非空；外键 → `tenants.id`（kfs_upgrade_job_workspace_fk），ondelete RESTRICT；复合外键 → `knowledge_fs_control_spaces.tenant_id`（`kfs_upgrade_job_space_fk`），ondelete RESTRICT | `kfs_upgrade_job_idempotency_uq`（唯一，复合） `kfs_upgrade_job_active_dataset_uq`（唯一，复合，带条件） `kfs_upgrade_job_dataset_created_idx`（复合） | — |
 | `old_dataset_id` | `old_dataset_id` | `StringUUID` | 非空 | `kfs_upgrade_job_active_dataset_uq`（唯一，复合，带条件） `kfs_upgrade_job_dataset_created_idx`（复合） | — |
 | `requested_by_account_id` | `requested_by_account_id` | `StringUUID` | 非空 | — | — |
 | `owner_account_id` | `owner_account_id` | `StringUUID` | 非空 | — | — |
@@ -946,7 +946,7 @@
 | `tag_ids_snapshot` | `tag_ids_snapshot` | `sa.JSON` | 非空 | — | — |
 | `status` | `status` | `EnumText(KnowledgeFSUpgradeJobStatus, length=16)` | 非空；默认 `KnowledgeFSUpgradeJobStatus.QUEUED`（Python 端）；数据库端默认 `sa.text("'queued'")` | `kfs_upgrade_job_status_updated_idx`（复合） | — |
 | `stage` | `stage` | `EnumText(KnowledgeFSUpgradeStage, length=32)` | 非空；默认 `KnowledgeFSUpgradeStage.VALIDATING`（Python 端）；数据库端默认 `sa.text("'validating'")` | — | — |
-| `new_control_space_id` | `new_control_space_id` | `StringUUID` | — | — | — |
+| `new_control_space_id` | `new_control_space_id` | `StringUUID` | 复合外键 → `knowledge_fs_control_spaces.id`（`kfs_upgrade_job_space_fk`），ondelete RESTRICT | — | — |
 | `resolved_configuration` | `resolved_configuration` | `sa.JSON` | — | — | — |
 | `total_documents` | `total_documents` | `sa.Integer` | 非空；默认 `0`（Python 端）；数据库端默认 `sa.text("0")`；检查 `total_documents >= 0`（`kfs_upgrade_job_document_total_ck`） | — | — |
 | `completed_documents` | `completed_documents` | `sa.Integer` | 非空；默认 `0`（Python 端）；数据库端默认 `sa.text("0")`；检查 `completed_documents >= 0`（`kfs_upgrade_job_document_done_ck`） | — | — |

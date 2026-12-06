@@ -1,5 +1,7 @@
 # InvenTree 生产工单域深读：BOM 的第二层与第三层展开
 
+> 本子域每张表的全部字段（列、类型、约束与索引）见 [schema/build.md](schema/build.md)。
+
 基线：inventree/InvenTree @ commit 09fc2a3（master 只读快照，经 GitHub tarball 获取）。本文 `路径:行号` 相对快照内 `src/backend/InvenTree/` 目录，只对该 commit 有效 [1]。全景见 [object-map.md](object-map.md)，卡片见 [inventory-inventree.md](../../cards/inventory-inventree.md)。
 
 ## 1. 这个子域要解决的业务问题

@@ -2,6 +2,8 @@
 
 > 基线：openmrs/openmrs-core @ 9119330（GitHub tarball 只读快照）。`路径:行号` 相对快照根目录；`snap.xml` 指 `api/src/main/resources/org/openmrs/liquibase/snapshots/schema-only/liquibase-schema-only-2.9.x.xml`。
 
+> 本篇涉及的 2 个子域，每张表的全部字段分别见 [schema/obs-and-forms.md](schema/obs-and-forms.md)、[schema/form-engine.md](schema/form-engine.md)。
+
 ## 1. 这个子域解决什么业务问题
 
 临床采集有个根本矛盾：**医生今天要采集什么字段，明天就会变**——新仪器、新指南、新研究入组都会引入新的采集项，但临床数据又必须能跨年统计（「过去五年所有收缩压>140 的病人」）。一行一列的传统表单表每次加字段都要 DDL + 停机，历史数据还散在多张表里。

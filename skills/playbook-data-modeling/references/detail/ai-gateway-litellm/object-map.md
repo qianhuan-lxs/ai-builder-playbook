@@ -1,12 +1,16 @@
 # LiteLLM 领域对象全景
 
-口径：数的是 `litellm/proxy/schema.prisma` 里的 Prisma `model` 声明——125 个（`rg -c "^model "` 计数），全部是项目自建的业务表，不含框架会话/缓存表（litellm 没有这类表，也不含数据库内部对象）；另有 ClickHouse 侧 `spend_logs` 一张（`litellm/rust/crates/spend-clickhouse/migrations/0006_spend_logs.sql`）与 Postgres 视图若干（`litellm/proxy/db/create_views.py`），不计入 125。子域按表名前缀与功能归类。本文件与卡片基于同一快照 commit `8a9378c` [1]；「关键关系与约束」一列只写打开 schema 核对过的；列级细节未读到的表写「未读到」。
+> 基线：BerriAI/litellm @ 8a9378c（MIT；`litellm/enterprise/` 目录按 BerriAI Enterprise 许可单独授权，快照经 GitHub tarball 获取）。`路径:行号` 相对快照根目录，只对该 commit 有效。
+
+口径：数的是 `litellm/proxy/schema.prisma` 里的 Prisma `model` 声明——125 个（`rg -c "^model "` 计数），全部是项目自建的业务表，不含框架会话/缓存表（litellm 没有这类表，也不含数据库内部对象）；另有 ClickHouse 侧 `spend_logs` 一张（`litellm/rust/crates/spend-clickhouse/migrations/0006_spend_logs.sql`）与 Postgres 视图若干（`litellm/proxy/db/create_views.py`），不计入 125。小节表数的合计是 126＝125 个 Prisma model ＋ 1 张 ClickHouse 表；迁移史里出现过的 `LiteLLM_AccountingEvent` / `LiteLLM_AccountingDelivery` 已被后续迁移删除、`LiteLLM_Engine*` 已更名 `LiteLLM_Lens*`，数据库现状与 schema 一一对应。子域按表名前缀与功能归类。本文件与卡片基于同一快照 commit `8a9378c` [1]；「关键关系与约束」一列只写打开 schema 核对过的；列级细节未读到的表写「未读到」。
 
 卡片入口见 [ai-gateway-litellm.md](../../cards/ai-gateway-litellm.md)。快照里 AutoRouter、Lens、Claude Code 插件等是较新的模块，多数表只有 model 声明级信息。
 
 ## 密钥与鉴权（7 张）
 
 网关的第一热路径：虚拟 key 的签发、鉴权、轮换、删除审计，以及 JWT 与终端用户两套外部身份。深读见 [key-auth.md](key-auth.md)。
+
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/key-auth.md](schema/key-auth.md)。
 
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 精读 |
 | --- | --- | --- | --- | --- |
@@ -21,6 +25,8 @@
 ## 组织、团队与客户层级（21 张）
 
 管理面的骨架：org/team/project 三层、成员关系、能力包、邀请审批，以及面向 B2B 的 customer 层级（客户组织→团队/成员）与 App 归集。深读见 [org-team.md](org-team.md)。
+
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/org-team.md](schema/org-team.md)。
 
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 精读 |
 | --- | --- | --- | --- | --- |
@@ -50,6 +56,8 @@
 
 预算作为独立对象被多类主体复用；窗口滚动与专项预算补齐「周期」维度。深读见 [budget-spend.md](budget-spend.md)。
 
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/budget-spend.md](schema/budget-spend.md)。
+
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 精读 |
 | --- | --- | --- | --- | --- |
 | LiteLLM_BudgetTable | 可复用预算对象 | 挂接 org/project/key/end_user/tag/membership 等 | 预算与限速同表；每模型 Json 覆盖 | 卡片 |
@@ -60,6 +68,8 @@
 ## 流水与聚合（26 张）
 
 请求级流水、审计日志与 16 张日聚合表，加专项索引表和投递记录。深读见 [budget-spend.md](budget-spend.md)。
+
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/spend-and-aggregates.md](schema/spend-and-aggregates.md)。
 
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 精读 |
 | --- | --- | --- | --- | --- |
@@ -88,11 +98,13 @@
 | LiteLLM_SpendLogGuardrailIndex | 流水×护栏二级索引 | 未读到细节 | 二级索引表加速按护栏查流水 | 全景 |
 | LiteLLM_SpendLogToolIndex | 流水×工具二级索引 | 未读到细节 | 同上 | 全景 |
 | LiteLLM_SpendLogDelivery | 流水投递记录 | 未读到 | 未读到 | 全景 |
-| （ClickHouse）spend_logs | 流水的分析库副本 | ReplacingMergeTree+月分区+TTL+bloom 索引 | PG/CH 双写分工 | 卡片 |
+| spend_logs | 流水的分析库副本（ClickHouse） | ReplacingMergeTree+月分区+TTL+bloom 索引 | PG/CH 双写分工 | 卡片 |
 
 ## 模型与凭据（3 张）
 
 供应商凭据、代理模型定义与团队级模型别名。
+
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/models-and-credentials.md](schema/models-and-credentials.md)。
 
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 精读 |
 | --- | --- | --- | --- | --- |
@@ -103,6 +115,8 @@
 ## MCP 与工具（9 张）
 
 MCP 服务器接入、工具集、用户级 MCP 凭据与环境变量，以及工具/搜索工具/Prompt 注册表。
+
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/mcp-and-tools.md](schema/mcp-and-tools.md)。
 
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 精读 |
 | --- | --- | --- | --- | --- |
@@ -120,6 +134,8 @@ MCP 服务器接入、工具集、用户级 MCP 凭据与环境变量，以及�
 
 护栏配置与策略挂载。
 
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/policies-and-guardrails.md](schema/policies-and-guardrails.md)。
+
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 精读 |
 | --- | --- | --- | --- | --- |
 | LiteLLM_GuardrailsTable | 护栏配置 | 未读到 | 未读到 | 全景 |
@@ -129,6 +145,8 @@ MCP 服务器接入、工具集、用户级 MCP 凭据与环境变量，以及�
 ## Agent 与身份（4 张）
 
 Agent 注册表与工作负载身份（含退役副本）。
+
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/agents-and-identity.md](schema/agents-and-identity.md)。
 
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 精读 |
 | --- | --- | --- | --- | --- |
@@ -140,6 +158,8 @@ Agent 注册表与工作负载身份（含退役副本）。
 ## 文件与向量存储（6 张）
 
 托管 files/batches/vector stores 的元数据（网关代理 OpenAI 文件/批量/向量库 API 时的影子表）。
+
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/files-and-vector-stores.md](schema/files-and-vector-stores.md)。
 
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 精读 |
 | --- | --- | --- | --- | --- |
@@ -154,6 +174,8 @@ Agent 注册表与工作负载身份（含退役副本）。
 
 网关侧的会话/工作流事件流、后台响应结算与 Agent 记忆。
 
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/sessions-and-workflows.md](schema/sessions-and-workflows.md)。
+
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 精读 |
 | --- | --- | --- | --- | --- |
 | LiteLLM_WorkflowRun | 网关侧工作流运行 | 未读到 | 未读到 | 全景 |
@@ -164,9 +186,11 @@ Agent 注册表与工作负载身份（含退役副本）。
 | LiteLLM_BackgroundResponseCreator | 后台响应创建者 | 未读到 | 未读到 | 全景 |
 | LiteLLM_MemoryTable | Agent 记忆存储 | 未读到 | 未读到 | 全景 |
 
-## 路由与评估（9 张）
+## 路由与评估（10 张）
 
-自适应/自动路由的会话与基线对比、影子评估。
+自适应/自动路由的会话与基线对比、影子评估、按日聚合。
+
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/routing-and-evals.md](schema/routing-and-evals.md)。
 
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 精读 |
 | --- | --- | --- | --- | --- |
@@ -174,6 +198,7 @@ Agent 注册表与工作负载身份（含退役副本）。
 | LiteLLM_AdaptiveRouterSession | 自适应路由会话 | 未读到 | 未读到 | 全景 |
 | LiteLLM_AutoRouterSession | 自动路由会话 | 未读到 | 未读到 | 全景 |
 | LiteLLM_AutoRouterUserSession | 自动路由用户会话 | 未读到 | 会话两级拆分 | 全景 |
+| LiteLLM_AutoRouterDailySpend | 自动路由按 UTC 日的花费聚合 | @@id(date, api_key, user_id, router_name, router_type) | 注释：日行与会话行同语句写入，永不脱节 | 全景 |
 | LiteLLM_AutoRouterBaselineComparison | 路由基线对比 | 未读到 | A/B 对比落库 | 全景 |
 | LiteLLM_AutoRouterBaselineObservation | 基线观测 | 未读到 | 未读到 | 全景 |
 | LiteLLM_ShadowEvalJob | 影子评估任务 | 未读到 | 影子流量评估 | 全景 |
@@ -183,6 +208,8 @@ Agent 注册表与工作负载身份（含退役副本）。
 ## 插件与技能市场（6 张）
 
 Claude Code 插件与其版本/下载/上传统计、技能提交。
+
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/plugins-and-marketplace.md](schema/plugins-and-marketplace.md)。
 
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 精读 |
 | --- | --- | --- | --- | --- |
@@ -196,6 +223,8 @@ Claude Code 插件与其版本/下载/上传统计、技能提交。
 ## 可观测（Lens 与遥测）（9 张）
 
 Lens 追踪套件（worker/dataset/信号）与遥测报告。
+
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/lens-and-telemetry.md](schema/lens-and-telemetry.md)。
 
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 精读 |
 | --- | --- | --- | --- | --- |
@@ -212,6 +241,8 @@ Lens 追踪套件（worker/dataset/信号）与遥测报告。
 ## 平台运维与配置（11 张）
 
 config/缓存/UI 设置、worker 心跳、定时任务、告警与健康检查。
+
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/platform-ops.md](schema/platform-ops.md)。
 
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 精读 |
 | --- | --- | --- | --- | --- |

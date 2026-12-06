@@ -8,7 +8,7 @@
 - **四层结构**：
   1. **卡片**（`references/cards/`）：入口。讲这个行业的建模难题、骨干实体关系、12–18 张骨干表的逐列解读、性能优化、可迁移的模式。
   2. **领域对象全景**（`references/detail/<项目>/object-map.md`）：项目自己建的全部业务表，按子域分组。要设计一个新领域的表时，先在这里看「这类业务通常有哪些对象」。
-  3. **表结构**（`references/detail/<项目>/schema/<子域>.md`）：每个子域每张表的原始字段定义——列、类型、约束、索引，逐列照录，不概括。想照着设计一张表时读这一层。17 个项目里有 8 个有，名单见「覆盖范围」。
+  3. **表结构**（`references/detail/<项目>/schema/<子域>.md`）：每个子域每张表的原始字段定义——列、类型、约束、索引，逐列照录，不概括。想照着设计一张表时读这一层。17 个项目里有 12 个有，名单见「覆盖范围」。
   4. **子域深读**（`references/detail/<项目>/<子域>.md`）：只在表多的项目里写。把一个子域的实体、约束、状态机、查询与索引讲透，回答的是「为什么这样设计」。
 - **卡片里的「表结构」一行与「表结构」层不是一回事**：卡片「骨干表逐列解读」里每张表先用一行列出表结构，常规列（主键、时间戳、普通外键）合并带过，把篇幅留给设计意图；要看一张表全部的列，读「表结构」层，那里逐列照录、不概括。
 - **表数量的口径**：只数项目自己建的业务表，不含框架的会话、缓存表和数据库内部表；按同一规则分表的（按月份、按站点等）算一类，并写明分表规则。以基线上的最终 schema 为准：迁移里建过、后来被删掉或取代的表不算，在小节正文里交代去向；只在迁移里建、没有模型类的表真实存在，要算进去并注明。
@@ -52,7 +52,7 @@
 - **只照录事实，不贴原文**：列名、类型、约束、索引、列注释是事实，可以照录；建表语句、模型代码不整段复制——快照里有 GPL、AGPL、LGPL 许可证的项目，成段复制会把它们的许可证条款带进本仓库。
 - **派生规则要对着上游源码移植**：表名、列名、索引名如果是由框架按规则派生的（如 GORM 的蛇形命名），把规则从框架对应版本的源码移植过来，并用框架自带的测试用例校验；凭直觉写复数、大小写最容易错。
 - **每张表给出来源**：`路径:行号` 指向它的定义，写完用 `skills/playbook-project-research/scripts/audit-citations.mjs` 核一遍。
-- **提取后自检**：全景里列出的表必须全部对上源码里的定义，对不上就报错；再用一个独立的线索交叉验证列名，比如列名与字段的 `json` 标签名。
+- **提取后自检**：全景里列出的表必须全部对上源码里的定义，对不上就报错；再用一个独立的线索交叉验证列名，比如列名与字段的 `json` 标签名。外键目标这类必须落到具体值的格子，解析不出来就报错退出，不输出空值或占位符。选定的源头与另一条线索不一致的列（如模型里已不声明、迁移账本里还建着），在对应表的「来源」行后面写一句备注，列清单仍按选定的源头照录。
 - **接回其他层**：全景的每个小节指向对应的表结构文件，深读开头指向它涉及的子域的表结构文件。
 
 ### 子域深读
@@ -91,6 +91,10 @@
 | Jeepay | `scripts/extract/payment-jeepay.mjs` | `docs/sql/init.sql` | 同上；用 `jeepay-core` 里的实体类交叉校验列名 |
 | Zulip | `scripts/extract/im-zulip.mjs` | `zerver/models/`、`analytics/models.py`、`confirmation/models.py`（Django 5.2 模型） | 解析模型类，派生规则移植自 Django；用迁移回放交叉校验列集合 |
 | Nakama | `scripts/extract/game-nakama.mjs` | `migrate/sql/` 的 sql-migrate 迁移 | 按文件名顺序重放 Up 段，取每张表的最终定义；用 Go 代码里的 `INSERT` 语句交叉校验列名 |
+| LiteLLM | `scripts/extract/ai-gateway-litellm.mjs` | `litellm/proxy/schema.prisma`（Prisma 模型），另有 1 张 ClickHouse 表的迁移 | 解析 Prisma 声明；只在迁移里建的部分索引与 CHECK 约束、运行时才建的索引，取自迁移 SQL 与代码；用 276 个迁移的回放交叉校验 |
+| InvenTree | `scripts/extract/inventory-inventree.mjs` | `src/backend/InvenTree/` 下 14 个 app 的 `models.py`（Django 5.2 模型） | 解析模型类，含 mptt 的树列、djmoney 的币种列；用迁移回放交叉校验，模型里已不声明、迁移账本里还建着的列写在对应表的备注里 |
+| OpenMRS | `scripts/extract/health-openmrs.mjs` | 2.9.x 的 Liquibase 快照 XML，加 3.0.x 的增量 | 按顺序回放 `createTable`、`createIndex`、`addForeignKeyConstraint` 与增量里的 `addColumn`；用 hbm.xml 与 JPA 实体交叉校验列名 |
+| Matomo | `scripts/extract/analytics-matomo.mjs` | `core/Db/Schema/Mysql.php` 的建表数组，只有 MySQL 一种方言 | 解析 PHP 字符串里的建表语句；用 `core/Updates/` 的迁移账本回放交叉校验 |
 
 ## 覆盖范围
 
@@ -98,7 +102,7 @@
 
 证据深度有两种：多数项目只有快照，没有提交历史，回答不了「为什么这样设计」；「AI 创作工作台」一张用的是带完整历史的克隆，它的深读在「取舍与坑」里引用了迁移账本的版本与提交说明。以后拆解新项目时，如果仓库能完整克隆，优先用克隆。
 
-表结构层已有 8 个项目，共 88 个子域文件、721 张表、8230 列：open-ai-canvas（19 个子域、170 张表）、Chatwoot（13、109）、Shlink（5、14）、Dify（18、238）、mall（6、76）、Jeepay（5、23）、Zulip（15、72）、Nakama（7、19）。各项目怎么提取见「重新提取表结构」。其余 9 个项目（LiteLLM、InvenTree、OpenMRS、Matomo、Saleor、Ghost、Redmine、Immich、Kill Bill）的表还只有卡片和深读里的解读，没有逐列的字段全录。
+表结构层已有 12 个项目，共 123 个子域文件、1078 张表、12563 列：open-ai-canvas（19 个子域、170 张表）、Chatwoot（13、109）、Shlink（5、14）、Dify（18、238）、mall（6、76）、Jeepay（5、23）、Zulip（15、72）、Nakama（7、19）、LiteLLM（14、126）、InvenTree（9、80）、OpenMRS（8、120）、Matomo（4、31）。各项目怎么提取见「重新提取表结构」。其余 5 个项目（Saleor、Ghost、Redmine、Immich、Kill Bill）的表还只有卡片和深读里的解读，没有逐列的字段全录。
 
 提取表结构时顺带把全景对着源码重新清点了一遍，改正了几处与源码不符的地方，都记在仓库的变更记录里。其中一种值得注意：表数按最终 schema 计，迁移里建过、后来又被删掉或取代的表不算（Nakama 的 `purchase_receipt` 被 `purchase` 取代；反过来，只在迁移里建、没有模型类的表真实存在，要算进去并注明，如 Dify 的 `tenant_credit_pools`）。
 

@@ -1,5 +1,7 @@
 # InvenTree 库存域深读：StockItem、库位树与「序列号并发唯一」的三层防护
 
+> 本篇涉及的 2 个子域，每张表的全部字段分别见 [schema/stock.md](schema/stock.md)、[schema/audit-and-notifications.md](schema/audit-and-notifications.md)。
+
 基线：inventree/InvenTree @ commit 09fc2a3（master 只读快照，经 GitHub tarball 获取）。本文 `路径:行号` 相对快照内 `src/backend/InvenTree/` 目录，只对该 commit 有效 [1]。全景见 [object-map.md](object-map.md)，卡片见 [inventory-inventree.md](../../cards/inventory-inventree.md)。
 
 ## 1. 这个子域要解决的业务问题

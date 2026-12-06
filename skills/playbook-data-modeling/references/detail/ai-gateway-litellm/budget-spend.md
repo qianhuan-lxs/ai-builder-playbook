@@ -1,5 +1,7 @@
 # LiteLLM 子域深读：预算、流水与聚合
 
+> 本篇涉及的 2 个子域，每张表的全部字段分别见 [schema/budget-spend.md](schema/budget-spend.md)、[schema/spend-and-aggregates.md](schema/spend-and-aggregates.md)。
+
 子域范围：预算 4 张 + 流水与聚合 26 张（Postgres 侧；ClickHouse `spend_logs` 与视图一并讲）。证据基于快照 commit `8a9378c` [1]，`路径:行号` 相对快照根目录。
 
 ## 1. 子域要解决的业务问题

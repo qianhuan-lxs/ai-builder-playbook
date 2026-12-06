@@ -2,6 +2,8 @@
 
 > 基线：matomo-org/matomo @ `0a36ed9`（GPL-3.0，快照经 GitHub tarball 获取）。`路径:行号` 相对快照根目录，只对该 commit 有效。
 
+> 本子域每张表的全部字段（列、类型、约束与索引）见 [schema/site-user-access.md](schema/site-user-access.md)。
+
 > 解决的问题：一个自托管实例要同时服务成百上千个「站点」（每个站点就是一个租户），站点要能定义自己的转化目标，人要能被授权到站点粒度，机器要能用 Token 调 API。这个子域定义了贯穿全库的 `idsite` 和登录/授权模型。本文所有 `路径:行号` 出自快照 [1]。
 
 ## 1. 实体与关系

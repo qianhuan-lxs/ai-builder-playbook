@@ -148,8 +148,9 @@ function parseCallTokens(tokens) {
   let closeIdx = -1;
   for (let i = openIdx; i < tokens.length; i++) {
     const t = tokens[i];
-    if (t.v === "(") depth++;
-    else if (t.v === ")") {
+    // 方括号、花括号里的逗号不是实参分隔符：列表字面量整体是一个实参（如 ForeignKeyConstraint 的两列清单）
+    if (t.v === "(" || t.v === "[" || t.v === "{") depth++;
+    else if (t.v === ")" || t.v === "]" || t.v === "}") {
       depth--;
       if (depth === 0) {
         closeIdx = i;
@@ -594,10 +595,13 @@ emit({
         else tableChecks.push(c);
       }
       for (const [colName, ck] of colChecks) partsOf.get(colName)?.push(`检查 \`${ck.expr}\`（\`${ck.name}\`）`);
-      // 表级 ForeignKeyConstraint 单列 → 挂列；复合 → 表注
+      // 表级 ForeignKeyConstraint 单列 → 挂列；复合 → 表注，并让每个参与列标出自己的目标
       const fkNotes = [];
       for (const c of constraints) {
         if (c.kind !== "fk") continue;
+        if (!c.refs.length || c.cols.length !== c.refs.length || c.refs.some((r) => !r)) {
+          problems.push(`${table} 的外键约束 ${c.name ?? "未命名"}：本地列与目标列对不上（(${c.cols.join(", ")}) → (${c.refs.join(", ")})），不能输出空目标`);
+        }
         if (c.cols.length === 1) {
           let text = `外键 → \`${c.refs[0] ?? ""}\`（${c.name ?? "未命名"}）`;
           if (c.ondelete) text += `，ondelete ${c.ondelete}`;
@@ -605,6 +609,13 @@ emit({
           partsOf.get(c.cols[0])?.push(text);
         } else {
           fkNotes.push(`复合外键 ${c.name ?? "未命名"}：(${c.cols.join(", ")}) → (${c.refs.join(", ")})${c.ondelete ? `，ondelete ${c.ondelete}` : ""}${c.onupdate ? `，onupdate ${c.onupdate}` : ""}`);
+          c.cols.forEach((colName, k) => {
+            if (!c.refs[k]) return;
+            let text = `复合外键 → \`${c.refs[k]}\`（\`${c.name ?? "未命名"}\`）`;
+            if (c.ondelete) text += `，ondelete ${c.ondelete}`;
+            if (c.onupdate) text += `，onupdate ${c.onupdate}`;
+            partsOf.get(colName)?.push(text);
+          });
         }
         for (const ref of c.refs ?? []) {
           const targetTable = ref.split(".")[0];
@@ -863,10 +874,16 @@ function defaults(call) {
   add(call.kwargs.get("insert_default"));
   add(call.kwargs.get("default"));
   add(call.kwargs.get("default_factory"));
-  const sv = call.kwargs.get("server_default");
-  if (sv) server = exprText(sv);
-  const ou = call.kwargs.get("onupdate");
-  if (ou) onupdate = exprText(ou);
+  // server_default=None / null() 是「没有数据库端默认值」，不是一个默认值；onupdate 同理
+  const noDefault = (node) => {
+    if (!node) return "";
+    const text = exprText(node);
+    return text === "None" || /^(sa\.)?null\(\)$/.test(text) ? "" : text;
+  };
+  const sv = noDefault(call.kwargs.get("server_default"));
+  if (sv) server = sv;
+  const ou = noDefault(call.kwargs.get("onupdate"));
+  if (ou) onupdate = ou;
   return { py, server, onupdate };
 }
 

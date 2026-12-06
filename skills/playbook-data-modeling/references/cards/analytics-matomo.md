@@ -48,14 +48,14 @@ erDiagram
 
 31 张表按业务含义分四个子域；前两个是核心子域，各配深读。
 
-| 子域 | 解决什么问题 | 表数量 | 深读 |
-| --- | --- | --- | --- |
-| 追踪日志 | 匿名访客的访问/动作/转化如何高效落库、归并、去重 | 6 张 | [tracking-logs.md](../detail/analytics-matomo/tracking-logs.md) |
-| 报表归档与调度 | 预聚合结果的分片、发号、失效重算、失败退避、进程互斥 | 7 张 | [archive-archiving.md](../detail/analytics-matomo/archive-archiving.md) |
-| 站点/目标/用户/权限 | 多站点租户锚点、目标定义、登录与站点级授权 | 8 张 | [site-user-access.md](../detail/analytics-matomo/site-user-access.md) |
-| 配置/会话/运维 | 全局 KV、插件设置、会话与内部运维小表 | 10 张 | [config-ops.md](../detail/analytics-matomo/config-ops.md) |
+| 子域 | 解决什么问题 | 表数量 | 深读 | 表结构 |
+| --- | --- | --- | --- | --- |
+| 追踪日志 | 匿名访客的访问/动作/转化如何高效落库、归并、去重 | 6 张 | [tracking-logs.md](../detail/analytics-matomo/tracking-logs.md) | [schema](../detail/analytics-matomo/schema/tracking-logs.md) |
+| 报表归档与调度 | 预聚合结果的分片、发号、失效重算、失败退避、进程互斥 | 7 张 | [archive-archiving.md](../detail/analytics-matomo/archive-archiving.md) | [schema](../detail/analytics-matomo/schema/archive-archiving.md) |
+| 站点、目标、用户与权限 | 多站点租户锚点、目标定义、登录与站点级授权 | 8 张 | [site-user-access.md](../detail/analytics-matomo/site-user-access.md) | [schema](../detail/analytics-matomo/schema/site-user-access.md) |
+| 配置、会话与运维 | 全局 KV、插件设置、会话与内部运维小表 | 10 张 | [config-ops.md](../detail/analytics-matomo/config-ops.md) | [schema](../detail/analytics-matomo/schema/config-ops.md) |
 
-全部 31 张表的清单、口径与逐表职责见[领域对象全景](../detail/analytics-matomo/object-map.md)。
+全部 31 张表的清单、口径与逐表职责见[领域对象全景](../detail/analytics-matomo/object-map.md)。每个子域每张表的全部字段见「表结构」一列的文件，由提取脚本从源码生成，不做概括。
 
 ## 数据模型地图
 

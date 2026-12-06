@@ -10,7 +10,7 @@
 | 行业 | 医疗信息系统（EMR：病人档案、就诊、观测、医嘱、临床程序） |
 | 技术栈与数据库 | Java + Spring + Hibernate（`.hbm.xml` 映射）；表结构由 Liquibase 管理：`snapshots/` 存各版本时代的完整建表快照，`updates/` 存逐时代累计升级；DDL 用跨方言通用类型书写（`INT`、`VARCHAR`、`datetime(0)`），面向 MySQL 系数据库，仓库另有 H2 安装配置（`api/src/main/resources/installation.h2.properties`，仅核实文件存在）；二级缓存用 Infinispan |
 | 许可证 | **MPL-2.0（Mozilla Public License 2.0）** [1]。依据：快照根目录 `LICENSE:1` 首行即 "Mozilla Public License, version 2.0"，其后为 MPL 2.0 标准条款全文。任务说明中 GitHub 未能自动识别许可证，以快照内 LICENSE 文件为准 |
-| 规模 | 约 1.6k–2k star（任务给定约 2000；2026-12 公开检索仅给出区间，未精确核实）[2]；**119 张表**。口径：`snapshots/schema-only/liquibase-schema-only-2.9.x.xml` 里全部 119 个 `<createTable>` 均为项目 Liquibase 自建，其中含少量基础设施表（shedlock 锁表、序列化与调度设施、HL7 队列），严格业务口径约 110 张。数法：`grep -c '<createTable' <快照文件>` = 119 |
+| 规模 | 约 1.6k–2k star（任务给定约 2000；2026-12 公开检索仅给出区间，未精确核实）[2]；**120 张表**。口径：最终 schema = 快照 `snapshots/schema-only/liquibase-schema-only-2.9.x.xml` 里全部 119 个 `<createTable>`，加上其后 3.0.x 增量新建的 `user_security_state`（`updates/liquibase-update-to-latest-3.0.x.xml:225-247`）；快照建表含少量基础设施表（shedlock 锁表、序列化与调度设施、HL7 队列），严格业务口径约 111 张。数法：`grep -c '<createTable' <快照文件>` = 119，加增量建表 1 张 = 120 |
 | Schema 文件 | 建表快照：`api/src/main/resources/org/openmrs/liquibase/snapshots/schema-only/liquibase-schema-only-2.9.x.xml`（最新时代完整 schema，下文简写 `snap.xml`）；预置数据：`api/src/main/resources/org/openmrs/liquibase/snapshots/core-data/`；增量升级：`api/src/main/resources/org/openmrs/liquibase/updates/`（12 个文件）；ORM 映射：`api/src/main/resources/org/openmrs/api/db/hibernate/*.hbm.xml` |
 
 迁移组织方式值得注意：`api/src/main/resources/liquibase-update-to-latest.xml:23` 只做一件事——`<include>` 最新时代的增量文件。新装走「完整快照 + 少量收尾」，老库走逐时代累计升级（`updates/` 下 12 个文件，其中 2.0.x 时代一个文件就有 651 个 changeSet，以 `grep -c '<changeSet'` 计）。
@@ -48,18 +48,18 @@ erDiagram
 
 ## 子域与深读
 
-全部业务表按子域的全景清单见 [object-map](../detail/health-openmrs/object-map.md)。
+全部业务表按子域的全景清单见 [object-map](../detail/health-openmrs/object-map.md)。每个子域每张表的全部字段见「表结构」一列的文件，由提取脚本从源码生成，不做概括。
 
-| 子域 | 解决什么问题 | 表数 | 深读 |
-| --- | --- | --- | --- |
-| 概念字典 | 医学术语当主数据：名称/类型/集合/答案/外部映射 | 22 | [concept-dictionary](../detail/health-openmrs/concept-dictionary.md) |
-| 人与病人身份 | 人≠病人、多标识、名字地址、合并与关系 | 16 | [patient-and-visit](../detail/health-openmrs/patient-and-visit.md) |
-| 就诊与观测 | visit>encounter>obs 三层时间结构与诊断 | 14 | [obs-and-forms](../detail/health-openmrs/obs-and-forms.md) |
-| 表单引擎 | 采集界面元数据化，改版不动库 | 6 | [obs-and-forms](../detail/health-openmrs/obs-and-forms.md)（同篇） |
-| 医嘱与发药 | 单表继承医嘱、修订链、医嘱集、发药回执 | 21 | [orders-and-dispense](../detail/health-openmrs/orders-and-dispense.md) |
-| 程序与病人状态 | 慢病程序与区间状态机 | 8 | [patient-and-visit](../detail/health-openmrs/patient-and-visit.md)（含程序节） |
-| 用户、权限与站点 | 字符串主键 RBAC、站点树与标签 | 16 | 见全景对应小节 |
-| 平台设施 | 配置/调度/锁/事件外发/HL7 队列 | 16 | 见全景对应小节 |
+| 子域 | 解决什么问题 | 表数 | 深读 | 表结构 |
+| --- | --- | --- | --- | --- |
+| 概念字典 | 医学术语当主数据：名称/类型/集合/答案/外部映射 | 22 | [concept-dictionary](../detail/health-openmrs/concept-dictionary.md) | [schema](../detail/health-openmrs/schema/concept-dictionary.md) |
+| 人与病人身份 | 人≠病人、多标识、名字地址、合并与关系 | 16 | [patient-and-visit](../detail/health-openmrs/patient-and-visit.md) | [schema](../detail/health-openmrs/schema/patient-and-visit.md) |
+| 就诊与观测 | visit>encounter>obs 三层时间结构与诊断 | 14 | [obs-and-forms](../detail/health-openmrs/obs-and-forms.md) | [schema](../detail/health-openmrs/schema/obs-and-forms.md) |
+| 表单引擎 | 采集界面元数据化，改版不动库 | 6 | [obs-and-forms](../detail/health-openmrs/obs-and-forms.md)（同篇） | [schema](../detail/health-openmrs/schema/form-engine.md) |
+| 医嘱与发药 | 单表继承医嘱、修订链、医嘱集、发药回执 | 21 | [orders-and-dispense](../detail/health-openmrs/orders-and-dispense.md) | [schema](../detail/health-openmrs/schema/orders-and-dispense.md) |
+| 程序与病人状态 | 慢病程序与区间状态机 | 8 | [patient-and-visit](../detail/health-openmrs/patient-and-visit.md)（含程序节） | [schema](../detail/health-openmrs/schema/programs-and-states.md) |
+| 用户、权限与站点 | 字符串主键 RBAC、站点树与标签 | 17 | 见全景对应小节 | [schema](../detail/health-openmrs/schema/users-and-locations.md) |
+| 平台设施 | 配置/调度/锁/事件外发/HL7 队列 | 16 | 见全景对应小节 | [schema](../detail/health-openmrs/schema/platform.md) |
 
 ## 骨干表逐列解读
 
@@ -241,7 +241,7 @@ erDiagram
 
 ## 性能与数据库优化
 
-1. **外键列几乎全部单列索引**：119 张表配 466 个 `createIndex`、448 个外键约束（命令计数，见概况）。样例：obs 的 `encounter_observations`（`snap.xml:3986`）、patient_identifier 的 `idx_patient_identifier_patient`（:4202）、orders 的 `order_for_patient`（:4622）。判断：这是「FK 即索引」纪律，外键检查与 JOIN 不走全表。
+1. **外键列几乎全部单列索引**：120 张表配 468 个 `createIndex`、451 个外键约束（快照命令计数 466/448，另加 3.0.x 增量的 users 2 个索引与 user_security_state 3 个外键，见概况）。样例：obs 的 `encounter_observations`（`snap.xml:3986`）、patient_identifier 的 `idx_patient_identifier_patient`（:4202）、orders 的 `order_for_patient`（:4622）。判断：这是「FK 即索引」纪律，外键检查与 JOIN 不走全表。
 2. **审计列也建索引**：`person_attribute` 的 changed_by/creator/voided_by 各有索引（`snap.xml:3536-3561`），encounter/patient/form 等表的 creator/changed_by/retired_by 同样（:5462-5647 一带）。判断：服务管理页查询按操作人过滤，成本意识强的项目未必抄。
 3. **obs 热路径全覆盖**：EAV 表的五个高频谓词列全部单列索引——concept_id（:4537）、obs_datetime（:4542）、obs_group_id（:4552）、encounter_id（:3986）、value_coded（:3516）。
 4. **名称与标识检索**：`concept_name(name)`（:4522）、`patient_identifier(identifier)`（:4167）。

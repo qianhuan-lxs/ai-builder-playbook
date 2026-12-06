@@ -2,6 +2,8 @@
 
 > 基线：matomo-org/matomo @ `0a36ed9`（GPL-3.0，快照经 GitHub tarball 获取）。`路径:行号` 相对快照根目录，只对该 commit 有效。
 
+> 本子域每张表的全部字段（列、类型、约束与索引）见 [schema/archive-archiving.md](schema/archive-archiving.md)。
+
 > 解决的问题：报表不能每次都扫亿级日志表，所以要预聚合；预聚合结果要有名字规则、发号规则、失效重算规则、失败退避规则和进程互斥规则。这个子域是 Matomo「写时聚合」架构的完整闭环。本文所有 `路径:行号` 出自快照 [1]。
 
 ## 1. 实体与关系

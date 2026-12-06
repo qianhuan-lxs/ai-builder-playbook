@@ -69,17 +69,17 @@
 
 ## end_user_connection_revision_acceptances
 
-来源：`api/models/end_user_connection.py:53-100`（模型类 `EndUserConnectionRevisionAcceptance`），8 列。多列检查约束：`"(reason = 'approved' AND source_revision_id IS NULL) OR " "(reason = 'inherited' AND source_revision_id IS NOT NULL AND source_revision_id <> revision_id)"`（`end_user_revision_acceptance_reason_check`）。
+来源：`api/models/end_user_connection.py:53-100`（模型类 `EndUserConnectionRevisionAcceptance`），8 列。复合外键 end_user_revision_acceptance_scope_fkey：(revision_id, tenant_id, app_id) → (end_user_connection_revisions.id, end_user_connection_revisions.tenant_id, end_user_connection_revisions.app_id)。 复合外键 end_user_revision_acceptance_source_scope_fkey：(source_revision_id, tenant_id, app_id) → (end_user_connection_revisions.id, end_user_connection_revisions.tenant_id, end_user_connection_revisions.app_id)。 多列检查约束：`"(reason = 'approved' AND source_revision_id IS NULL) OR " "(reason = 'inherited' AND source_revision_id IS NOT NULL AND source_revision_id <> revision_id)"`（`end_user_revision_acceptance_reason_check`）。
 
 | 列 | Python 字段 | 类型 | 约束与默认值 | 索引 | 说明 |
 | --- | --- | --- | --- | --- | --- |
 | `id` | `id` | `StringUUID` | 主键（`end_user_connection_revision_acceptances_pkey`）；非空；默认 `lambda: str(uuidv7())`（Python 端） | — | — |
-| `tenant_id` | `tenant_id` | `StringUUID` | 非空 | `end_user_revision_acceptance_end_user_key`（唯一，复合） | — |
-| `app_id` | `app_id` | `StringUUID` | 非空 | `end_user_revision_acceptance_end_user_key`（唯一，复合） | — |
+| `tenant_id` | `tenant_id` | `StringUUID` | 非空；复合外键 → `end_user_connection_revisions.tenant_id`（`end_user_revision_acceptance_scope_fkey`）；复合外键 → `end_user_connection_revisions.tenant_id`（`end_user_revision_acceptance_source_scope_fkey`） | `end_user_revision_acceptance_end_user_key`（唯一，复合） | — |
+| `app_id` | `app_id` | `StringUUID` | 非空；复合外键 → `end_user_connection_revisions.app_id`（`end_user_revision_acceptance_scope_fkey`）；复合外键 → `end_user_connection_revisions.app_id`（`end_user_revision_acceptance_source_scope_fkey`） | `end_user_revision_acceptance_end_user_key`（唯一，复合） | — |
 | `end_user_id` | `end_user_id` | `StringUUID` | 非空 | `end_user_revision_acceptance_end_user_key`（唯一，复合） | — |
-| `revision_id` | `revision_id` | `StringUUID` | 非空；外键 → ``（end_user_revision_acceptance_scope_fkey） | `end_user_revision_acceptance_end_user_key`（唯一，复合） | — |
+| `revision_id` | `revision_id` | `StringUUID` | 非空；复合外键 → `end_user_connection_revisions.id`（`end_user_revision_acceptance_scope_fkey`） | `end_user_revision_acceptance_end_user_key`（唯一，复合） | — |
 | `reason` | `reason` | `EnumText(ConnectionRevisionAcceptanceReason)` | 非空 | — | — |
-| `source_revision_id` | `source_revision_id` | `StringUUID` | 外键 → ``（end_user_revision_acceptance_source_scope_fkey） | — | — |
+| `source_revision_id` | `source_revision_id` | `StringUUID` | 复合外键 → `end_user_connection_revisions.id`（`end_user_revision_acceptance_source_scope_fkey`） | — | — |
 | `created_at` | `created_at` | `sa.DateTime` | 非空；默认 `naive_utc_now`（Python 端）；数据库端默认 `sa.func.current_timestamp()` | — | — |
 
 索引明细：
@@ -88,20 +88,20 @@
 
 ## session_connections
 
-来源：`api/models/end_user_connection.py:219-255`（模型类 `SessionConnection`），10 列。`id`、`created_at`、`updated_at` 三列继承自 DefaultFieldsDCMixin（`api/models/base.py:60-90`）。
+来源：`api/models/end_user_connection.py:219-255`（模型类 `SessionConnection`），10 列。`id`、`created_at`、`updated_at` 三列继承自 DefaultFieldsDCMixin（`api/models/base.py:60-90`）。 复合外键 session_connection_scope_fkey：(connection_id, tenant_id, provider) → (end_user_connections.id, end_user_connections.tenant_id, end_user_connections.provider)，ondelete CASCADE。
 
 | 列 | Python 字段 | 类型 | 约束与默认值 | 索引 | 说明 |
 | --- | --- | --- | --- | --- | --- |
 | `id` | `id` | `StringUUID` | 主键（`session_connections_pkey`）；非空；默认 `lambda: str(uuidv7())`（Python 端） | — | — |
 | `created_at` | `created_at` | `DateTime` | 非空；默认 `naive_utc_now`（Python 端）；数据库端默认 `func.current_timestamp()` | — | — |
 | `updated_at` | `updated_at` | `DateTime` | 非空；默认 `naive_utc_now`（Python 端）；数据库端默认 `func.current_timestamp()`；更新时刷新 `func.current_timestamp()` | — | — |
-| `tenant_id` | `tenant_id` | `StringUUID` | 非空 | — | — |
+| `tenant_id` | `tenant_id` | `StringUUID` | 非空；复合外键 → `end_user_connections.tenant_id`（`session_connection_scope_fkey`），ondelete CASCADE | — | — |
 | `app_id` | `app_id` | `StringUUID` | 非空 | `session_connection_selection_key`（唯一，复合） | — |
 | `workflow_id` | `workflow_id` | `StringUUID` | 非空 | — | — |
 | `node_id` | `node_id` | `sa.String(255)` | 非空；检查 `sa.func.char_length(sa.column("node_id")).between(1, 255)`（`session_connection_node_id_check`） | `session_connection_selection_key`（唯一，复合） | — |
 | `session_id` | `session_id` | `StringUUID` | 非空 | `session_connection_selection_key`（唯一，复合） | — |
-| `provider` | `provider` | `sa.String(255)` | 非空 | — | — |
-| `connection_id` | `connection_id` | `StringUUID` | 非空；外键 → ``（session_connection_scope_fkey），ondelete CASCADE | `session_connection_connection_idx` | — |
+| `provider` | `provider` | `sa.String(255)` | 非空；复合外键 → `end_user_connections.provider`（`session_connection_scope_fkey`），ondelete CASCADE | — | — |
+| `connection_id` | `connection_id` | `StringUUID` | 非空；复合外键 → `end_user_connections.id`（`session_connection_scope_fkey`），ondelete CASCADE | `session_connection_connection_idx` | — |
 
 索引明细：
 

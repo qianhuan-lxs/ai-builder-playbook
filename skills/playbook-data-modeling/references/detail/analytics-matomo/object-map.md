@@ -6,9 +6,11 @@
 
 **子域划分**：追踪日志（原始埋点明细）、报表归档与调度（预聚合及其生命周期）、站点/目标/用户/权限（管理面主档）、配置/会话/运维（KV 与支撑表）。
 
-## 追踪日志
+## 追踪日志（6 张）
 
 解决「匿名访客的每一次访问与动作如何高效落库、如何归并到 visit/visitor、转化与电商订单如何幂等去重」。写路径是单行 INSERT/INSERT IGNORE（`core/Tracker/Model.php:377-384`），读路径只在归档时聚合。事实表通过 idaction 逻辑外键引用 `log_action` 维表，全库无 FOREIGN KEY 约束。
+
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/tracking-logs.md](schema/tracking-logs.md)。
 
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
@@ -19,23 +21,27 @@
 | log_conversion_item | 订单/购物车商品行项 | PK (idvisit, idorder, idaction_sku)；sku/类目引维表 | 五个类目列全部外键化到维表 | 是 |
 | log_page_view_time | 页面停留时长（6.x 新增） | UNIQUE (idvisit, idlink_va)；5 个索引 | 停留时长独立成表避免膨胀主动作表 | 是 |
 
-## 报表归档与调度
+## 报表归档与调度（7 张）
 
 解决「任意时段任意维度的报表不能每次扫原始日志」。归档进程把 log_* 聚合成 numeric 指标与 blob 报表写入按月分片表；`archive_invalidations` 是失效重算队列，`sequence` 给每次归档发跨 numeric/blob 共享的 idarchive，`locks` 做进程互斥。
 
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/archive-archiving.md](schema/archive-archiving.md)。
+
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
-| archive_numeric（按月分表） | 数值指标预聚合，规则：每月建 `archive_numeric_YYYY_MM` | PK (idarchive, name)；index (idsite, date1, date2, period, name(6)) | (id, name) 行式存储 + DONE 状态值表达可信度 | 是 |
-| archive_blob（按月分表） | 序列化报表 blob，规则同上每月一张 | PK (idarchive, name)；value LONGBLOB | 整张 DataTable 存 LONGBLOB，读取端反序列化 | 是 |
+| archive_numeric | 按月分表的数值指标预聚合，规则：每月建 `archive_numeric_YYYY_MM` | PK (idarchive, name)；index (idsite, date1, date2, period, name(6)) | (id, name) 行式存储 + DONE 状态值表达可信度 | 是 |
+| archive_blob | 按月分表的序列化报表 blob，规则同上每月一张 | PK (idarchive, name)；value LONGBLOB | 整张 DataTable 存 LONGBLOB，读取端反序列化 | 是 |
 | archiving_metrics | 归档耗时自观测 | idarchive 索引 ×3 | 给归档任务本身建可观测表 | 否 |
 | archive_invalidations | 失效重算队列 | status/processing_host/process_id；两条领取索引 | 队列表+状态列替代外部队列 | 是 |
 | archive_failures | 归档失败记录与重试退避 | UNIQUE (idsite, archive_hash, period, date1, date2)；attempts/ts_retry_after | 唯一键防重复记录 + 退避列 | 是 |
 | sequence | 发号器：archive 表 idarchive | PK name；UPDATE ... LAST_INSERT_ID(value+1) 原子发号 | 跨表共享自增号的通用解 | 是 |
 | locks | 进程互斥的咨询锁 | PK key；expiry_time 带过期 | DB 咨询锁，避免依赖 GET_LOCK | 否 |
 
-## 站点、目标、用户与权限
+## 站点、目标、用户与权限（8 张）
 
 管理面主档：站点（多租户锚点 idsite 贯穿全库）、站点别名域名、转化目标定义、登录账号与 API Token、两步恢复码、站点级权限矩阵、插件试用申请。
+
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/site-user-access.md](schema/site-user-access.md)。
 
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
@@ -48,9 +54,11 @@
 | access | 站点级权限矩阵 | index (login, idsite)；access VARCHAR(50) | 权限即 (user, site, role) 三元组，不做角色表 | 是 |
 | plugin_trial_request | 插件试用申请 | UNIQUE (login, plugin_name) | 试用期防重用唯一键 | 否 |
 
-## 配置、会话与运维
+## 配置、会话与运维（10 张）
 
 全局与插件级 KV 配置、PHP 会话、版本变更提示、人工注释、内部日志、防爆破记录、追踪错误、SQL 自 profiling。
+
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/config-ops.md](schema/config-ops.md)。
 
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |

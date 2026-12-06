@@ -10,7 +10,7 @@
 | 行业 | LLM 网关 / AI 基础设施（API 网关、计量计费、多租户配额） |
 | 技术栈与数据库 | Python + FastAPI + Prisma（prisma-client-py）；控制面唯一声明 PostgreSQL（`litellm/proxy/schema.prisma:1-4`）；花交流水双写 ClickHouse（Rust crate `litellm/rust/crates/spend-clickhouse/`，ReplacingMergeTree）；Redis 做计数与缓冲；S3/GCS 冷存储 |
 | 许可证 | 双许可：主仓库为 MIT（Copyright 2023 Berri AI），但 `litellm/enterprise/` 目录内容按 `litellm/enterprise/LICENSE`（BerriAI Enterprise 商业许可，生产使用需订阅条款授权）单独许可——本卡分析的控制面 schema、db、auth 代码均在 MIT 范围内 [1] |
-| 规模 | star 约 6.5 万（任务给定值，快照无 GitHub 元数据，未核实）；表数量：125 张（清点方法：`rg -c "^model " litellm/proxy/schema.prisma` = 125 个 Prisma 模型，全部为项目自建业务表；另有 ClickHouse `spend_logs` 一张与若干视图） |
+| 规模 | star 约 6.5 万（任务给定值，快照无 GitHub 元数据，未核实）；表数量：126 张＝125 个 Prisma 模型（清点方法：`rg -c "^model " litellm/proxy/schema.prisma`，全部为项目自建业务表）＋ ClickHouse `spend_logs` 一张；Postgres 侧另有视图若干（不计入） |
 | Schema 文件在哪 | `litellm/proxy/schema.prisma`（2569 行；与 `litellm/schema.prisma`、`litellm/proxy-extras/litellm_proxy_extras/schema.prisma` 逐字相同，`diff -q` 无差异）；Prisma 迁移在 `litellm/proxy-extras/litellm_proxy_extras/migrations/`（276 项）；ClickHouse 迁移在 `litellm/rust/crates/spend-clickhouse/migrations/`（5 个 SQL） |
 | 快照取法 | GitHub tarball 只读快照；文中 `路径:行号` 相对快照根目录，仅对上述 commit 有效 |
 
@@ -43,24 +43,24 @@ erDiagram
 
 ## 子域与深读
 
-| 子域 | 解决什么问题 | 表数量 | 深读 |
-| --- | --- | --- | --- |
-| 密钥与鉴权 | 虚拟 key、JWT 映射、轮换宽限期、删除审计、终端用户 | 7 | [key-auth.md](../detail/ai-gateway-litellm/key-auth.md) |
-| 组织、团队与客户层级 | org/team/project/成员/客户层级/审批与邀请 | 21 | [org-team.md](../detail/ai-gateway-litellm/org-team.md) |
-| 预算与限额 | 可复用预算对象、窗口滚动、模型组预算、标签预算 | 4 | [budget-spend.md](../detail/ai-gateway-litellm/budget-spend.md) |
-| 流水与聚合 | 请求流水、错误日志、审计日志、16 张 Daily 聚合、工具护栏索引 | 26 | 同上（与预算合写） |
-| 模型与凭据 | 供应商凭据、代理模型定义、团队模型别名 | 3 | 全景「模型与凭据」小节 |
-| MCP 与工具 | MCP 服务器/工具集/用户凭据/环境变量、工具表、搜索工具 | 9 | 全景「MCP 与工具」小节 |
-| 策略与护栏 | 护栏配置、策略与挂载 | 3 | 全景「策略与护栏」小节 |
-| Agent 与身份 | Agent 注册表、工作负载身份与退役 | 4 | 全景「Agent 与身份」小节 |
-| 文件与向量存储 | 托管 files/batches/vector stores 元数据 | 6 | 全景「文件与向量存储」小节 |
-| 会话与工作流交互 | gateway 侧 workflow run/event、后台响应结算、Agent 记忆 | 7 | 全景「会话与工作流交互」小节 |
-| 路由与评估 | 自适应/自动路由状态、基线对比、影子评估 | 9 | 全景「路由与评估」小节 |
-| 插件与技能市场 | Claude Code 插件、技能提交、下载上传统计 | 6 | 全景「插件与技能市场」小节 |
-| 可观测（Lens 与遥测） | Lens 追踪/信号、遥测报告 | 9 | 全景「可观测」小节 |
-| 平台运维与配置 | config/缓存/UI 设置、心跳、定时任务、告警、健康检查 | 11 | 全景「平台运维与配置」小节 |
+| 子域 | 解决什么问题 | 表数量 | 深读 | 表结构 |
+| --- | --- | --- | --- | --- |
+| 密钥与鉴权 | 虚拟 key、JWT 映射、轮换宽限期、删除审计、终端用户 | 7 | [key-auth.md](../detail/ai-gateway-litellm/key-auth.md) | [schema](../detail/ai-gateway-litellm/schema/key-auth.md) |
+| 组织、团队与客户层级 | org/team/project/成员/客户层级/审批与邀请 | 21 | [org-team.md](../detail/ai-gateway-litellm/org-team.md) | [schema](../detail/ai-gateway-litellm/schema/org-team.md) |
+| 预算与限额 | 可复用预算对象、窗口滚动、模型组预算、标签预算 | 4 | [budget-spend.md](../detail/ai-gateway-litellm/budget-spend.md) | [schema](../detail/ai-gateway-litellm/schema/budget-spend.md) |
+| 流水与聚合 | 请求流水、错误日志、审计日志、16 张 Daily 聚合、工具护栏索引 | 26 | 同上（与预算合写） | [schema](../detail/ai-gateway-litellm/schema/spend-and-aggregates.md) |
+| 模型与凭据 | 供应商凭据、代理模型定义、团队模型别名 | 3 | 全景「模型与凭据」小节 | [schema](../detail/ai-gateway-litellm/schema/models-and-credentials.md) |
+| MCP 与工具 | MCP 服务器/工具集/用户凭据/环境变量、工具表、搜索工具 | 9 | 全景「MCP 与工具」小节 | [schema](../detail/ai-gateway-litellm/schema/mcp-and-tools.md) |
+| 策略与护栏 | 护栏配置、策略与挂载 | 3 | 全景「策略与护栏」小节 | [schema](../detail/ai-gateway-litellm/schema/policies-and-guardrails.md) |
+| Agent 与身份 | Agent 注册表、工作负载身份与退役 | 4 | 全景「Agent 与身份」小节 | [schema](../detail/ai-gateway-litellm/schema/agents-and-identity.md) |
+| 文件与向量存储 | 托管 files/batches/vector stores 元数据 | 6 | 全景「文件与向量存储」小节 | [schema](../detail/ai-gateway-litellm/schema/files-and-vector-stores.md) |
+| 会话与工作流交互 | gateway 侧 workflow run/event、后台响应结算、Agent 记忆 | 7 | 全景「会话与工作流交互」小节 | [schema](../detail/ai-gateway-litellm/schema/sessions-and-workflows.md) |
+| 路由与评估 | 自适应/自动路由状态、基线对比、影子评估、按日聚合 | 10 | 全景「路由与评估」小节 | [schema](../detail/ai-gateway-litellm/schema/routing-and-evals.md) |
+| 插件与技能市场 | Claude Code 插件、技能提交、下载上传统计 | 6 | 全景「插件与技能市场」小节 | [schema](../detail/ai-gateway-litellm/schema/plugins-and-marketplace.md) |
+| 可观测（Lens 与遥测） | Lens 追踪/信号、遥测报告 | 9 | 全景「可观测」小节 | [schema](../detail/ai-gateway-litellm/schema/lens-and-telemetry.md) |
+| 平台运维与配置 | config/缓存/UI 设置、心跳、定时任务、告警、健康检查 | 11 | 全景「平台运维与配置」小节 | [schema](../detail/ai-gateway-litellm/schema/platform-ops.md) |
 
-全部 125 张业务表的逐表清单见[领域对象全景](../detail/ai-gateway-litellm/object-map.md)。上表写「全景某小节」的子域没有单独的深读，到全景文件对应的子域小节里看；子域表数的口径也写在全景开头。
+全部 126 张表（125 个 Prisma 模型＋1 张 ClickHouse 表）的逐表清单见[领域对象全景](../detail/ai-gateway-litellm/object-map.md)。上表写「全景某小节」的子域没有单独的深读，到全景文件对应的子域小节里看；子域表数的口径也写在全景开头。每个子域每张表的全部字段见「表结构」一列的文件，由提取脚本从源码生成，不做概括。
 
 ## 骨干表逐列解读
 

@@ -2,6 +2,8 @@
 
 > 基线：openmrs/openmrs-core @ 9119330（GitHub tarball 只读快照）。`路径:行号` 相对快照根目录；`snap.xml` 指 `api/src/main/resources/org/openmrs/liquibase/snapshots/schema-only/liquibase-schema-only-2.9.x.xml`。
 
+> 本子域每张表的全部字段（列、类型、约束与索引）见 [schema/orders-and-dispense.md](schema/orders-and-dispense.md)。
+
 ## 1. 这个子域解决什么业务问题
 
 医嘱（order）是「医生对外的指令」：开药、开检验、转诊。它比订单难建模的地方在于：

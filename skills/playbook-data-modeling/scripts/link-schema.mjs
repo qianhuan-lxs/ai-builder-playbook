@@ -34,6 +34,19 @@ for (const project of projects) {
       .map((f) => [read(join(schemaDir, f))[0].replace(/^.* 表结构：/, "").trim(), f.replace(/\.md$/, "")]),
   );
 
+  // 卡片「子域与深读」表里每个子域的深读：全景小节里没写深读链接的项目（如 Matomo、OpenMRS）靠它找到对应关系
+  const cardFile = join(libDir, "cards", `${project}.md`);
+  const cardDives = new Map();
+  if (existsSync(cardFile)) {
+    const diveRe = new RegExp(`\\]\\(\\.\\./detail/${project}/([A-Za-z0-9_-]+\\.md)\\)`, "g");
+    for (const line of read(cardFile)) {
+      if (!line.startsWith("|")) continue;
+      const first = cell(line.split("|")[1] ?? "");
+      const names = [...line.matchAll(diveRe)].map((m) => m[1]).filter((n) => n !== "object-map.md");
+      if (first && names.length) cardDives.set(first, [...new Set([...(cardDives.get(first) ?? []), ...names])]);
+    }
+  }
+
   // 1. 全景：每个小节的表格前加一句指向
   const mapPath = join(dir, "object-map.md");
   const lines = read(mapPath);
@@ -43,7 +56,7 @@ for (const project of projects) {
   let linkedSections = 0;
   for (let i = 0; i < lines.length; i++) {
     const h = /^## (.+?)（(\d+) 张）\s*$/.exec(lines[i]);
-    if (h) cur = { title: h[1], slug: slugOf.get(h[1]), links: [] };
+    if (h) cur = { title: h[1], slug: slugOf.get(h[1]), links: [...(cardDives.get(h[1]) ?? [])] };
     else if (/^## /.test(lines[i])) cur = null;
     if (cur) for (const m of lines[i].matchAll(/\]\(([A-Za-z0-9_-]+\.md)\)/g)) if (m[1] !== "object-map.md" && !cur.links.includes(m[1])) cur.links.push(m[1]);
     out.push(lines[i]);

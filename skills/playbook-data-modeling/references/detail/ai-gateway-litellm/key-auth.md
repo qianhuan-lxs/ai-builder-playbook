@@ -1,5 +1,7 @@
 # LiteLLM 子域深读：密钥与鉴权
 
+> 本子域每张表的全部字段（列、类型、约束与索引）见 [schema/key-auth.md](schema/key-auth.md)。
+
 子域范围：`LiteLLM_VerificationToken`、`LiteLLM_JWTKeyMapping`、`LiteLLM_DeprecatedVerificationToken`、`LiteLLM_DeletedVerificationToken`、`LiteLLM_EndUserTable`、`LiteLLM_VerifiedSubject`、`LiteLLM_SSOIdentityAssertion`，共 7 张。证据基于快照 commit `8a9378c` [1]，`路径:行号` 相对快照根目录。
 
 ## 1. 子域要解决的业务问题

@@ -2,6 +2,8 @@
 
 > 基线：openmrs/openmrs-core @ 9119330（GitHub tarball 只读快照）。`路径:行号` 相对快照根目录；`snap.xml` 指 `api/src/main/resources/org/openmrs/liquibase/snapshots/schema-only/liquibase-schema-only-2.9.x.xml`。
 
+> 本篇涉及的 2 个子域，每张表的全部字段分别见 [schema/patient-and-visit.md](schema/patient-and-visit.md)、[schema/programs-and-states.md](schema/programs-and-states.md)。
+
 ## 1. 这个子域解决什么业务问题
 
 医院信息系统里「病人」远比一张 users 表复杂：

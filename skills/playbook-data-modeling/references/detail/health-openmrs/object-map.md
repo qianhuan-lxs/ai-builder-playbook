@@ -4,21 +4,24 @@
 
 ## 口径
 
-- 数了什么：最新时代建表快照 `api/src/main/resources/org/openmrs/liquibase/snapshots/schema-only/liquibase-schema-only-2.9.x.xml`（下文简写 `snap.xml`）里的全部 119 个 `<createTable>`。数法：`grep -c '<createTable' snap.xml` = 119。这些表全部由项目自己的 Liquibase changelog 创建。
-- 没剔除什么：其中混着少量基础设施表——`shedlock`（第三方 ShedLock 库的锁表）、`serialized_object`/`clob_datatype_storage`（序列化设施）、`scheduler_task_config` 族（内置调度器）、`hl7_in_*` 族（HL7 消息队列）。按「严格只数业务表」口径约 110 张；本文按 119 全列并分组标注。
+- 数了什么：最新时代建表快照 `api/src/main/resources/org/openmrs/liquibase/snapshots/schema-only/liquibase-schema-only-2.9.x.xml`（下文简写 `snap.xml`）里的全部 119 个 `<createTable>`，加上其后 3.0.x 增量新建的 1 张表 `user_security_state`，最终 schema 共 **120 张**。数法：`grep -c '<createTable' snap.xml` = 119。这些表全部由项目自己的 Liquibase changelog 创建。
+- 没剔除什么：其中混着少量基础设施表——`shedlock`（第三方 ShedLock 库的锁表）、`serialized_object`/`clob_datatype_storage`（序列化设施）、`scheduler_task_config` 族（内置调度器）、`hl7_in_*` 族（HL7 消息队列）。按「严格只数业务表」口径约 110 张；本文按 120 全列并分组标注（119 快照 + 1 增量建表）。
 - Schema 定义：`api/src/main/resources/org/openmrs/liquibase/snapshots/schema-only/`（各时代完整快照）、`api/src/main/resources/org/openmrs/liquibase/updates/`（12 个逐时代增量文件）、`api/src/main/resources/org/openmrs/api/db/hibernate/*.hbm.xml`（ORM 映射）。
+- 最终结构 = 最新快照（2.9.x）+ 其后的 3.0.x 增量：新装按 `ChangeLogVersionFinder.java` 取最新快照后，由根 `liquibase-update-to-latest.xml` 只 include `updates/liquibase-update-to-latest-3.0.x.xml`（12 个 addColumn、1 个 modifyDataType、users 的 2 个索引、1 张新表 `user_security_state` 已计入）。表结构层的列清单已并入这些增量，各表「来源」行注明。
 - 表结构由 Hibernate 实体（`api/src/main/java/org/openmrs/`）与 Liquibase 共同定义；全库贯穿 `uuid CHAR(38)`（多数表唯一）、审计四列 `creator/date_created/changed_by/date_changed`，业务数据表另有 `voided` 四件套，字典表用 `retired` 四件套。
 
 ## 概念字典（22 张）
 
 解决「医学术语怎么当主数据管」：概念是全系统的类型系统——obs 的值类型、医嘱的条目、诊断的编码都指向它。名称多语言多行，类型/分类/答案/集合/外部术语映射各自成表。
 
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/concept-dictionary.md](schema/concept-dictionary.md)。
+
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
 | concept | 概念骨架：类型+分类+是否集合 | datatype_id/class_id 外键到字典表；is_set；retired 四件套（snap.xml:169-203） | 骨架极窄，语义全在子表 | 是 |
 | concept_name | 概念名称，多语言多行 | concept_id 关联；locale + locale_preferred + concept_name_type（snap.xml:418-448） | 名称是行不是列，改名=新增行 | 是 |
 | concept_name_tag | 名称标签（如同义词用途） | tag 唯一（snap.xml:451-468） | 常规 | 常规 |
-| concept_name_tag_map | 名称-标签关联 | concept_name_id + concept_name_tag_id 复合主键（snap.xml:479-489） | 常规 | 常规 |
+| concept_name_tag_map | 名称-标签关联 | concept_name_id + concept_name_tag_id，无主键（快照未定义主键，snap.xml:479-486） | 常规 | 常规 |
 | concept_description | 多语言描述 | concept_id + locale（snap.xml:360-387） | 常规 | 常规 |
 | concept_datatype | 值类型字典（Numeric/Text/Coded…） | hl7_abbreviation 列映射 HL7（snap.xml:333-360） | 类型本身是数据，加类型零 DDL | 是 |
 | concept_class | 概念分类字典（Drug/Diagnosis…） | 纯字典表（snap.xml:297-325） | 常规 | 常规 |
@@ -35,12 +38,14 @@
 | concept_reference_map | 概念-外部术语映射 | concept_id + concept_reference_term_id + concept_map_type_id（snap.xml:548-575） | 常规 | 常规 |
 | concept_reference_range | 概念级参考范围（含条件判据 criteria） | hi/low 六档 + criteria（snap.xml:575-597） | 与 concept_numeric 重复并存，判断：历史包袱 | 常规 |
 | concept_proposal | 概念提案（临床先录文字待审） | original_text/final_text + state + obs_id/obs_concept_id 回链（snap.xml:505-538） | 「先用后审」的两阶段概念入库 | 值得学 |
-| concept_proposal_tag_map | 提案-标签关联 | 复合主键（snap.xml:538-548） | 常规 | 常规 |
+| concept_proposal_tag_map | 提案-标签关联 | concept_proposal_id + concept_name_tag_id，无主键（快照未定义主键，snap.xml:538-545） | 常规 | 常规 |
 | concept_stop_word | 名称检索停用词 | word + locale（snap.xml:729-743） | 检索策略进数据 | 常规 |
 
 ## 人与病人身份（16 张）
 
 解决「一个自然人、多个身份、多个标识」：person 是自然人基座，patient 是病人切面（共享主键），标识、名字、地址、属性、合并日志各自成表；relationship 表达人与人关系，cohort 是病人分组。
+
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/patient-and-visit.md](schema/patient-and-visit.md)。
 
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
@@ -65,6 +70,8 @@
 
 解决「临床数据的时间结构」：visit（到院）> encounter（交互）> obs（观测）三层；诊断独立成表；note 是临床备注。
 
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/obs-and-forms.md](schema/obs-and-forms.md)。
+
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
 | visit | 一次到院 | date_started 非空 + date_stopped 可空=进行中；indication_concept_id（snap.xml:3299-3332） | 进行中用 NULL 终点表达 | 是 |
@@ -86,6 +93,8 @@
 
 解决「采集界面元数据化」：form 定义表单，form_field 把 field 排进页面结构；field 可绑定概念（采集值直接变 obs）。老引擎（field 族）与新引擎（form_resource 引用外部表单渲染器）并存。
 
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/form-engine.md](schema/form-engine.md)。
+
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
 | form | 表单定义 | version/build/published/xslt/template（snap.xml:1207-1245）；encounter_type 关联 | published 布尔锁发布态 | 是 |
@@ -99,6 +108,8 @@
 
 解决「医嘱的类型扩展、修订链、医嘱集与发药回执」：orders 单表多类型（drug/test/referral 子类型表共享主键），修订=新单指回旧单，医嘱集是可复用模板。
 
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/orders-and-dispense.md](schema/orders-and-dispense.md)。
+
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
 | orders | 全类型医嘱父表 | order_type_id/concept_id/orderer/encounter_id/patient_id 非空；order_number + previous_order_id + order_action 修订链；urgency/care_setting（snap.xml:2168-2229） | 单表继承：子类型表共享 order_id | 是 |
@@ -109,11 +120,14 @@
 | order_type_class_map | 类型与概念类的适用映射 | order_type_id + concept_class_id 复合主键（snap.xml:2158-2168） | 限制「什么概念能开什么单」 | 常规 |
 | order_frequency | 医嘱频次字典 | concept_id + frequency_per_day（snap.xml:1856-1884） | 频次也是概念 | 常规 |
 | order_group | 医嘱组（一次开的组合） | order_set_id 可空 + parent/previous_order_group（snap.xml:1884-1918） | 组也能被修订（previous 链） | 常规 |
-| order_group_attribute / _type | 医嘱组扩展属性及类型 | 通用 attribute 模板（snap.xml:1918-1951,1951-1987） | 常规 | 常规 |
+| order_group_attribute | 医嘱组扩展属性 | 通用 attribute 模板（snap.xml:1918-1948） | 常规 | 常规 |
+| order_group_attribute_type | 医嘱组属性类型定义 | 通用 attribute 模板（snap.xml:1951-1984） | 常规 | 常规 |
 | order_set | 医嘱集模板 | operator + category（snap.xml:1987-2019） | 模板是「一键开一组」的底稿 | 值得学 |
 | order_set_member | 医嘱集成员 | order_type + order_template（模板细节）+ order_template_type + sequence_number + concept_id（snap.xml:2088-2126） | 成员行内嵌模板，不另建表 | 值得学 |
-| order_set_attribute / _type | 医嘱集扩展属性及类型 | 通用模板（snap.xml:2019-2052,2052-2088） | 常规 | 常规 |
-| order_attribute / order_attribute_type | 医嘱扩展属性及类型 | 通用模板（snap.xml:1787-1820,1820-1856） | 常规 | 常规 |
+| order_set_attribute | 医嘱集扩展属性 | 通用模板（snap.xml:2019-2049） | 常规 | 常规 |
+| order_set_attribute_type | 医嘱集属性类型定义 | 通用模板（snap.xml:2052-2085） | 常规 | 常规 |
+| order_attribute | 医嘱扩展属性 | 通用模板（snap.xml:1787-1817） | 常规 | 常规 |
+| order_attribute_type | 医嘱属性类型定义 | 通用模板（snap.xml:1820-1853） | 常规 | 常规 |
 | care_setting | 就医场景字典（住院/门诊） | care_setting_type（snap.xml:67-98） | 常规 | 常规 |
 | drug | 药品字典 | concept_id 绑概念 + dosage_form/strength/route + maximum/minimum_daily_dose（snap.xml:852-889） | 药品是概念的具体化 | 是 |
 | drug_ingredient | 药品成分 | drug_id + ingredient_id（概念）+ strength（snap.xml:889-904） | 复方药拆成分行 | 常规 |
@@ -123,6 +137,8 @@
 ## 程序与病人状态（8 张）
 
 解决「跨就诊的慢病管理」：程序定义、病人加入、程序内状态机、工作流状态字典，结局也是概念。
+
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/programs-and-states.md](schema/programs-and-states.md)。
 
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
@@ -135,9 +151,11 @@
 | program_workflow_state | 工作流状态字典 | initial/terminal 布尔标起止态（snap.xml:2797-2830） | 起止态是数据位 | 值得学 |
 | concept_state_conversion | 程序状态与概念映射 | concept_id + program_workflow_id + program_workflow_state_id（snap.xml:716-729） | 状态↔概念桥接表 | 常规 |
 
-## 用户、权限与站点（16 张）
+## 用户、权限与站点（17 张）
 
 解决「谁能干什么、在哪干」：字符串主键 RBAC（可继承），站点（location）带层级与标签，provider 是「当医生的那个人」。
+
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/users-and-locations.md](schema/users-and-locations.md)。
 
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
@@ -149,28 +167,40 @@
 | role_privilege | 角色-权限 | (role, privilege) 复合主键（snap.xml:3107-3114） | 常规 | 常规 |
 | role_role | 角色继承 | parent_role + child_role 复合主键（snap.xml:3117-3124） | 继承是数据行，注意环检测在应用层 | 值得学 |
 | location | 站点/诊所 | parent_location 自引用层级 + address 十余列 + location_type_concept_id（snap.xml:1413-1465） | 站点树 + 类型也是概念 | 常规 |
-| location_attribute / _type | 站点扩展属性及类型 | 通用模板（snap.xml:1465-1498,1498-1534） | 常规 | 常规 |
-| location_tag / location_tag_map | 站点标签及关联 | 多对多（snap.xml:1534-1562,1562-1572） | 站点归类不靠层级靠标签 | 常规 |
+| location_attribute | 站点扩展属性 | 通用模板（snap.xml:1465-1495） | 常规 | 常规 |
+| location_attribute_type | 站点属性类型定义 | 通用模板（snap.xml:1498-1531） | 常规 | 常规 |
+| location_tag | 站点标签 | tag 唯一（snap.xml:1534-1559） | 站点归类不靠层级靠标签 | 常规 |
+| location_tag_map | 站点-标签关联 | (location_id, location_tag_id) 复合主键（snap.xml:1562-1569） | 多对多 | 常规 |
 | provider | 医护提供者 | person_id（人是基座）+ identifier + provider_role_id（snap.xml:2830-2860） | 「人是医生」是可退休的角色行 | 是 |
-| provider_attribute / _type | 医护扩展属性及类型 | 通用模板（snap.xml:2860-2893,2893-2929） | 常规 | 常规 |
+| provider_attribute | 医护扩展属性 | 通用模板（snap.xml:2860-2890） | 常规 | 常规 |
+| provider_attribute_type | 医护属性类型定义 | 通用模板（snap.xml:2893-2926） | 常规 | 常规 |
 | provider_role | 医护角色字典 | 纯字典 + retired（snap.xml:2929-2957） | 常规 | 常规 |
+| user_security_state | 用户的私密安全状态（登录尝试、锁定时间戳等，不进 user_property） | (user_id, property) 唯一约束 + uuid 列唯一 + 3 个外键到 users；由 3.0.x 增量迁移建表，2.9.x 快照里没有（updates/liquibase-update-to-latest-3.0.x.xml:225-247） | 「迁移里建表」也是 schema，全景按最终 schema 计数 | 常规 |
 
 ## 平台设施（16 张）
 
 通用设施：全局配置、调度、序列化、分布式锁、事件外发、HL7 消息队列、通知、报表。判断：这组属于「读结构即可、不必逐列学」的基础层。
 
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/platform.md](schema/platform.md)。
+
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
 | global_property | 全局配置键值 | property 主键 + datatype/handler_config + 三个权限列（snap.xml:1304-1325） | 配置项能绑权限 | 常规 |
-| scheduler_task_config(+property) | 内置调度器任务配置 | schedulable_class + start_time_pattern + repeat_interval（snap.xml:3127-3158,3158-3170） | cron 表达式进数据 | 常规 |
+| scheduler_task_config | 内置调度器任务配置 | schedulable_class + start_time_pattern + repeat_interval（snap.xml:3127-3155） | cron 表达式进数据 | 常规 |
+| scheduler_task_config_property | 调度任务配置的键值属性 | task_config_id + name/value（snap.xml:3158-3167） | 常规 | 常规 |
 | serialized_object | 序列化对象存储 | type/subtype + serialization_class + serialized_data（snap.xml:3170-3210） | 常规 | 常规 |
 | clob_datatype_storage | 大文本存储 | uuid + value（snap.xml:98-111） | 把大文本从窄表挪出去 | 值得学 |
 | shedlock | 分布式任务锁（ShedLock 库） | name 主键 + lock_until/locked_at/locked_by（snap.xml:3210-3226） | 锁表即定时任务的互斥 | 常规 |
 | outbox_event | 领域事件外发 | status 默认 PENDING + error_count + completed_listeners（snap.xml:2232-2261） | 事务内写事件、异步分发 | 是 |
-| hl7_in_queue / hl7_in_error / hl7_in_archive | HL7 消息队列三态 | hl7_source + message_state（snap.xml:1370-1393,1325-1346,1346-1370） | 队列/错误/归档分表 | 常规 |
+| hl7_in_queue | HL7 待处理消息队列 | hl7_source + message_state（snap.xml:1370-1390） | 队列/错误/归档分表 | 常规 |
+| hl7_in_error | HL7 处理出错的消息 | hl7_source + message_state（snap.xml:1346-1367） | 常规 | 常规 |
+| hl7_in_archive | HL7 已处理归档的消息 | hl7_source + message_state（snap.xml:1325-1343） | 常规 | 常规 |
 | hl7_source | HL7 消息源 | 纯字典（snap.xml:1393-1413） | 常规 | 常规 |
-| notification_alert(+recipient) / notification_template | 站内通知与模板 | satisfied_by_any + alert_read；template 有 sender/recipients（snap.xml:1653-1700,1700-1716） | 常规 | 常规 |
-| report_object / report_schema_xml | 报表定义与 schema | xml_data 存定义（snap.xml:3042-3077,3077-3096） | 报表定义即数据 | 常规 |
+| notification_alert | 站内通知 | satisfied_by_any + alert_read（snap.xml:1653-1678） | 常规 | 常规 |
+| notification_alert_recipient | 通知的接收人 | alert_id + user_id 复合主键（snap.xml:1681-1697） | 常规 | 常规 |
+| notification_template | 通知模板 | sender/recipients（snap.xml:1700-1713） | 常规 | 常规 |
+| report_object | 报表定义 | xml_data 存定义（snap.xml:3042-3074） | 报表定义即数据 | 常规 |
+| report_schema_xml | 报表 schema XML | xml_data 存 schema（snap.xml:3077-3093） | 常规 | 常规 |
 
 ## 来源
 
