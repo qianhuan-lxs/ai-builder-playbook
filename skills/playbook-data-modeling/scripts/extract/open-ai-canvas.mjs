@@ -7,22 +7,13 @@
 // references/detail/ai-workbench-open-ai-canvas/schema/，一个子域一个文件，子域的划分取自全景。
 // 这个仓库的表全部由 GORM AutoMigrate 按结构体创建，所以「原始字段」就是结构体定义。表名、列名、索引名的派生
 // 规则，以及「结构体的哪些字段会成列」，移植自 GORM v1.31.2 的 schema/naming.go、field.go、index.go 和它依赖的
-// jinzhu/inflection v1.0.0。升级 GORM 后要对照上游重新核对这几个函数。
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+// jinzhu/inflection v1.0.0。升级 GORM 后要对照上游重新核对这几个函数。读全景、校验覆盖、写文件由 _shared.mjs 负责。
+import { readdirSync, readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { dirname, join, relative, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
+import { emit, esc } from "./_shared.mjs";
 
 const BASELINE = "037b58332f972d37f3d37f5ac29c629d664079d4";
-const skillDir = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
-const projectDir = join(skillDir, "references", "detail", "ai-workbench-open-ai-canvas");
-const outDir = join(projectDir, "schema");
-const repoRoot = resolve(process.argv[2] ?? "");
-if (!process.argv[2] || !existsSync(join(repoRoot, "backend/internal/model"))) {
-  console.error("用法：node skills/playbook-data-modeling/scripts/extract/open-ai-canvas.mjs <源码根目录>");
-  console.error(`源码根目录须是 open-ai-canvas 在 commit ${BASELINE.slice(0, 8)} 上的源码，含 backend/internal/model 与 backend/internal/database。`);
-  process.exit(2);
-}
 
 // 全景小节 → 文件名。没有深读的小节在这里起名，有深读的与深读同名。
 const SECTION_SLUGS = {
@@ -478,19 +469,9 @@ function buildTable(ctx, structName, table, problems) {
   return { table, struct: structName, file: st.file, start: st.start, end: st.end, columns, others: fields.filter((f) => !f.dbName && (f.s["-"] ?? "") !== "-"), indexes: [...indexes.values()] };
 }
 
-// ---------- 输出 ----------
-const esc = (s) => String(s).split("|").join("\\|");
-const code = (s) => (s ? `\`${s}\`` : "—");
+// ---------- 输出：把内部结构翻译成 emit() 要的表定义 ----------
 
-function typeTag(c) {
-  const parts = [];
-  if (c.s.TYPE) parts.push(`type:${c.s.TYPE}`);
-  if (c.s.SIZE) parts.push(`size:${c.s.SIZE}`);
-  if (c.s.PRECISION) parts.push(`precision:${c.s.PRECISION}`);
-  if (c.s.SCALE) parts.push(`scale:${c.s.SCALE}`);
-  return parts.length ? parts.map((p) => `\`${p}\``).join(" ") : "—";
-}
-
+// 列的约束文字：标签里的显式约束，加上 GORM 的两个隐含规则（整数主键自增、CreatedAt / UpdatedAt 自动写入）
 function constraintText(c) {
   const parts = [];
   if (c.primaryKey) parts.push("主键");
@@ -506,9 +487,10 @@ function constraintText(c) {
   else if (c.creatable && !c.updatable) parts.push("仅创建时可写");
   else if (!c.creatable && c.updatable) parts.push("仅更新时可写");
   if (c.ignoreMigration) parts.push("不由 AutoMigrate 建");
-  return parts.length ? parts.join("；") : "—";
+  return parts.length ? esc(parts.join("；")) : "";
 }
 
+// 单列普通索引在表里逐列标出；复合、唯一、带条件的索引在这里加标记，并在表后展开
 function indexText(c) {
   const labels = (c.indexes ?? []).map((idx) => {
     const marks = [];
@@ -517,125 +499,85 @@ function indexText(c) {
     if (idx.where) marks.push("带条件");
     return `\`${idx.name}\`${marks.length ? `（${marks.join("，")}）` : ""}`;
   });
-  return labels.length ? labels.join(" ") : "—";
+  return labels.join(" ");
 }
 
-function readObjectMap(text) {
-  const sections = [];
-  let cur = null;
-  for (const line of text.split("\n")) {
-    const h = /^## (.+?)（(\d+) 张）\s*$/.exec(line);
-    if (h) {
-      cur = { title: h[1], declared: Number(h[2]), tables: [], links: [] };
-      sections.push(cur);
-    } else if (/^## /.test(line)) cur = null;
-    if (!cur) continue;
-    const row = /^\|\s*[*`]?([a-z_][a-z0-9_]*)[*`]?\s*\|/.exec(line);
-    if (row) cur.tables.push(row[1]);
-    for (const m of line.matchAll(/\]\(([A-Za-z0-9_-]+\.md)\)/g)) if (!cur.links.includes(m[1])) cur.links.push(m[1]);
-  }
-  return sections;
-}
-
-function tableMd(t) {
-  const out = [`## ${t.table}`, ""];
-  out.push(`来源：\`backend/internal/model/${t.file}:${t.start}-${t.end}\`（结构体 \`${t.struct}\`），${t.columns.length} 列。`, "");
-  if (t.columns.length) {
-    out.push("| 列 | Go 字段 | Go 类型 | 类型标签 | 约束与默认值 | 索引 |", "| --- | --- | --- | --- | --- | --- |");
-    for (const c of t.columns) {
-      out.push(`| \`${c.dbName}\` | \`${c.name}\` | \`${esc(c.goType)}\` | ${typeTag(c)} | ${esc(constraintText(c))} | ${indexText(c)} |`);
-    }
-  }
-  // 单列普通索引已在表里逐列标出；这里只列需要展开说明的
+function toDef(t) {
   const detail = t.indexes.filter((idx) => idx.fields.length > 1 || idx.where || idx.expression || idx.sort || idx.collate || idx.length || idx.option || idx.type);
-    if (detail.length) {
-      out.push("", "索引明细：", "");
-      for (const idx of detail) {
-        const notes = [];
-        if (idx.class === "UNIQUE") notes.push("唯一");
-        if (idx.fields.length > 1) notes.push(`列：${idx.fields.map((x) => `\`${x.field.dbName}\``).join("、")}${idx.tie ? "（同优先级，按字段声明顺序）" : ""}`);
-        const raw = [idx.where && `where:${idx.where}`, idx.expression && `expression:${idx.expression}`, idx.sort && `sort:${idx.sort}`, idx.collate && `collate:${idx.collate}`, idx.length && `length:${idx.length}`, idx.option && `option:${idx.option}`, idx.type && `type:${idx.type}`].filter(Boolean);
-        if (raw.length) notes.push(`\`${raw.join("，")}\``);
-        out.push(`- \`${idx.name}\`：${notes.join("；")}。`);
+  return {
+    table: t.table,
+    source: { file: `backend/internal/model/${t.file}`, start: t.start, end: t.end },
+    label: `结构体 \`${t.struct}\``,
+    columns: t.columns.map((c) => ({
+      name: c.dbName,
+      field: c.name,
+      type: c.goType,
+      typeTag: [c.s.TYPE && `type:${c.s.TYPE}`, c.s.SIZE && `size:${c.s.SIZE}`, c.s.PRECISION && `precision:${c.s.PRECISION}`, c.s.SCALE && `scale:${c.s.SCALE}`].filter(Boolean).join(" ") || "",
+      constraint: constraintText(c),
+      index: indexText(c),
+    })),
+    indexNotes: detail.map((idx) => {
+      const notes = [];
+      if (idx.class === "UNIQUE") notes.push("唯一");
+      if (idx.fields.length > 1) notes.push(`列：${idx.fields.map((x) => `\`${x.field.dbName}\``).join("、")}${idx.tie ? "（同优先级，按字段声明顺序）" : ""}`);
+      const raw = [idx.where && `where:${idx.where}`, idx.expression && `expression:${idx.expression}`, idx.sort && `sort:${idx.sort}`, idx.collate && `collate:${idx.collate}`, idx.length && `length:${idx.length}`, idx.option && `option:${idx.option}`, idx.type && `type:${idx.type}`].filter(Boolean);
+      if (raw.length) notes.push(`\`${raw.join("，")}\``);
+      return `\`${idx.name}\`：${notes.join("；")}。`;
+    }),
+    relations: t.others.map((f) => `\`${f.name ? `${f.name} ${f.goType}` : f.goType}\`${f.tag && structTagGet(f.tag, "gorm") ? `：\`gorm:"${esc(structTagGet(f.tag, "gorm"))}"\`` : ""}`),
+  };
+}
+
+let jsonMismatches = [];
+
+emit({
+  project: "ai-workbench-open-ai-canvas",
+  title: "open-ai-canvas",
+  typeHeader: "Go 类型",
+  fieldHeader: "Go 字段",
+  tagHeader: "类型标签",
+  usage: `源码根目录须是 open-ai-canvas 在 commit ${BASELINE.slice(0, 8)} 上的源码，含 backend/internal/model 与 backend/internal/database（完整克隆，或 git archive 导出的目录）。`,
+  intro: "表由 GORM AutoMigrate 按结构体创建，本文件逐列照录结构体定义，由 `scripts/extract/open-ai-canvas.mjs` 从源码提取，不做概括。",
+  legend: [
+    "**列**：GORM 的列名。没有 `column:` 标签时，由字段名按蛇形规则派生。",
+    "**类型标签**：照录 `gorm` 标签里的 `type`、`size`、`precision`、`scale`；写「—」表示没有标签，数据库里的列类型由 GORM 按 Go 类型决定。",
+    "**约束与默认值**：来自标签，以及 GORM 的两个隐含规则——名为 `ID` 的整数主键默认自增，名为 `CreatedAt` / `UpdatedAt` 的时间列由 GORM 自动写入。",
+    "**索引**：名字来自 `index` / `uniqueIndex` 标签；没起名时 GORM 生成 `idx_<表名>_<列名>`。",
+  ],
+  SECTION_SLUGS,
+  source: `ddcat-ai/open-ai-canvas（MIT）commit \`${BASELINE}\` 的 \`backend/internal/model/\`：各表的「来源」行给出结构体所在的文件与行号。表名、列名、索引名的派生规则与「哪些字段会成列」的判断，移植自 GORM v1.31.2 的 \`schema/naming.go\`、\`schema/field.go\`、\`schema/index.go\` 和 jinzhu/inflection v1.0.0。`,
+  extract: ({ sections, repoRoot, problems }) => {
+    const ctx = scanPackage(join(repoRoot, "backend/internal/model"));
+    // 注册表：Models() 与 teamModels() 里的模型
+    const registered = new Set();
+    for (const f of ["schema.go", "migration_team.go"]) {
+      for (const m of readFileSync(join(repoRoot, "backend/internal/database", f), "utf8").matchAll(/&model\.([A-Za-z0-9_]+)\{\}/g)) registered.add(m[1]);
+    }
+    const tableNameOf = (name) => ctx.tableNames.get(name) ?? plural(toDBName(name));
+    const mapTables = new Set(sections.flatMap((s) => s.tables));
+    const byTable = new Map();
+    for (const name of ctx.structs.keys()) {
+      const table = tableNameOf(name);
+      if (!mapTables.has(table)) continue;
+      if (byTable.has(table)) problems.push(`两个结构体对应同一张表 ${table}：${byTable.get(table)} 与 ${name}`);
+      byTable.set(table, name);
+    }
+    for (const table of mapTables) if (!byTable.has(table)) problems.push(`全景里的 ${table} 找不到对应的结构体（表名按 GORM 规则从结构体名派生）`);
+    for (const name of registered) if (!mapTables.has(tableNameOf(name))) problems.push(`注册表里的结构体 ${name}（表 ${tableNameOf(name)}）不在全景里`);
+    if (problems.length) return new Map();
+    const out = new Map();
+    for (const s of sections) {
+      const built = s.tables.map((t) => buildTable(ctx, byTable.get(t), t, problems));
+      // 自检线索：这个仓库的 json 标签用驼峰，按同一套规则转成蛇形后应当等于列名；对不上的要么是列名另有用意，要么是提取出了错，要逐个看
+      for (const b of built) {
+        for (const c of b.columns) {
+          const json = structTagGet(c.tag ?? "``", "json").split(",")[0];
+          if (json && json !== "-" && toDBName(json) !== c.dbName) jsonMismatches.push(`${b.table}.${c.dbName}（json:${json}）`);
+        }
       }
+      out.set(s.title, built.map(toDef));
     }
-  if (t.others.length) {
-    out.push("", "关联字段（不建列）：", "");
-    for (const f of t.others) out.push(`- \`${esc(f.name ? `${f.name} ${f.goType}` : f.goType)}\`${f.tag && structTagGet(f.tag, "gorm") ? `：\`gorm:"${esc(structTagGet(f.tag, "gorm"))}"\`` : ""}`);
-  }
-  return out.join("\n").trimEnd();
-}
-
-// ---------- 主流程 ----------
-const problems = [];
-const ctx = scanPackage(join(repoRoot, "backend/internal/model"));
-const registered = new Set();
-for (const f of ["schema.go", "migration_team.go"]) {
-  for (const m of readFileSync(join(repoRoot, "backend/internal/database", f), "utf8").matchAll(/&model\.([A-Za-z0-9_]+)\{\}/g)) registered.add(m[1]);
-}
-const tableNameOf = (name) => ctx.tableNames.get(name) ?? plural(toDBName(name));
-const sections = readObjectMap(readFileSync(join(projectDir, "object-map.md"), "utf8"));
-const mapTables = new Set(sections.flatMap((s) => s.tables));
-const byTable = new Map();
-for (const name of ctx.structs.keys()) {
-  const table = tableNameOf(name);
-  if (!mapTables.has(table)) continue;
-  if (byTable.has(table)) problems.push(`两个结构体对应同一张表 ${table}：${byTable.get(table)} 与 ${name}`);
-  byTable.set(table, name);
-}
-for (const table of mapTables) if (!byTable.has(table)) problems.push(`全景里的 ${table} 找不到对应的结构体`);
-for (const name of registered) if (!mapTables.has(tableNameOf(name))) problems.push(`注册表里的结构体 ${name}（表 ${tableNameOf(name)}）不在全景里`);
-for (const s of sections) {
-  if (s.tables.length !== s.declared) problems.push(`全景「${s.title}」声明 ${s.declared} 张，实际读到 ${s.tables.length} 张`);
-  if (!SECTION_SLUGS[s.title]) problems.push(`全景小节「${s.title}」没有对应的文件名`);
-}
-if (problems.length) {
-  console.error(`扫描 backend/internal/model：${ctx.structs.size} 个结构体，${ctx.types.size} 个类型别名，${ctx.tableNames.size} 个 TableName 方法；注册表里 ${registered.size} 个模型；全景 ${sections.length} 个小节、${mapTables.size} 张表，其中 ${byTable.size} 张对上了结构体`);
-  for (const p of problems) console.error(`error ${p}`);
-  process.exit(1);
-}
-
-mkdirSync(outDir, { recursive: true });
-let tableCount = 0;
-let columnCount = 0;
-// 自检用：列名与 json 标签名对不上的列。这个仓库的 json 标签用驼峰，按同一套规则转成蛇形后应当等于列名；
-// 对不上的要么是列名另有用意，要么是提取出了错，要逐个看。
-const jsonMismatches = [];
-for (const s of sections) {
-  const tables = s.tables.map((t) => buildTable(ctx, byTable.get(t), t, problems));
-  tableCount += tables.length;
-  columnCount += tables.reduce((n, t) => n + t.columns.length, 0);
-  for (const t of tables) {
-    for (const c of t.columns) {
-      const json = structTagGet(c.tag ?? "``", "json").split(",")[0];
-      if (json && json !== "-" && toDBName(json) !== c.dbName) jsonMismatches.push(`${t.table}.${c.dbName}（json:${json}）`);
-    }
-  }
-  const dives = s.links.filter((l) => l !== "object-map.md");
-  const out = [
-    `# open-ai-canvas 表结构：${s.title}`,
-    "",
-    `> 基线：ddcat-ai/open-ai-canvas @ ${BASELINE.slice(0, 8)}（MIT；本地完整克隆）。表由 GORM AutoMigrate 按结构体创建，下面逐字段照录结构体定义，由 \`scripts/extract/open-ai-canvas.mjs\` 从源码提取。${"`路径:行号`"} 相对仓库根目录，只对该 commit 有效 [1]。`,
-    "",
-    `本子域 ${tables.length} 张表。${dives.length ? `读法与取舍见 ${dives.map((d) => `[${d.replace(".md", "")}](../${d})`).join("、")}；` : ""}全部业务表见[全景](../object-map.md)。`,
-    "",
-    "怎么读：",
-    "",
-    "- **列**：GORM 的列名。没有 `column:` 标签时，由字段名按蛇形规则派生。",
-    "- **类型标签**：照录 `gorm` 标签里的 `type`、`size`、`precision`、`scale`；写「—」表示没有标签，数据库里的列类型由 GORM 按 Go 类型决定。",
-    "- **约束与默认值**：来自标签，以及 GORM 的两个隐含规则——名为 `ID` 的整数主键默认自增，名为 `CreatedAt` / `UpdatedAt` 的时间列由 GORM 自动写入。",
-    "- **索引**：名字来自 `index` / `uniqueIndex` 标签；没起名时 GORM 生成 `idx_<表名>_<列名>`。",
-    "",
-    ...tables.map((t) => `${tableMd(t)}\n`),
-    "## 来源",
-    "",
-    `- [1] [oss] ddcat-ai/open-ai-canvas（MIT）commit \`${BASELINE}\` 的 \`backend/internal/model/\`：各表的「来源」行给出结构体所在的文件与行号。表名、列名、索引名的派生规则与「哪些字段会成列」的判断，移植自 GORM v1.31.2 的 \`schema/naming.go\`、\`schema/field.go\`、\`schema/index.go\` 和 jinzhu/inflection v1.0.0。`,
-    "",
-  ];
-  writeFileSync(join(outDir, `${SECTION_SLUGS[s.title]}.md`), out.join("\n"));
-}
-for (const p of problems) console.error(`error ${p}`);
-if (problems.length) process.exit(1);
-console.log(`已提取 ${sections.length} 个子域、${tableCount} 张表、${columnCount} 列 → ${relative(skillDir, outDir)}/`);
-console.log(`自检：列名与 json 标签名对不上的列 ${jsonMismatches.length} 个`);
-for (const m of jsonMismatches) console.log(`  ${m}`);
+    return out;
+  },
+  crossCheck: () => [`列名与 json 标签名对不上的列 ${jsonMismatches.length} 个`, ...jsonMismatches.map((b) => `  ${b}`)],
+});

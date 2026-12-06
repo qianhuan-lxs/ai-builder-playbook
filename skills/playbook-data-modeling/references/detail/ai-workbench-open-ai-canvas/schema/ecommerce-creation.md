@@ -1,6 +1,8 @@
 # open-ai-canvas 表结构：电商创作
 
-> 基线：ddcat-ai/open-ai-canvas @ 037b5833（MIT；本地完整克隆）。表由 GORM AutoMigrate 按结构体创建，下面逐字段照录结构体定义，由 `scripts/extract/open-ai-canvas.mjs` 从源码提取。`路径:行号` 相对仓库根目录，只对该 commit 有效 [1]。
+> 表由 GORM AutoMigrate 按结构体创建，本文件逐列照录结构体定义，由 `scripts/extract/open-ai-canvas.mjs` 从源码提取，不做概括。 [1]
+
+> 基线：ddcat-ai/open-ai-canvas @ 037b5833（MIT；本地完整克隆）。`路径:行号` 相对仓库根目录，只对该 commit 有效。
 
 本子域 9 张表。全部业务表见[全景](../object-map.md)。
 
