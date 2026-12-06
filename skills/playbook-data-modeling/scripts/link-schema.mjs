@@ -55,8 +55,8 @@ for (const project of projects) {
       process.exitCode = 1;
       continue;
     }
-    out[out.length - 1] = `本子域每张表的全部字段（列、类型、约束与索引）见 ${link(cur.slug)}。`;
-    out.push("");
+    // 插在表头之前，表头行本身要保留：没有表头的 Markdown 表格渲染不成表
+    out.splice(out.length - 1, 0, `本子域每张表的全部字段（列、类型、约束与索引）见 ${link(cur.slug)}。`, "");
     linkedSections++;
   }
   writeFileSync(mapPath, out.join("\n"));
@@ -89,32 +89,75 @@ for (const project of projects) {
       const sectionEnd = l.findIndex((x, i) => i > sectionStart && /^## /.test(x));
       const from = sectionStart;
       const to = sectionEnd === -1 ? l.length : sectionEnd;
-      if (l.slice(from, to).some((x) => x.includes("schema/"))) cardNote = "卡片已接过线";
-      else {
-        const sentences = l.slice(from, to).filter((x) => x.includes("object-map.md)"));
-        // 表头行：第一列是「子域」
-        const headAt = l.findIndex((x, i) => i >= from && i < to && /^\|\s*子域\s*\|/.test(x));
-        let rows = 0;
-        if (headAt !== -1) {
-          l[headAt] = `${l[headAt].replace(/\|\s*$/, "")} 表结构 |`;
-          l[headAt + 1] = `${l[headAt + 1].replace(/\|\s*$/, "")} --- |`;
-          for (let i = headAt + 2; i < to && l[i].startsWith("|"); i++) {
-            const slug = slugOf.get(cell(l[i].split("|")[1]));
-            if (!slug) continue;
-            l[i] = `${l[i].replace(/\|\s*$/, "")} [schema](../detail/${project}/schema/${slug}.md) |`;
-            rows++;
-          }
-        }
-        if (rows) {
+      const rowCells = (line) => line.trim().replace(/^\|/, "").replace(/\|$/, "").split(/(?<!\\)\|/);
+      const sentences = l.slice(from, to).filter((x) => x.includes("object-map.md)"));
+      const alreadyLinked = l.slice(from, to).some((x) => x.includes("schema/"));
+      // 表头行：第一列是「子域」
+      const headAt = l.findIndex((x, i) => i >= from && i < to && /^\|\s*子域\s*\|/.test(x));
+      const rowLines = () => {
+        const out = [];
+        for (let i = headAt + 2; i < to && l[i].startsWith("|"); i++) out.push(i);
+        return out;
+      };
+      const schemaLink = (slug) => `[schema](../detail/${project}/schema/${slug}.md)`;
+      const isSchemaCell = (text) => text.includes("schema/") || text.trim() === "见全景";
+      // 整张表按格子重排：表头、分隔行、数据行的格子数必须相等，多出来的格子 GitHub 不渲染
+      const writeTable = (head, rows) => {
+        l[headAt] = `| ${head.join(" | ")} |`;
+        l[headAt + 1] = `| ${head.map(() => "---").join(" | ")} |`;
+        rowLines().forEach((i, k) => {
+          l[i] = `| ${rows[k].map((c) => c.trim()).join(" | ")} |`;
+        });
+      };
+      const head = headAt === -1 ? [] : rowCells(l[headAt]).map((c) => c.trim());
+      const body = headAt === -1 ? [] : rowLines().map((i) => rowCells(l[i]));
+      const last = head[head.length - 1];
+      // 「表结构」列没加好的残局：并进了表头最后一格；数据行多出一格而表头没加；表头有这一列但有的行少一格
+      const merged = last !== undefined && /\S\s+表结构$/.test(last);
+      const rowsAhead = body.length > 0 && body.every((c) => c.length === head.length + 1 && isSchemaCell(c[c.length - 1]));
+      const rowsShort = last === "表结构" && body.some((c) => c.length === head.length - 1);
+      // 卡片里的子域名改成与全景一致之后，占位的「见全景」要换成真正的链接
+      const hasPlaceholder = last === "表结构" && body.some((c) => c[c.length - 1].trim() === "见全景");
+      let changed = false;
+
+      if (merged || rowsAhead || rowsShort || hasPlaceholder) {
+        if (merged) head[head.length - 1] = last.replace(/\s+表结构$/, "");
+        if (head[head.length - 1] !== "表结构") head.push("表结构");
+        const slugOfRow = (c) => slugOf.get(cell(c[0]));
+        const rows = body.map((c) => {
+          const end = c[c.length - 1];
+          const at = end.indexOf(" [schema](");
+          // 并在最后一格的链接拆出来；少一格的行和占位行按子域名再对一次，对不上写「见全景」
+          if (c.length === head.length - 1 && at !== -1) return [...c.slice(0, -1), end.slice(0, at), end.slice(at)];
+          if (c.length === head.length - 1) return [...c, slugOfRow(c) ? schemaLink(slugOfRow(c)) : "见全景"];
+          if (c.length === head.length && end.trim() === "见全景") return slugOfRow(c) ? [...c.slice(0, -1), schemaLink(slugOfRow(c))] : c;
+          return c;
+        });
+        writeTable(head, rows);
+        const missed = rows.filter((c) => c[c.length - 1].trim() === "见全景").map((c) => cell(c[0]));
+        cardNote = merged || rowsAhead ? "卡片：把「表结构」修成了独立的一列" : "卡片：给少一格的行补上了「表结构」";
+        if (missed.length) cardNote += `；${missed.length} 行的子域名与全景对不上（${missed.join("、")}），格内写「见全景」`;
+        changed = true;
+      } else if (last === "表结构") cardNote = "卡片已有「表结构」列";
+      else if (!alreadyLinked) {
+        // 以子域名开头的行逐行对上表结构文件；一行都对不上时不动表格，只在指向全景的那句话后面补一句
+        const rows = headAt === -1 ? [] : rowLines().map((i) => rowCells(l[i]).map((c) => c.trim()));
+        const slugs = rows.map((c) => slugOf.get(cell(c[0])));
+        if (rows.some(Boolean) && slugs.some(Boolean)) {
+          const withColumn = rows.map((c, k) => [...c, slugs[k] ? schemaLink(slugs[k]) : "见全景"]);
+          writeTable([...head, "表结构"], withColumn);
+          const missed = withColumn.filter((c) => c[c.length - 1] === "见全景").map((c) => cell(c[0]));
           if (sentences.length) l[l.indexOf(sentences[0])] += "每个子域每张表的全部字段见「表结构」一列的文件，由提取脚本从源码生成，不做概括。";
-          cardNote = `卡片：${rows} 行加了「表结构」列`;
+          cardNote = `卡片：${slugs.filter(Boolean).length} 行加了「表结构」列${missed.length ? `；${missed.length} 行的子域名与全景对不上（${missed.join("、")}），格内写「见全景」` : ""}`;
         } else {
-          if (sentences.length) l[l.indexOf(sentences[0])] += `每个子域每张表的全部字段见该子域的「表结构」文件（[schema/](../detail/${project}/schema/)），由提取脚本从源码生成，全景每个小节有直达链接。`;
-          else l.splice(from + 1, 0, "", `每个子域每张表的全部字段见该子域的「表结构」文件（[schema/](../detail/${project}/schema/)），由提取脚本从源码生成，全景每个小节有直达链接。`);
-          cardNote = "卡片：子域表不是「子域」开头的一列，只加了一句指向";
+          const note = "每个子域每张表的全部字段见该子域的「表结构」文件，由提取脚本从源码生成，全景每个小节有直达链接。";
+          if (sentences.length) l[l.indexOf(sentences[0])] += note;
+          else l.splice(from + 1, 0, "", note);
+          cardNote = "卡片：子域表不是以「子域」开头的一列，或子域名都对不上，只加了一句指向";
         }
-        writeFileSync(cardPath, l.join("\n"));
-      }
+        changed = true;
+      } else cardNote = "卡片已接过线";
+      if (changed) writeFileSync(cardPath, l.join("\n"));
     }
   }
   console.log(`${relative(libDir, schemaDir)}/：全景 ${linkedSections} 个小节、${linkedDives} 篇深读加了指向；${cardNote}`);

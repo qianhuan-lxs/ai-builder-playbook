@@ -124,6 +124,28 @@ for (const file of mdFiles) {
   // URL 在空白、ASCII 标点和中文全角收尾标点处结束（裸链接后面常直接跟全角括号）
   for (const m of stripCode(text).matchAll(/https?:\/\/[^\s<>)"'，。；）」』】》]+/g)) recordUrl(m[0], file);
 
+  // 表格：分隔行前面必须是表头行，且两行的列数一致。缺一样 GitHub 就不把它渲染成表格，只显示成一串带竖线的文字
+  {
+    let inFence = false;
+    const lines = text.split(/\r?\n/);
+    const isDelimiter = (s) => /^\|\s*?:?-{1,}:?\s*(\|\s*?:?-{1,}:?\s*)*\|?\s*$/.test(s);
+    const cells = (s) => s.replace(/^\|/, "").replace(/\|$/, "").replace(/\\\|/g, "\u0000").split("|").length;
+    for (let i = 0; i < lines.length; i++) {
+      if (/^(```|~~~)/.test(lines[i])) inFence = !inFence;
+      if (inFence || !isDelimiter(lines[i])) continue;
+      const prev = lines[i - 1] ?? "";
+      if (!prev.startsWith("|") || isDelimiter(prev)) errors.push(`${rel(file)}:${i + 1}: 表格的分隔行前面没有表头行`);
+      else {
+        const n = cells(prev);
+        if (n !== cells(lines[i])) errors.push(`${rel(file)}:${i + 1}: 表头 ${n} 列、分隔行 ${cells(lines[i])} 列，对不上`);
+        // 数据行比表头多出的格子 GitHub 直接丢弃，内容会悄悄消失
+        for (let j = i + 1; j < lines.length && lines[j].startsWith("|"); j++) {
+          if (cells(lines[j]) > n) errors.push(`${rel(file)}:${j + 1}: 数据行比表头多 ${cells(lines[j]) - n} 格，多出的格子不会渲染`);
+        }
+      }
+    }
+  }
+
   // 引用编号：正文用到的 [n] 必须在「## 来源」里定义
   // 约定与索引类文件本身是撰写约定或链接清单，不需要「## 来源」：建模库的指南与生成物、以 -index.md 结尾的资源索引
   const isIndex = /^skills\/playbook-data-modeling\/references\/(library-guide|patterns-across-projects)\.md$/.test(rel(file)) || /-index\.md$/.test(rel(file));

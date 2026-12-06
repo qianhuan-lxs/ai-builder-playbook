@@ -15,6 +15,7 @@
 
 本子域每张表的全部字段（列、Go 类型、类型标签、约束与索引）见 [schema/async-tasks.md](schema/async-tasks.md)。
 
+| 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
 | tasks | 全部异步生成任务的唯一载体 | user_id/project_id/channel_model_id 等全套索引；`lease_owner`+`lease_expires_at` 租约；`submission_hash` 识别同一提交 | 一张宽表承载所有任务类型，用 type/operation 字段区分，而不是一类型一张表 | 是 |
 | task_text_delta | 文本任务流式增量存档 | `(task_id, sequence)` 唯一（`backend/internal/model/models_task.go:88-89`）；`expires_at` 支持过期清理 | 增量只存可回放窗口，最终正文归并进 tasks.result_json | 是 |
@@ -32,6 +33,7 @@
 
 本子域每张表的全部字段（列、Go 类型、类型标签、约束与索引）见 [schema/channels-and-models.md](schema/channels-and-models.md)。
 
+| 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
 | model_channels | 系统渠道与用户自定义渠道的连接配置 | scope 区分 system/user；APIKey/SecretKey/HeadersJSON 不序列化；gorm.DeletedAt 软删除（`backend/internal/model/models_channel.go:9-36`） | 凭据列全部 `json:"-"`，任何投影都带不出去 | 是 |
 | channel_models | 渠道内的可调用模型与标量价格 | `(channel_id, model_key)` 部分唯一索引仅约束未删除行（`backend/internal/model/models_channel.go:45-46`） | 展示名与调用标识解耦：display_name 跨渠道分组，channel_label 二级 | 是 |
@@ -52,6 +54,7 @@
 
 本子域每张表的全部字段（列、Go 类型、类型标签、约束与索引）见 [schema/credits-and-billing.md](schema/credits-and-billing.md)。
 
+| 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
 | credit_accounts | 个人/团队池/团队成员账户余额 | 主键是业务化 ID（`personal:<uid>` 等，`backend/internal/model/team_wallet.go:17-19`）；version 乐观锁；图片/视频专享余额分桶（`backend/internal/model/models_finance.go:13-16`） | BeforeCreate 按账户类型校验归属并生成主键，杜绝串户 | 是 |
 | credit_ledger_entries | 积分流水（append-only） | `reference_key` 全局唯一当幂等键（`backend/internal/model/models_finance.go:43`）；行内存变动前后余额快照 | 余额对不上时流水能独立复盘 | 是 |
@@ -66,6 +69,7 @@
 
 本子域每张表的全部字段（列、Go 类型、类型标签、约束与索引）见 [schema/payment-and-orders.md](schema/payment-and-orders.md)。
 
+| 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
 | topup_products | 充值商品（积分/存储空间两种） | kind 创建后不可改（`backend/internal/model/models_payment.go:53-82`） | 客户端只能提交商品 ID，金额由服务端读 | 否 |
 | payment_provider_configs | 支付插件配置的不可变版本 | provider_id + version 唯一；密文存储（`backend/internal/model/models_payment.go:86-98`） | 订单钉在具体配置版本上，插件升级不改历史 | 否 |
@@ -83,6 +87,7 @@
 
 本子域每张表的全部字段（列、Go 类型、类型标签、约束与索引）见 [schema/canvas.md](schema/canvas.md)。
 
+| 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
 | canvas_projects | 画布当前文档（payload_json）与 revision | user/project 归属；payload 整文档存储（`backend/internal/model/models_project.go:389-398`） | 节点不逐行建表——文档模型 + revision 单调递增 | 是 |
 | canvas_snapshots | 画布历史快照 | 挂 canvas_project；payload_json 原样保存（`backend/internal/model/models_canvas_history.go:6-19`） | 历史 revision 与字节数不回写改 | 否 |
@@ -97,6 +102,7 @@
 
 本子域每张表的全部字段（列、Go 类型、类型标签、约束与索引）见 [schema/agent-runtime.md](schema/agent-runtime.md)。
 
+| 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
 | cloud_agent_executions | 每轮 Agent 的持久化检查点 | revision CAS；state_json 有界；cleanup_pending/history_compacted 控制位（`backend/internal/model/cloud_agent.go:6-30`） | 控制字段与正文分离：正文损坏也能取消 | 是 |
 | cloud_agent_history_archives | 终态运行的 gzip 冷归档 | run_id 主键；不计入热历史配额（`backend/internal/model/cloud_agent.go:35-42`） | 热/冷分层配额分开计量 | 否 |
@@ -121,6 +127,7 @@
 
 本子域每张表的全部字段（列、Go 类型、类型标签、约束与索引）见 [schema/mcp.md](schema/mcp.md)。
 
+| 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
 | mcp_server_templates | MCP 市场模板（平台管理） | 不存实际凭据（`backend/internal/model/models_mcp.go:6-12`） | 模板修改会停用关联连接并清空已装凭据 | 否 |
 | mcp_connections | 用户/平台 MCP 连接 | 参数密文存储；revision CAS 防检测覆盖配置（`backend/internal/model/models_mcp.go:14-33`） | 参数变化清除检测结果与授权；调用带着版本号，不符即拒 | 否 |
@@ -134,6 +141,7 @@
 
 本子域每张表的全部字段（列、Go 类型、类型标签、约束与索引）见 [schema/assets-and-storage.md](schema/assets-and-storage.md)。
 
+| 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
 | resources | 媒体资源元数据与存储位置引用 | `(user_id, upload_key)` 唯一做上传幂等（迁移 v4，`backend/internal/database/migrations.go:1209-1222`）；storage_setting_id 固定绑定位置 | 响应丢失重传复用同一对象，不产生第二份物理文件 | 是 |
 | storage_locations | 不可变的对象存储位置 | `(scope, owner_id, provider, location_digest)` 唯一（`backend/internal/model/models_platform.go:133-145`） | 位置不可变，只允许原地轮换凭据 | 否 |
@@ -156,6 +164,7 @@
 
 本子域每张表的全部字段（列、Go 类型、类型标签、约束与索引）见 [schema/logs-and-observability.md](schema/logs-and-observability.md)。
 
+| 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
 | api_call_logs | 每次上游模型请求一行 | user/channel/model/status/kind 组合索引全套；created_at_epoch 派生列（`backend/internal/model/models_channel.go:131-193`） | Token 口径在写日志时归一（含缓存写入的 input_tokens） | 是 |
 | login_logs | 登录/登出事件（含失败） | user_id 可空；事件快照列不随账号改名改写（`backend/internal/model/models_login_log.go:6-22`） | 认别不了用户时 user_id=null，不伪造归属 | 是 |
@@ -171,6 +180,7 @@
 
 本子域每张表的全部字段（列、Go 类型、类型标签、约束与索引）见 [schema/user-library.md](schema/user-library.md)。
 
+| 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
 | assets | 用户素材（角色/场景/道具/素材等分类） | folder_id 挂自定义分类；payload_json 存开放元数据（`backend/internal/model/models_project.go:97-110`） | 业务分类枚举固定，个性分类另建 folder 表 | 否 |
 | asset_folders | 用户自定义分类 | user 内唯一（`backend/internal/model/models_project.go:113-121`） | 常规 | 否 |
@@ -188,6 +198,7 @@
 
 本子域每张表的全部字段（列、Go 类型、类型标签、约束与索引）见 [schema/projects-and-production.md](schema/projects-and-production.md)。
 
+| 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
 | projects | 项目基础设置与默认模型引用 | cover_resource_id 受删除保护（`backend/internal/model/models_project.go:211-228`） | 默认模型存「渠道限定引用」，下架由前端回退 | 否 |
 | project_units | 章节/集正文与字数 | `(project_id, position)` 排序；word_count 同步维护（`backend/internal/model/models_project.go:246-258`） | 详情接口只回摘要+字数，不批量回长文 | 否 |
@@ -209,6 +220,7 @@
 
 本子域每张表的全部字段（列、Go 类型、类型标签、约束与索引）见 [schema/drama-batch-production.md](schema/drama-batch-production.md)。
 
+| 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
 | drama_productions | 每项目一行的流水线控制面 | 主键即 project_id；状态列带 `status='running'` 条件更新（`backend/internal/model/models_drama.go:66-87`） | 用户写状态列、调度写进度列，互不越界 | 否 |
 | drama_settings_presets | 具名制作设置方案 | user 内 name 唯一（`backend/internal/model/models_drama.go:89-97`） | 常规 | 否 |
@@ -225,6 +237,7 @@
 
 本子域每张表的全部字段（列、Go 类型、类型标签、约束与索引）见 [schema/ecommerce-creation.md](schema/ecommerce-creation.md)。
 
+| 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
 | ecommerce_projects | 电商项目 | 见 `backend/internal/model/models_ecommerce.go:10-26` | 常规 | 否 |
 | ecommerce_rounds | 创作轮次 | 计划存 EcommercePlan JSON（`backend/internal/model/models_ecommerce.go:32-44`） | 计划是 JSON 值对象，轮次才是行 | 否 |
@@ -242,6 +255,7 @@
 
 本子域每张表的全部字段（列、Go 类型、类型标签、约束与索引）见 [schema/identity.md](schema/identity.md)。
 
+| 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
 | users | 账号主体 | username 唯一；邮箱/手机号部分唯一索引仅约束非空值（`backend/internal/database/schema.go:230-233`）；分组编码列 | 空串分组归 default，不回退默认分组当分组缺失 | 是 |
 | user_identities | 第三方身份映射 | `(provider, subject)` 唯一（`backend/internal/model/models_identity.go:40-41`） | 一个账号多身份，身份表不反向当账号表 | 是 |
@@ -262,6 +276,7 @@
 
 本子域每张表的全部字段（列、Go 类型、类型标签、约束与索引）见 [schema/team-spaces.md](schema/team-spaces.md)。
 
+| 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
 | teams | 团队/公司/小组 | parent_id 空串表示根空间（`backend/internal/model/models_team.go:24-32`） | 公司-小组两层用一列自引用表达 | 是 |
 | team_memberships | 成员关系 | `(team_id, user_id)` 部分唯一仅约束 active（`backend/internal/model/models_team.go:36-37`） | 离队保留历史行，再加入生成新行不继承旧账户 | 是 |
@@ -274,6 +289,7 @@
 
 本子域每张表的全部字段（列、Go 类型、类型标签、约束与索引）见 [schema/plugins-and-skills.md](schema/plugins-and-skills.md)。
 
+| 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
 | plugin_platform_states | 插件平台开关（硬上限） | plugin_id 主键（`backend/internal/model/models_plugin.go:7-13`） | 管理员变更写审计 | 是 |
 | user_plugin_states | 用户插件开关 | `(user_id, plugin_id)` 唯一（`backend/internal/model/models_plugin.go:17-24`） | 有效状态 = 平台可用 AND 用户启用，服务端计算 | 是 |
@@ -295,6 +311,7 @@
 
 本子域每张表的全部字段（列、Go 类型、类型标签、约束与索引）见 [schema/platform-config.md](schema/platform-config.md)。
 
+| 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
 | system_settings | 平台键值配置（外观/注册/支付/特性开关等） | key 主键；value_json 版本化合同（`backend/internal/model/models_platform.go:21-27`） | 配置 JSON 带合同版本号，旧键缺字段按默认读取 | 否 |
 | announcements | 系统公告 | pinned 排序；配图资源发布事务内消费（`backend/internal/model/models_project.go:437-451`） | 正文配图可空 | 否 |
@@ -314,6 +331,7 @@
 
 本子域每张表的全部字段（列、Go 类型、类型标签、约束与索引）见 [schema/official-assets-and-inspiration.md](schema/official-assets-and-inspiration.md)。
 
+| 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
 | official_assets | 官方素材本体 | 独立 `yingce_schema_migrations` 迁移链；DeletedAt 是普通列，查询显式过滤（`backend/internal/model/models_official_asset.go:88-140`） | 不复用用户 assets 表、不加 scope 列——官方素材是独立模型 | 否 |
 | official_asset_imports | 官方素材导入记录 | 见 `backend/internal/model/models_official_asset.go:187-199` | 同上 | 否 |
@@ -326,6 +344,7 @@
 
 本子域每张表的全部字段（列、Go 类型、类型标签、约束与索引）见 [schema/feedback-and-misc.md](schema/feedback-and-misc.md)。
 
+| 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
 | user_feedbacks | 用户反馈收件箱 | 用户快照列 + 处理状态；附件元数据 JSON、文件走 resources（`backend/internal/model/models_feedback.go:33-50`） | 附件引用纳入资源孤儿清理检查 | 否 |
 

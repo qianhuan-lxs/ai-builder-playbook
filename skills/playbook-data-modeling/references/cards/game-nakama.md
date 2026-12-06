@@ -11,7 +11,7 @@
 | 快照内容核对 | 任务线索说「server/*.go 里搜 CREATE TABLE」：实际建表 SQL 在 `migrate/sql/*.sql`（sql-migrate 格式，20 个文件），`server/*.go` 是查询与事务代码；快照内无 `docs/` 目录，官方文档语义以代码注释为准 |
 | 技术栈与数据库 | Go（`go.mod`）、PostgreSQL（pgx/v5 驱动，`vendor/github.com/jackc/pgx`）；仅支持 Postgres 单一数据库，DDL 用裸 SQL 迁移而非 ORM 抽象；会话不落库（JWT/内存，无 session 表） |
 | 许可证 | Apache-2.0。依据：快照 `LICENSE` 第 1-2 行 "Apache License / Version 2.0, January 2004"；各迁移文件头同样声明 Apache License 2.0（如 `migrate/sql/20180103142001_initial_schema.sql:2-14`） |
-| 规模 | GitHub 约 13.8k star（任务给定，未在快照内核实）。表数量：**20 张**。数法：`grep -rhoiP "CREATE TABLE (IF NOT EXISTS )?\K\"?\w+\"?" migrate/sql/*.sql | sort -u | wc -l` = 20（`purchase_receipt` 在 console 与 purchase 两个迁移里先后 DROP/CREATE，按最终 schema 计 1 张） |
+| 规模 | GitHub 约 13.8k star（任务给定，未在快照内核实）。表数量：**20 张**。数法：`grep -rhoiP "CREATE TABLE (IF NOT EXISTS )?\K\"?\w+\"?" migrate/sql/*.sql \| sort -u \| wc -l` = 20（`purchase_receipt` 在 console 与 purchase 两个迁移里先后 DROP/CREATE，按最终 schema 计 1 张） |
 | Schema 文件在哪 | 建表：`migrate/sql/20180103142001_initial_schema.sql`（12 张核心表）+ 19 个增量迁移；查询与事务：`server/core_wallet.go`、`server/core_leaderboard.go`、`server/core_storage.go`、`server/core_friend.go` 等；排行榜排名缓存在 `server/leaderboard_rank_cache.go`（内存跳表，不落库） |
 | 值得对照阅读 | 短链侧的分桶计数器对照读 `cards/shortlink-shlink.md`；支付侧的幂等与状态机对照读 `cards/payment-jeepay.md` |
 
