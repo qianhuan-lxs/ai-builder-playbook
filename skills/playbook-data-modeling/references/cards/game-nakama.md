@@ -11,7 +11,7 @@
 | 快照内容核对 | 任务线索说「server/*.go 里搜 CREATE TABLE」：实际建表 SQL 在 `migrate/sql/*.sql`（sql-migrate 格式，20 个文件），`server/*.go` 是查询与事务代码；快照内无 `docs/` 目录，官方文档语义以代码注释为准 |
 | 技术栈与数据库 | Go（`go.mod`）、PostgreSQL（pgx/v5 驱动，`vendor/github.com/jackc/pgx`）；仅支持 Postgres 单一数据库，DDL 用裸 SQL 迁移而非 ORM 抽象；会话不落库（JWT/内存，无 session 表） |
 | 许可证 | Apache-2.0。依据：快照 `LICENSE` 第 1-2 行 "Apache License / Version 2.0, January 2004"；各迁移文件头同样声明 Apache License 2.0（如 `migrate/sql/20180103142001_initial_schema.sql:2-14`） |
-| 规模 | GitHub 约 13.8k star（任务给定，未在快照内核实）。表数量：**20 张**。数法：`grep -rhoiP "CREATE TABLE (IF NOT EXISTS )?\K\"?\w+\"?" migrate/sql/*.sql \| sort -u \| wc -l` = 20（`purchase_receipt` 在 console 与 purchase 两个迁移里先后 DROP/CREATE，按最终 schema 计 1 张） |
+| 规模 | GitHub 约 13.8k star（任务给定，未在快照内核实）。表数量：**19 张**（按迁移 Up 段重放后的最终 schema）。数法：`grep -rhoiP "CREATE TABLE (IF NOT EXISTS )?\K\"?\w+\"?" migrate/sql/*.sql \| sort -u \| wc -l` = 20 个建表表名，剔除 `purchase_receipt`（它在 `20210416090601-purchase.sql:18` 的 Up 段被 DROP、由 `purchase` 取代，重新 CREATE 只在该文件 Down 段）后为 19 |
 | Schema 文件在哪 | 建表：`migrate/sql/20180103142001_initial_schema.sql`（12 张核心表）+ 19 个增量迁移；查询与事务：`server/core_wallet.go`、`server/core_leaderboard.go`、`server/core_storage.go`、`server/core_friend.go` 等；排行榜排名缓存在 `server/leaderboard_rank_cache.go`（内存跳表，不落库） |
 | 值得对照阅读 | 短链侧的分桶计数器对照读 `cards/shortlink-shlink.md`；支付侧的幂等与状态机对照读 `cards/payment-jeepay.md` |
 
@@ -27,7 +27,7 @@
 
 ## 核心实体关系
 
-读图约定：`USERS` 是全库的引力中心，除控制台四表与榜单定义外，所有表都经 `user_id` 外键挂在它下面且 `ON DELETE CASCADE`；`||--||` 表示经复合主键的一对一（快照/收据），`}o..||` 表示无真实外键的多态关联。`disable_time`/`expiry_time` 用「epoch 默认值」表达「未禁用/永不过期」。
+读图约定：`USERS` 是全库的引力中心，除控制台四表与榜单定义外，所有表都经 `user_id` 外键挂在它下面且 `ON DELETE CASCADE`；`}o..||` 表示无真实外键的多态关联。`disable_time`/`expiry_time` 用「epoch 默认值」表达「未禁用/永不过期」。
 
 ```mermaid
 erDiagram
@@ -42,7 +42,6 @@ erDiagram
     USERS ||--o{ USERS_NOTES : "运营备注"
     USERS }o--o{ GROUPS : "经 GROUP_EDGE 成员边"
     LEADERBOARD ||--o{ LEADERBOARD_RECORD : "分数记录(分数在主键里)"
-    PURCHASE ||--|| PURCHASE_RECEIPT : "收据按 receipt 主键"
     USERS ||..o{ CONSOLE_AUDIT_LOG : "管理台操作审计"
 
     USERS {
@@ -71,22 +70,22 @@ erDiagram
 
 ## 子域与深读
 
-Nakama 共 20 张业务表，不超过 25 张，不写子域深读文件；全表清单与口径见 `detail/game-nakama/object-map.md`。
+Nakama 共 19 张业务表，不超过 25 张，不写子域深读文件；全表清单与口径见 `detail/game-nakama/object-map.md`。
 
-| 子域 | 解决什么问题 | 表数量 | 详见 |
-| --- | --- | --- | --- |
-| 身份与账号 | 玩家账号、多设备登录、注销墓碑、运营备注 | 4（users、user_device、user_tombstone、users_notes） | 本卡「骨干表逐列解读」1-2 + 全景 |
-| 社交图谱 | 好友/拉黑边、群组与成员边 | 3（user_edge、groups、group_edge） | 本卡 3-4 + 全景 |
-| 聊天与通知 | 房间消息持久化与用户通知 | 2（message、notification） | 本卡 5 + 全景 |
-| KV 存储 | 玩家/游戏数据对象存取与权限 | 1（storage） | 本卡 6 + 全景 |
-| 排行榜 | 榜单定义与分数记录 | 2（leaderboard、leaderboard_record） | 本卡 7-8 + 全景 |
-| 钱包与 IAP | 虚拟货币账本、内购与订阅 | 4（wallet_ledger、purchase、purchase_receipt、subscription） | 本卡 9、12 + 全景 |
-| 交付形态 | schema 用 sql-migrate 纯增量迁移交付，仅 Postgres 方言 | 20 个 `migrate/sql/*.sql` 文件 | 本卡 11 |
-| 管理控制台 | 运营后台账号、审计、ACL 模板、设置 | 4（console_user、console_audit_log、console_acl_template、setting） | 本卡 10 + 全景 |
+| 子域 | 解决什么问题 | 表数量 | 详见 | 表结构 |
+| --- | --- | --- | --- | --- |
+| 身份与账号 | 玩家账号、多设备登录、注销墓碑、运营备注 | 4（users、user_device、user_tombstone、users_notes） | 本卡「骨干表逐列解读」1-2 + 全景 | [schema](../detail/game-nakama/schema/identity.md) |
+| 社交图谱 | 好友/拉黑边、群组与成员边 | 3（user_edge、groups、group_edge） | 本卡 3-4 + 全景 | [schema](../detail/game-nakama/schema/social-graph.md) |
+| 聊天与通知 | 房间消息持久化与用户通知 | 2（message、notification） | 本卡 5 + 全景 | [schema](../detail/game-nakama/schema/chat-and-notification.md) |
+| KV 存储 | 玩家/游戏数据对象存取与权限 | 1（storage） | 本卡 6 + 全景 | [schema](../detail/game-nakama/schema/kv-storage.md) |
+| 排行榜 | 榜单定义与分数记录 | 2（leaderboard、leaderboard_record） | 本卡 7-8 + 全景 | [schema](../detail/game-nakama/schema/leaderboard.md) |
+| 钱包与 IAP | 虚拟货币账本、内购与订阅 | 3（wallet_ledger、purchase、subscription） | 本卡 9、12 + 全景 | [schema](../detail/game-nakama/schema/wallet-and-iap.md) |
+| 交付形态 | schema 用 sql-migrate 纯增量迁移交付，仅 Postgres 方言 | 20 个 `migrate/sql/*.sql` 文件 | 本卡 11 | — |
+| 管理控制台 | 运营后台账号、审计、ACL 模板、设置 | 4（console_user、console_audit_log、console_acl_template、setting） | 本卡 10 + 全景 | [schema](../detail/game-nakama/schema/console.md) |
 
 ## 骨干表逐列解读
 
-20 张里选 16 张骨干表（purchase_receipt、console_user、console_acl_template、setting 见全景），另加迁移演进纪律与其余骨干表速览两节。所有 DDL 都在 `migrate/sql/` 下，且只支持 Postgres——大量用了 Postgres 特有能力（JSONB、数组、部分索引语义）。每张表按「用途 → 列 → 约束与索引 → 主要查询」展开；`create_time/update_time`（TIMESTAMPTZ default now()）等常规列合并带过。
+19 张里选 16 张骨干表（console_user、console_acl_template、setting 见全景），另加迁移演进纪律与其余骨干表速览两节。所有 DDL 都在 `migrate/sql/` 下，且只支持 Postgres——大量用了 Postgres 特有能力（JSONB、数组、部分索引语义）。每张表按「用途 → 列 → 约束与索引 → 主要查询」展开；`create_time/update_time`（TIMESTAMPTZ default now()）等常规列合并带过。
 
 ### 1. `users` —— 玩家账号主表：身份、凭据、钱包三合一
 
@@ -172,11 +171,11 @@ Nakama 共 20 张业务表，不超过 25 张，不写子域深读文件；全�
 
 ### 9. `wallet_ledger` / `purchase` / `subscription` —— 钱包账本与 IAP
 
-用途：`wallet_ledger` 是虚拟货币/道具的变更流水（余额本体在 `users.wallet` JSONB）；`purchase`/`purchase_receipt`/`subscription` 记 Apple/Google/Huawei 内购与订阅。
+用途：`wallet_ledger` 是虚拟货币/道具的变更流水（余额本体在 `users.wallet` JSONB）；`purchase`/`subscription` 记 Apple/Google/Huawei 内购与订阅。
 
-要点：`wallet_ledger` 主键 `(user_id, create_time, id)`（`initial_schema.sql:158-168`），按用户聚簇流水；`changeset` JSONB 存本次变更（键→增量）、`metadata` JSONB 存业务上下文。`purchase` 主键 `transaction_id` VARCHAR(512)（渠道交易号，`20210416090601-purchase.sql`）；`store` SMALLINT 枚举渠道、`environment` 枚举沙箱/生产、`raw_response` JSONB 存验证响应；`user_id` FK **SET NULL**——注销用户不删交易记录（判断：保留对账凭证）；`purchase_receipt` 以 `receipt` TEXT 全文为主键（收据去重）；`subscription` 主键 `original_transaction_id`，`expire_time` TIMESTAMPTZ NOT NULL。三张表共用 `(user_id, purchase_time DESC, transaction_id)` 复合索引（purchase.sql 与 subscription.sql 尾部）。
+要点：`wallet_ledger` 主键 `(user_id, create_time, id)`（`initial_schema.sql:158-168`），按用户聚簇流水；`changeset` JSONB 存本次变更（键→增量）、`metadata` JSONB 存业务上下文。`purchase` 主键 `transaction_id` VARCHAR(512)（渠道交易号，`20210416090601-purchase.sql`）；`store` SMALLINT 枚举渠道、`environment` 枚举沙箱/生产、`raw_response` JSONB 存验证响应；`user_id` 建表时可空 + FK SET NULL，`20230222172540-purchases-not-null-uid-2.sql` 把它改为非空 + 默认系统用户 + ON DELETE SET DEFAULT——注销用户的交易行保留、挂到系统用户名下；`subscription` 主键 `original_transaction_id`，`expire_time` TIMESTAMPTZ NOT NULL，`user_id` 的演变与 purchase 相同（`20221027145900` 加 raw_response/raw_notification/refund_time）。purchase 与 subscription 建表时都带 `(user_id, purchase_time DESC, transaction_id)` 复合索引（各自迁移尾部），`20240725115145-purchase-index-change.sql` 把两者换成 `(purchase_time DESC, user_id DESC, …)` 的时间优先形态。
 
-主要查询与索引：钱包更新是单事务三步——`SELECT id, wallet FROM users WHERE id = ANY($1::UUID[]) FOR UPDATE` 批量锁行（`server/core_wallet.go:124`）、应用层按 changeset 算新余额（负值即返回 InsufficientFunds，:190-196）、按 user id 排序后逐行 `UPDATE users SET wallet = $2`（:220-247，排序防死锁）+ `INSERT INTO wallet_ledger ... SELECT unnest($1::uuid[]), ...` 数组批量插账本（:249-260）。购买记录按 `(user_id, purchase_time)` 倒序翻页走复合索引。
+主要查询与索引：钱包更新是单事务三步——`SELECT id, wallet FROM users WHERE id = ANY($1::UUID[]) FOR UPDATE` 批量锁行（`server/core_wallet.go:124`）、应用层按 changeset 算新余额（负值即返回 InsufficientFunds，:190-196）、按 user id 排序后逐行 `UPDATE users SET wallet = $2`（:220-247，排序防死锁）+ `INSERT INTO wallet_ledger ... SELECT unnest($1::uuid[]), ...` 数组批量插账本（:249-260）。购买记录按时间倒序翻页走换形后的复合索引。
 
 ### 10. `console_user` / `console_audit_log` —— 管理台账号与审计
 
@@ -186,17 +185,17 @@ Nakama 共 20 张业务表，不超过 25 张，不写子域深读文件；全�
 
 ### 11. 迁移文件的增量化纪律
 
-用途：20 张表不是一次成型——看迁移文件的演进顺序能读出 schema 的迭代方式。
+用途：19 张表不是一次成型——看迁移文件的演进顺序能读出 schema 的迭代方式。
 
-要点：初始 schema（`20180103142001_initial_schema.sql`，12 张表）之后按需增量：`20200116134800` Facebook Instant Games、`20201005180855` 控制台、`20210416090601` IAP（`DROP TABLE IF EXISTS purchase_receipt` 后重建为 purchase 两表）、`20220426122825` 订阅、`20240715155039` 榜单排名开关、`20250113112512` 边表 metadata、`20251015150737` 备注/审计/ACL、`20260819141500` 设备 provider。全部用 `-- +migrate Up/Down` 成对书写（sql-migrate 约定），`CREATE TABLE IF NOT EXISTS` 与 `ADD COLUMN IF NOT EXISTS` 保证幂等重放（判断：从各文件语句形态归纳）。
+要点：初始 schema（`20180103142001_initial_schema.sql`，12 张表）之后按需增量：`20200116134800` Facebook Instant Games、`20201005180855` 控制台、`20210416090601` IAP（DROP 掉 `purchase_receipt`、新建 `purchase`）、`20220426122825` 订阅、`20240715155039` 榜单排名开关、`20250113112512` 边表 metadata、`20251015150737` 备注/审计/ACL、`20260819141500` 设备 provider。全部用 `-- +migrate Up/Down` 成对书写（sql-migrate 约定），`CREATE TABLE IF NOT EXISTS` 与 `ADD COLUMN IF NOT EXISTS` 保证幂等重放（判断：从各文件语句形态归纳）。
 
 判断：与 Shlink 的「无初始迁移」和 Jeepay 的「init.sql + patch.sql 增量」相比，Nakama 的 sql-migrate 单目录纯增量是三种主流 schema 交付形态中最可直接套用的一种——但它绑定 Postgres 方言，多库支持要付出 Shlink 那样的抽象代价。
 
-### 12. `purchase_receipt` / `setting` —— 其余骨干表速览
-
-`purchase_receipt`（`20210416090601-purchase.sql` 下半段）：收据全文 `receipt` TEXT 直接做主键——同一收据重复验证天然幂等；字段与 `purchase` 表同构（product_id/store/environment/raw_response/user_id），是「交易表 + 收据表」的双层形态：receipt 层负责渠道原始凭证去重，purchase 层负责业务语义（判断：由主键选择推断分工）。`(user_id, purchase_time DESC, transaction_id)` 索引与 purchase 表一致。它原先定义在 console 迁移里（`20201005180855-console.sql:32`），IAP 迁移先 DROP 再按新形态重建——看迁移顺序就能读出「收据」从控制台附属物升级为独立幂等层的过程。
+### 12. `setting` 与已被取代的 `purchase_receipt` —— 其余骨干表速览
 
 `setting`（`20250703094700-add-console-settings.sql`，内容未读，见未核实）：控制台设置 KV。`console_acl_template` 与 `users_notes` 同属控制台增量迁移（`20251015150737`），列结构未逐列读，不做逐列解读。
+
+`purchase_receipt` 是一张已被取代的旧表（最终 schema 无此表，按迁移 Up 段重放共 19 张）：建在 `20201005180855-console.sql:32-45`，收据全文 `receipt` TEXT 直接做主键——同一收据重复验证天然幂等；字段与 `purchase` 表同构（product_id/store/environment/raw_response/user_id），另有 `(user_id, purchase_time DESC, transaction_id)` 索引。`20210416090601-purchase.sql` 的 Up 段（:18）把它 DROP、同迁移新建 `purchase` 接管业务语义，重新 CREATE 只出现在该文件 Down 段（:40-54）——「收据」从控制台附属物升级为独立幂等层，随后又并回交易表，迁移顺序里能读出这层演进；照搬 receipt 全文做主键前要掂量 TEXT 主键的行宽与索引代价。
 
 ## 性能与数据库优化
 
@@ -208,7 +207,7 @@ Nakama 共 20 张业务表，不超过 25 张，不写子域深读文件；全�
 6. **storage 三种读路径三个复合索引**：`(collection, read, user_id, key)`、`(collection, read, key, user_id)`、`(collection, user_id, read, key)`（`initial_schema.sql:103-105`）——同一张表按「按用户列出 / 按公共读列出 / 按 collection 列出」三种访问模式各建一条，宽索引换来扫描量收敛。
 7. **主键即聚簇排序的设计反复出现**：`message` 主键含流四元组 + `create_time`（:109）、`notification` 主键 `(user_id, create_time, id)`（:77）、`wallet_ledger` 主键 `(user_id, create_time, id)`（:159）、`user_edge`/`group_edge` 主键含 `state, position`（:61,199）、`groups` 主键含 `disable_time, lang_tag, edge_count`（:178）——把「列表页的过滤+排序」写进主键定义，让 Postgres 的堆序/索引序直接服务翻页。
 8. **反范式计数 + CHECK 兜底**：`users.edge_count`/`groups.edge_count` 由边表变更同事务维护，`CHECK (>=0)` / `CHECK (BETWEEN 1 AND max_count)` 让计数失真在数据库层报错（`initial_schema.sql:38,189-190`；维护代码 `server/core_friend.go:620,708-714`）。
-9. **外键级联清理注销数据**：与支付系统相反，Nakama 大量使用 FK CASCADE（`users` 的所有子表，`initial_schema.sql:52,62,78,91,110,142,160`）——注销即整链删除，只留 `user_tombstone`；IAP 记录用 SET NULL 保留凭证。
+9. **外键级联清理注销数据**：与支付系统相反，Nakama 大量使用 FK CASCADE（`users` 的所有子表，`initial_schema.sql:52,62,78,91,110,142,160`）——注销即整链删除，只留 `user_tombstone`；IAP 交易/订阅行不删，`20230222172540-purchases-not-null-uid-2.sql` 之后改挂系统用户（ON DELETE SET DEFAULT）保留凭证。
 10. **按时间的批量清理**：聊天与通知的大表靠主键里的 `create_time` 支持范围删除（`server/console_channel.go:91` 的 `DELETE FROM message WHERE create_time < $1`）；无分区表，清理粒度是整表 WHERE（判断：超大规模部署的分区/归档方案未在本仓读到）。
 11. **外键目的列补索引**：`user_edge` 对 `destination_id` 单独建索引（`initial_schema.sql:73`），让「谁关注了我/谁邀请了我」的反向查询不必全表扫——每条 CASCADE 外键的正向删除路径由 FK 本身覆盖，反向查询路径要自己补索引（判断：groups 的边表未见目的列索引，反向查询可能走不到索引，见未核实）。
 
@@ -224,7 +223,7 @@ Nakama 共 20 张业务表，不超过 25 张，不写子域深读文件；全�
 | 计数器与反范式 | 边数冗余进主体行并由 CHECK 约束兜底（不可为负/不可超上限） | `initial_schema.sql:38,189-190`；`server/core_friend.go:620-793` | 计数与边的写入必须同事务；修数要预留重算任务（未读到） |
 | 权限与 ACL | 对象级 read/write 权限位存行内并进 SQL WHERE，控制台另设 ACL 模板表 | `initial_schema.sql:98-99,103-105`；`20251015150737-...sql:47` | 权限位语义（0/1/2）要写死在协议层；更细粒度要另建 ACL 表 |
 | 身份与凭据映射 | 每个第三方身份一列各自 UNIQUE；设备表带 provider 列区分来源 | `initial_schema.sql:33-37`；`20260819141500-add-user-provider.sql` | 列形态只适合固定少数 provider；provider 多了要拆 `(user_id, provider, provider_id)` 行形态 |
-| 幂等与去重 | 渠道交易号/收据全文/榜单唯一键三类自然键做主键或唯一约束，重放天然被拒 | `purchase.sql`（transaction_id、receipt 主键）；`initial_schema.sql:155` | 自然键长度（收据 TEXT 做主键）会撑大索引；交易号要约定不可变性（判断） |
+| 幂等与去重 | 渠道交易号/榜单唯一键两类自然键做主键或唯一约束，重放天然被拒（迁移史里的收据表还曾用收据全文 TEXT 做主键，后被 `purchase` 取代） | `20210416090601-purchase.sql`（transaction_id 主键）；`initial_schema.sql:155`；`20201005180855-console.sql:32-45`（旧收据表） | 自然键长度（TEXT 做主键）会撑大索引；交易号要约定不可变性（判断） |
 | 分区与分表 | 排行榜用 `expiry_time` 作周期桶：重置即新桶，历史桶保留，不删数据 | `initial_schema.sql:141,153`；`initial_schema.sql:135`（cron 配置列） | 桶数量随周期无限增长要配归档；「当前桶」定位逻辑要可靠（未读到调度细节） |
 | 状态机 | 好友/群组成员边用 state 枚举列（0-4）表达邀请/成员/封禁流转 | `initial_schema.sql:69,205` | 边状态的双向一致性（A 邀请 B vs B 收到邀请）靠两条边或状态对称约定，应用层要写清楚（判断） |
 | 软删除 | 用「时间戳等于 epoch 默认值」表达未删除：users/groups 的 disable_time，群列表按 disable_time 过滤排序 | `initial_schema.sql:42,193,195-196` | epoch 哨兵值要在查询里显式排除（判断：列表查询按主键前缀含 disable_time）；真正的删除另有 tombstone 表（:170-175） |
@@ -235,7 +234,7 @@ Nakama 共 20 张业务表，不超过 25 张，不写子域深读文件；全�
 
 - [oss] heroiclabs/nakama @ `0425901`，Apache-2.0（快照 `LICENSE:1-2`）。快照经 GitHub tarball 获取，只读。文中 `路径:行号` 相对快照根目录，仅对本 commit 有效。建表 SQL：`migrate/sql/20180103142001_initial_schema.sql` 与 19 个增量迁移；查询与事务代码：`server/core_wallet.go`、`server/core_leaderboard.go`、`server/core_storage.go`、`server/core_friend.go`、`server/core_channel.go`、`server/console_channel.go`、`server/leaderboard_rank_cache.go`。
 - [doc] 迁移与 DDL 内注释：`initial_schema.sql` 各表的 state/operator 枚举注释（:69,113-114,134,188,205）、storage 权限与版本注释（:97-99）、`server/core_storage.go` 的条件删除注释（:866-885）、`server/console_channel.go` 清理逻辑。
-- [oss] 全部 20 张表的分组清单（含 4 张未精读表）见 `detail/game-nakama/object-map.md`；shlink/jeepay 两张对照卡片的 schema 交付形态结论出自各自快照的迁移文件结构。
+- [oss] 全部 19 张表的分组清单（含 3 张未精读表）见 `detail/game-nakama/object-map.md`；shlink/jeepay 两张对照卡片的 schema 交付形态结论出自各自快照的迁移文件结构。
 
 ## 未核实
 
@@ -243,7 +242,7 @@ Nakama 共 20 张业务表，不超过 25 张，不写子域深读文件；全�
 - 快照内无 `docs/` 目录：任务线索提到的官方文档语义（钱包、排行榜、存储权限）以代码注释为准，官方文档原文未读。
 - storage 权限位 0/1/2 的精确语义（无读/仅所有者/公共）与 `user_id` 为系统用户表示公共对象的写法：由 API 与约束推断，未逐行读 `api_storage.go`。
 - `users_notes`、`console_user`、`console_acl_template`、`setting`、`20240801100859`（MFA）、`20250926112031`（细粒度 ACL）的具体列结构：文件定位到但未逐列读。
-- 三个排行榜/购买相关小迁移的内容：`20230706095800-leaderboard-list-index.sql`、`20240725115145-purchase-index-change.sql`、`20260319134532-add-display-name-index.sql` 只确认存在与意图（文件名），未读内容。
+- 两个排行榜/展示相关小迁移的内容：`20230706095800-leaderboard-list-index.sql`、`20260319134532-add-display-name-index.sql` 只确认存在与意图（文件名），未读内容（`20240725115145-purchase-index-change.sql` 已核对，见「骨干表逐列解读」9）。
 - 排行榜周期切换（cron→expiry_time）的调度实现：`server/` 内未定位到对应文件。
 - `20200116134800-facebook-instant-games.sql` 的具体变更内容：确认存在，未读。
 - 内存排名缓存的失效与重建触发时机（`leaderboard_rank_cache.go` 只读了接口与比较器部分）。

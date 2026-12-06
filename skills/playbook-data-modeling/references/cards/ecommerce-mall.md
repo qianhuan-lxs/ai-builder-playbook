@@ -46,15 +46,15 @@ erDiagram
 
 ## 子域与深读
 
-全库 76 张业务表分五个业务子域 + 一个运营内容子域。全部表的清单见[领域对象全景](../detail/ecommerce-mall/object-map.md)；核心子域各有深读一篇。
+全库 76 张业务表分五个业务子域 + 一个运营内容子域。全部表的清单见[领域对象全景](../detail/ecommerce-mall/object-map.md)；核心子域各有深读一篇。每个子域每张表的全部字段见「表结构」一列的文件，由提取脚本从源码生成，不做概括。
 
-| 子域 | 解决什么问题 | 表数 | 深读 |
-| --- | --- | --- | --- |
-| 商品（pms） | SPU/SKU、规格参数 EAV、定价规则、审核调价留痕 | 18 | [商品子域深读](../detail/ecommerce-mall/product.md) |
-| 订单（oms） | 成交与履约：金额分摊、快照、超时取消、售后 | 8 | [订单子域深读](../detail/ecommerce-mall/order.md) |
-| 营销（sms） | 优惠券模板/实例、限时购三层结构、首页运营位 | 13 | [营销子域深读](../detail/ecommerce-mall/promotion.md) |
-| 会员与后台权限（ums） | 两套身份体系：消费者增长记账 + 后台 RBAC | 25 | [会员与权限子域深读](../detail/ecommerce-mall/member-rbac.md) |
-| 内容（cms） | 帮助、专题、话题、优选专区等运营内容 | 12 | 无深读，见全景对应小节 |
+| 子域 | 解决什么问题 | 表数 | 深读 | 表结构 |
+| --- | --- | --- | --- | --- |
+| 商品（pms） | SPU/SKU、规格参数 EAV、定价规则、审核调价留痕 | 18 | [商品子域深读](../detail/ecommerce-mall/product.md) | [schema](../detail/ecommerce-mall/schema/product.md) |
+| 订单（oms） | 成交与履约：金额分摊、快照、超时取消、售后 | 8 | [订单子域深读](../detail/ecommerce-mall/order.md) | [schema](../detail/ecommerce-mall/schema/order.md) |
+| 营销（sms） | 优惠券模板/实例、限时购三层结构、首页运营位 | 13 | [营销子域深读](../detail/ecommerce-mall/promotion.md) | [schema](../detail/ecommerce-mall/schema/promotion.md) |
+| 会员与后台权限（ums） | 两套身份体系：消费者增长记账 + 后台 RBAC | 25 | [会员与权限子域深读](../detail/ecommerce-mall/member-rbac.md) | [member](../detail/ecommerce-mall/schema/member.md)、[admin-rbac](../detail/ecommerce-mall/schema/admin-rbac.md) |
+| 内容（cms） | 帮助、专题、话题、优选专区等运营内容 | 12 | 无深读，见全景对应小节 | [schema](../detail/ecommerce-mall/schema/content.md) |
 
 ## 数据模型地图
 

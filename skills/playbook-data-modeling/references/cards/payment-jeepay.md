@@ -66,13 +66,13 @@ erDiagram
 
 Jeepay 共 23 张业务表，不超过 25 张，不写子域深读文件；全表清单与口径见 `detail/payment-jeepay/object-map.md`。
 
-| 子域 | 解决什么问题 | 表数量 | 详见 |
-| --- | --- | --- | --- |
-| 交易订单 | 支付/退款/转账三类订单的幂等与状态流转 | 5（t_pay_order、t_refund_order、t_transfer_order、t_order_snapshot、t_mch_notify_record） | 本卡「骨干表逐列解读」1-5 + 全景 |
-| 商户与服务商 | 多租户主体与其应用 | 3（t_mch_info、t_mch_app、t_isv_info） | 本卡 6 + 全景 |
-| 渠道与路由 | 支付方式、渠道定义、渠道参数、商户通道四层路由 | 4（t_pay_way、t_pay_interface_define、t_pay_interface_config、t_mch_pay_passage） | 本卡 7-9 + 全景 |
-| 分账 | 分账接收者绑定与逐笔记账 | 3（t_mch_division_receiver_group、t_mch_division_receiver、t_pay_order_division_record） | 本卡 10 + 全景 |
-| 系统与权限 | RBAC、多方式登录认证、系统配置、操作日志 | 8（t_sys_*） | 本卡 11 + 全景 |
+| 子域 | 解决什么问题 | 表数量 | 详见 | 表结构 |
+| --- | --- | --- | --- | --- |
+| 交易订单 | 支付/退款/转账三类订单的幂等与状态流转 | 5（t_pay_order、t_refund_order、t_transfer_order、t_order_snapshot、t_mch_notify_record） | 本卡「骨干表逐列解读」1-5 + 全景 | [schema](../detail/payment-jeepay/schema/orders.md) |
+| 商户与服务商 | 多租户主体与其应用 | 3（t_mch_info、t_mch_app、t_isv_info） | 本卡 6 + 全景 | [schema](../detail/payment-jeepay/schema/merchants.md) |
+| 渠道与路由 | 支付方式、渠道定义、渠道参数、商户通道四层路由 | 4（t_pay_way、t_pay_interface_define、t_pay_interface_config、t_mch_pay_passage） | 本卡 7-9 + 全景 | [schema](../detail/payment-jeepay/schema/channels.md) |
+| 分账 | 分账接收者绑定与逐笔记账 | 3（t_mch_division_receiver_group、t_mch_division_receiver、t_pay_order_division_record） | 本卡 10 + 全景 | [schema](../detail/payment-jeepay/schema/division.md) |
+| 系统与权限 | RBAC、多方式登录认证、系统配置、操作日志 | 8（t_sys_*） | 本卡 11 + 全景 | [schema](../detail/payment-jeepay/schema/system-rbac.md) |
 
 ## 骨干表逐列解读
 

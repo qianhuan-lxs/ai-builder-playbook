@@ -6,9 +6,11 @@
 
 mall 是教学项目：演示数据与建表语句混在同一份 dump 里；全库只有 4 个二级索引（`document/sql/mall.sql:1827-1828,2733-2734`），全景里「关键关系与约束」一栏大多只能写逻辑外键，物理约束几乎不存在——这本身就是读这张地图时要记住的背景。
 
-## 商品子域（pms，18 张）
+## 商品（pms）（18 张）
 
-解决「卖什么」：SPU（商品详情）与 SKU（可下单单元）分离，规格/参数用 EAV 三件套支撑不同类目，价格促销规则一类一表，审核与调价留痕。核心链路是 pms_product → pms_sku_stock，其余表都挂在这条主轴上。
+解决「卖什么」：SPU（商品详情）与 SKU（可下单单元）分离，规格/参数用 EAV 三件套支撑不同类目，价格促销规则一类一表，审核与调价留痕。核心链路是 pms_product → pms_sku_stock，其余表都挂在这条主轴上。读法与取舍见 [product](product.md)。
+
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/product.md](schema/product.md)。
 
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片/深读 |
 | --- | --- | --- | --- | --- |
@@ -24,18 +26,22 @@ mall 是教学项目：演示数据与建表语句混在同一份 dump 里；全
 | pms_product_ladder | 阶梯价（满 N 件打折） | 逻辑外键 product_id | count/discount/price 三列一条规则 | 卡片·深读商品 |
 | pms_product_full_reduction | 满减（同商品） | 逻辑外键 product_id | 表注释「只针对同商品」（`document/sql/mall.sql:1518`） | 卡片·深读商品 |
 | pms_feight_template | 运费模板 | 仅主键索引 | charge_type 按重量/按件数；列名拼错（feight/continme，`document/sql/mall.sql:968-975`）——教学项目的活化石 | 深读商品 |
-| pms_album / pms_album_pic | 商品相册与相册图片 | album_pic 逻辑外键 album_id（建表未逐列核对） | pic_count 冗余计数；album_pics 又在 SPU 上存逗号分隔副本 | 全景带过 |
-| pms_comment / pms_comment_replay | 商品评价与评价回复 | 逻辑外键 product_id | 快照 member_nick_name/product_name；star 0-5；pics 逗号分隔 | 全景带过 |
+| pms_album | 商品相册 | 仅主键索引 | pic_count 冗余计数；SPU 的 album_pics 列另存逗号分隔副本 | 全景带过 |
+| pms_album_pic | 相册图片 | album_pic 逻辑外键 album_id（完整列清单见表结构） | 常规 | 全景带过 |
+| pms_comment | 商品评价 | 逻辑外键 product_id | 快照 member_nick_name/product_name；star 0-5；pics 逗号分隔 | 全景带过 |
+| pms_comment_replay | 评价回复 | 逻辑外键 comment_id | type 区分会员/管理员回复 | 全景带过 |
 | pms_product_operate_log | 商品调价操作日志 | 逻辑外键 product_id | old/new 成对列（price/sale_price/gift_point/use_point_limit）——调价审计专用结构 | 深读商品 |
 | pms_product_vertify_record | 商品审核记录 | 逻辑外键 product_id | 审核人 + status + 反馈详情 | 深读商品 |
 
-## 订单子域（oms，8 张）
+## 订单（oms）（8 张）
 
-解决「怎么成交与履约」：购物车 → 订单（金额七分法 + 金额按行分摊）→ 超时取消/发货/收货的状态流转 → 售后申请。订单行快照商品信息，订单头快照收货人与发票信息。
+解决「怎么成交与履约」：购物车 → 订单（金额七分法 + 金额按行分摊）→ 超时取消/发货/收货的状态流转 → 售后申请。订单行快照商品信息，订单头快照收货人与发票信息。读法与取舍见 [order](order.md)。
+
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/order.md](schema/order.md)。
 
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片/深读 |
 | --- | --- | --- | --- | --- |
-| oms_cart_item | 购物车项 | 逻辑外键 member_id、product_id、product_sku_id | 加购时快照价格与商品图文；同一商品重复加购是更新数量（无唯一约束防重，建表未逐列核对） | 深读订单 |
+| oms_cart_item | 购物车项 | 逻辑外键 member_id、product_id、product_sku_id | 加购时快照价格与商品图文；同一商品重复加购是更新数量（无唯一约束防重） | 深读订单 |
 | oms_order | 订单头 | 逻辑外键 member_id、coupon_id；软删除 delete_status | 金额七分法；收货人/发票快照；status int 状态机；每阶段一个时间列 | 卡片·深读订单 |
 | oms_order_item | 订单行 | 逻辑外键 order_id、product_sku_id | 商品全套快照 + 优惠分摊四列 + product_attr JSON | 卡片·深读订单 |
 | oms_order_operate_history | 订单操作流水 | 逻辑外键 order_id | operate_man 注释枚举「用户；系统；后台管理员」（`document/sql/mall.sql:695`） | 卡片·深读订单 |
@@ -44,9 +50,11 @@ mall 是教学项目：演示数据与建表语句混在同一份 dump 里；全
 | oms_order_setting | 订单时限配置（单行配置表） | 仅主键索引 | 五个超时参数：秒杀/普通单超时关闭（分）、自动确认收货（天）、自动完成、自动好评——超时机制全部可配置 | 卡片·深读订单 |
 | oms_company_address | 公司收发货地址 | 仅主键索引 | send_status/receive_status 标记默认发货/退货仓 | 深读订单 |
 
-## 营销子域（sms，13 张）
+## 营销（sms）（13 张）
 
-解决「怎么促成交」：优惠券（模板/实例/适用范围）、限时购（活动/场次/商品）、首页运营位。营销表共同点是「配置表 + 关系表 + 冗余名称列」。
+解决「怎么促成交」：优惠券（模板/实例/适用范围）、限时购（活动/场次/商品）、首页运营位。营销表共同点是「配置表 + 关系表 + 冗余名称列」。读法与取舍见 [promotion](promotion.md)。
+
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/promotion.md](schema/promotion.md)。
 
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片/深读 |
 | --- | --- | --- | --- | --- |
@@ -64,9 +72,11 @@ mall 是教学项目：演示数据与建表语句混在同一份 dump 里；全
 | sms_home_recommend_product | 首页人气推荐 | 逻辑外键 product_id | 冗余 product_name | 全景带过 |
 | sms_home_recommend_subject | 首页推荐专题 | 逻辑外键 subject_id | 冗余 subject_name | 全景带过 |
 
-## 会员子域（ums 前台，13 张）
+## 会员（ums 前台）（13 张）
 
-解决「消费者是谁、增长体系怎么算」：会员身份 + 等级权益 + 积分/成长值余额与流水 + 标签任务。余额列与流水表并存，一致性靠应用层。
+解决「消费者是谁、增长体系怎么算」：会员身份 + 等级权益 + 积分/成长值余额与流水 + 标签任务。余额列与流水表并存，一致性靠应用层。读法与取舍见 [member-rbac](member-rbac.md)。
+
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/member.md](schema/member.md)。
 
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片/深读 |
 | --- | --- | --- | --- | --- |
@@ -84,9 +94,11 @@ mall 是教学项目：演示数据与建表语句混在同一份 dump 里；全
 | ums_member_product_category_relation | 会员偏好分类 | 逻辑外键 member_id、product_category_id | 常规（表注释「用户喜欢的分类」） | 全景带过 |
 | ums_member_login_log | 会员登录流水 | 逻辑外键 member_id | login_type 区分 PC/Android/iOS/小程序（`document/sql/mall.sql:2790`） | 全景带过 |
 
-## 后台权限子域（ums 后台，12 张）
+## 后台权限（ums 后台）（12 张）
 
-解决「运营人员能做什么」：RBAC 五实体 + 五关系表。菜单管界面可见性，资源管接口可调性，权限树管按钮粒度。
+解决「运营人员能做什么」：RBAC 五实体 + 五关系表。菜单管界面可见性，资源管接口可调性，权限树管按钮粒度。读法与取舍见 [member-rbac](member-rbac.md)。
+
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/admin-rbac.md](schema/admin-rbac.md)。
 
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片/深读 |
 | --- | --- | --- | --- | --- |
@@ -103,18 +115,26 @@ mall 是教学项目：演示数据与建表语句混在同一份 dump 里；全
 | ums_admin_permission_relation | 管理员-权限（旁路直授） | 逻辑外键 admin_id、permission_id | 与角色授权并存的直授通道 | 全景带过 |
 | ums_admin_login_log | 后台登录流水 | 逻辑外键 admin_id | ip/address/user_agent | 全景带过 |
 
-## 内容子域（cms，12 张）
+## 内容（cms）（12 张）
 
 解决「运营内容怎么组织」：帮助中心、专题、话题、优选专区，都是「内容 + 分类 + 与商品的关系」三段式。通用运营内容，不单独写深读。
 
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/content.md](schema/content.md)。
+
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片/深读 |
 | --- | --- | --- | --- | --- |
-| cms_help / cms_help_category | 帮助文章与分类 | 逻辑外键 category_id | help.category_id 无索引；help_count 冗余 | 全景带过 |
+| cms_help | 帮助文章 | 逻辑外键 category_id | help.category_id 无索引 | 全景带过 |
+| cms_help_category | 帮助分类 | 仅主键索引 | help_count 冗余 | 全景带过 |
 | cms_member_report | 用户举报（评价/话题/评论） | 无外键，report_type 区分举报对象 | report_status 与 handle_status 两列分开「受理」与「结论」（`document/sql/mall.sql:68-69`） | 全景带过 |
-| cms_subject / cms_subject_category | 专题与分类 | 逻辑外键 category_id；cms_subject_product_relation 挂商品 | 专题冗余 collect_count/read_count/comment_count 三个计数（`document/sql/mall.sql:134-136`） | 全景带过 |
-| cms_subject_comment / cms_topic_comment | 专题/话题评论 | 逻辑外键 subject_id/topic_id | 快照 member_nick_name/member_icon | 全景带过 |
-| cms_topic / cms_topic_category | 话题（带奖品的参与型活动）与分类 | 逻辑外键 category_id | attend_count/attention_count 计数；start_time/end_time 活动窗口 | 全景带过 |
-| cms_prefrence_area / cms_prefrence_area_product_relation | 优选专区与商品关系 | 逻辑外键 prefrence_area_id、product_id | pic 列用了 varbinary 类型存图片地址（`document/sql/mall.sql:85`）——教学项目的类型失误样本 | 全景带过 |
+| cms_subject | 专题 | 逻辑外键 category_id | 冗余 collect_count/read_count/comment_count 三个计数（`document/sql/mall.sql:134-136`） | 全景带过 |
+| cms_subject_category | 专题分类 | 仅主键索引 | 常规 | 全景带过 |
+| cms_subject_product_relation | 专题-商品关系 | 逻辑外键 subject_id、product_id | 常规 | 全景带过 |
+| cms_subject_comment | 专题评论 | 逻辑外键 subject_id | 快照 member_nick_name/member_icon | 全景带过 |
+| cms_topic_comment | 话题评论 | 逻辑外键 topic_id | 快照 member_nick_name/member_icon | 全景带过 |
+| cms_topic | 话题（带奖品的参与型活动） | 逻辑外键 category_id | attend_count/attention_count 计数；start_time/end_time 活动窗口 | 全景带过 |
+| cms_topic_category | 话题分类 | 仅主键索引 | 常规 | 全景带过 |
+| cms_prefrence_area | 优选专区 | 仅主键索引 | pic 列用了 varbinary 类型存图片地址（`document/sql/mall.sql:85`）——教学项目的类型失误样本 | 全景带过 |
+| cms_prefrence_area_product_relation | 优选专区-商品关系 | 逻辑外键 prefrence_area_id、product_id | 常规 | 全景带过 |
 
 ## 来源
 
@@ -122,5 +142,5 @@ mall 是教学项目：演示数据与建表语句混在同一份 dump 里；全
 
 ## 未核实
 
-- pms_album_pic、oms_cart_item 的完整列清单只读到主键之前的部分（建表截断于读取范围），其行内描述已标注「未逐列核对」或按表名与已读列写。
+- pms_album_pic、oms_cart_item 等表的完整列清单曾因读取截断未核对，现已由表结构层逐列照录（`schema/` 下各文件），以那里为准。
 - star 数与 commit 无法在快照内复核。

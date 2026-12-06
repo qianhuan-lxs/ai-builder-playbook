@@ -1,5 +1,7 @@
 # Chatwoot 子域深读：会话、消息与协作（12 张表）
 
+> 本子域每张表的全部字段（列、类型、约束与索引）见 [schema/conversation-message.md](schema/conversation-message.md)。
+
 覆盖表：conversations、messages、attachments、conversation_participants、mentions、csat_survey_responses、calls、sla_policies、applied_slas、sla_events、campaigns、campaign_recipients。全文路径相对快照根目录；`schema.rb` 指 `db/schema.rb`。基线：chatwoot/chatwoot @ c9204f1（快照经 GitHub tarball 获取）。
 
 ## 1. 子域要解决的业务问题

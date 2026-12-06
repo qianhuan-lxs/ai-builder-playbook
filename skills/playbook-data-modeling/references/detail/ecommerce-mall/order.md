@@ -2,6 +2,8 @@
 
 > 基线：macrozheng/mall 快照（commit `dcaa93b`，经 GitHub tarball 获取）[1]；所有 `路径:行号` 相对快照根目录，行号以快照实际文件为准。Apache-2.0（快照根目录 `LICENSE:1-4`）。
 
+> 本子域每张表的全部字段（列、类型、约束与索引）见 [schema/order.md](schema/order.md)。
+
 ## 1. 子域要解决的业务问题
 
 订单子域要回答：下单那一刻的价格、商品、地址怎么定格成不可变的凭证；一单多商品时整单优惠怎么分摊到行；未支付订单怎么超时释放库存；发货、收货、售后各阶段怎么留痕。mall 的答案：`oms_order`（头，金额七分法 + 收货/发票快照）+ `oms_order_item`（行，商品快照 + 优惠分摊）+ `oms_order_operate_history`（状态流水）+ `oms_order_return_apply`（独立售后单）+ 配置表与字典表。

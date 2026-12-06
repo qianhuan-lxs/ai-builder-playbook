@@ -1,12 +1,16 @@
 # Dify 领域对象全景
 
-口径：数的是 `api/models/*.py` 里 SQLAlchemy 模型声明的 `__tablename__`——共 237 张（`rg -c '__tablename__ = "' api/models/ -g '*.py'` = 237，`sort -u` 后仍 237），含 Celery 自带的 `celery_taskmeta`/`celery_tasksetmeta` 两张任务表，不含数据库内部表。子域按表名前缀与所在模型文件归类。本文件与卡片基于同一快照 commit `c352bd2` [1]；「关键关系与约束」一列只写打开文件核对过的，没读到的写「未读到」；「用途」一列对未精读的表按表名与所在文件的角色标注，细节以「未读到」为准。
+> 基线：langgenius/dify @ c352bd2（修改版 Apache 2.0；GitHub tarball 只读快照）。`路径:行号` 相对仓库根目录，只对该 commit 有效。
+
+口径：数的是 `api/models/*.py` 里 SQLAlchemy 模型声明的 `__tablename__`——共 237 张（`rg -c '__tablename__ = "' api/models/ -g '*.py'` = 237，`sort -u` 后仍 237），含 Celery 自带的 `celery_taskmeta`/`celery_tasksetmeta` 两张任务表，不含数据库内部表；另有 1 张 `tenant_credit_pools` 只由迁移 `api/migrations/versions/2025_12_25_1039-7df29de0f6be_add_credit_pool.py` 建表、api/models 下没有模型类，部署库里真实存在，一并计入，总数 238。子域按表名前缀与所在模型文件归类。本文件与卡片基于同一快照 commit `c352bd2` [1]；「关键关系与约束」一列只写打开文件核对过的，没读到的写「未读到」；「用途」一列对未精读的表按表名与所在文件的角色标注，细节以「未读到」为准。
 
 Dify 迭代很快，快照里 knowledge_fs、human_input、external_agent、dify_builder 等模块的表是较新功能，多数只有表名与类定义级别的信息。卡片入口见 [ai-platform-dify.md](../../cards/ai-platform-dify.md)。
 
-## 租户、账号与身份（19 张）
+## 租户、账号与身份（20 张）
 
-平台的地基：workspace 本体、登录账号、成员关系、OAuth/个人访问令牌等凭证，以及租户级策略与操作审计。其余一切业务表都通过 tenant_id 挂在这个子域下。
+平台的地基：workspace 本体、登录账号、成员关系、OAuth/个人访问令牌等凭证，以及租户级策略与操作审计。其余一切业务表都通过 tenant_id 挂在这个子域下。深读见 [tenant-account.md](tenant-account.md)。
+
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/tenant-account.md](schema/tenant-account.md)。
 
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 精读 |
 | --- | --- | --- | --- | --- |
@@ -29,10 +33,13 @@ Dify 迭代很快，快照里 knowledge_fs、human_input、external_agent、dify
 | tenant_plugin_auto_upgrade_strategies | 插件自动升级策略 | unique(tenant_id, category)；include/exclude_plugins JSON 列表 | 策略行按类别一租户多行 | 常规 |
 | account_trial_app_records | 试用应用的账号记录 | unique(account_id, app_id) | 常规 | 常规 |
 | operation_logs | 控制台操作审计 | (tenant_id, account_id, action) 索引；content JSON | 审计按「租户+人+动作」组织查询 | 卡片 |
+| tenant_credit_pools | 租户级配额池（pool_type 区分池型，额度与用量内联） | 主键 id；pool_type、tenant_id 两索引；pool_type server_default 'trial' | 仅由迁移 2025_12_25_1039-7df29de0f6be_add_credit_pool.py 建表，api/models 下没有模型类 | 全景 |
 
 ## 应用与分发（16 张）
 
 应用的元数据与分发面：应用本体、编排配置快照、探索/安装/收藏等分发行为、标签体系、外部扩展回调。
+
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/apps-and-distribution.md](schema/apps-and-distribution.md)。
 
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 精读 |
 | --- | --- | --- | --- | --- |
@@ -57,6 +64,8 @@ Dify 迭代很快，快照里 knowledge_fs、human_input、external_agent、dify
 
 服务 API 的接入与计量：密钥、密钥的资源级授权、请求日志与限流日志。
 
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/api-keys-and-usage.md](schema/api-keys-and-usage.md)。
+
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 精读 |
 | --- | --- | --- | --- | --- |
 | api_tokens | 服务 API 密钥（app/dataset 两型） | (token, type) 鉴权索引 | token 明文点查方案（与哈希方案互为对照） | 卡片 |
@@ -67,6 +76,8 @@ Dify 迭代很快，快照里 knowledge_fs、human_input、external_agent、dify
 ## 模型供应商与凭据（10 张）
 
 多供应商接入的完整链路：接入行、加密凭据、模型级凭据与设置、租户默认模型、负载均衡、购买订单、凭据权限。深读见 [provider-credential.md](provider-credential.md)。
+
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/provider-credential.md](schema/provider-credential.md)。
 
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 精读 |
 | --- | --- | --- | --- | --- |
@@ -84,6 +95,8 @@ Dify 迭代很快，快照里 knowledge_fs、human_input、external_agent、dify
 ## 对话与消息（14 张）
 
 会话与消息流水，以及围绕消息的反馈、标注、文件、Agent 思考链和终端用户身份。深读见 [conversation-message.md](conversation-message.md)。
+
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/conversation-message.md](schema/conversation-message.md)。
 
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 精读 |
 | --- | --- | --- | --- | --- |
@@ -106,6 +119,8 @@ Dify 迭代很快，快照里 knowledge_fs、human_input、external_agent、dify
 
 终端用户通过外部渠道（IM 等）接入 WebApp 的连接与修订记录，用于连接配置的版本化与用户确认。
 
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/end-user-connections.md](schema/end-user-connections.md)。
+
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 精读 |
 | --- | --- | --- | --- | --- |
 | end_user_connections | 终端用户的外部连接 | 未读到 | 未读到 | 常规 |
@@ -116,6 +131,8 @@ Dify 迭代很快，快照里 knowledge_fs、human_input、external_agent、dify
 ## 知识库与检索（46 张）
 
 RAG 的完整落点：数据集/文档/分段主链路 21 张，KnowledgeFS（新版文件空间）20 张，知识 Agent 授权 5 张。主链路深读见 [knowledge-rag.md](knowledge-rag.md)。
+
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/knowledge-rag.md](schema/knowledge-rag.md)。
 
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 精读 |
 | --- | --- | --- | --- | --- |
@@ -170,6 +187,8 @@ RAG 的完整落点：数据集/文档/分段主链路 21 张，KnowledgeFS（�
 
 版本化画布、运行/节点执行、大字段卸载、归档、变量、暂停恢复与画布协作评论。深读见 [workflow-run.md](workflow-run.md)。
 
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/workflow-run.md](schema/workflow-run.md)。
+
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 精读 |
 | --- | --- | --- | --- | --- |
 | workflows | 画布定义（草稿+版本行） | 部分唯一索引 (app_id, version_number) | 草稿/发布同表不同行 | 卡片 |
@@ -194,6 +213,8 @@ RAG 的完整落点：数据集/文档/分段主链路 21 张，KnowledgeFS（�
 
 webhook/定时/插件三类触发方式的订阅、绑定与执行日志。深读见 [tool-trigger.md](tool-trigger.md)。
 
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/tool-trigger.md](schema/tool-trigger.md)。
+
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 精读 |
 | --- | --- | --- | --- | --- |
 | trigger_subscriptions | 外部事件的订阅注册 | 未读到（列未读） | 未读到 | 深读 |
@@ -208,6 +229,8 @@ webhook/定时/插件三类触发方式的订阅、绑定与执行日志。深�
 ## 工具与插件（11 张）
 
 四类工具供应商（内置/API/MCP/工作流）与工具运行期数据。深读见 [tool-trigger.md](tool-trigger.md)。
+
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/tools-and-plugins.md](schema/tools-and-plugins.md)。
 
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 精读 |
 | --- | --- | --- | --- | --- |
@@ -227,6 +250,8 @@ webhook/定时/插件三类触发方式的订阅、绑定与执行日志。深�
 
 Notion 等同步数据源的凭证：系统级参数、租户级参数、租户内数据源实例与绑定。
 
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/datasource-integrations.md](schema/datasource-integrations.md)。
+
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 精读 |
 | --- | --- | --- | --- | --- |
 | datasource_providers | 租户的数据源实例 | unique(tenant_id, plugin_id, provider, name)；encrypted_credentials AdjustedJSON | 凭据列直接用 JSONB 类型 | 深读 |
@@ -238,6 +263,8 @@ Notion 等同步数据源的凭证：系统级参数、租户级参数、租户�
 ## Agent 与技能（15 张）
 
 roster Agent 本体、其配置的草稿/修订/快照三轨、调试会话、沙箱用量，以及技能（skills）体系。
+
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/agent-and-skills.md](schema/agent-and-skills.md)。
 
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 精读 |
 | --- | --- | --- | --- | --- |
@@ -260,6 +287,8 @@ roster Agent 本体、其配置的草稿/修订/快照三轨、调试会话、�
 ## 人工输入（HITL）（21 张）
 
 人工介入通道：表单投递/接收、IM 集成同步、联系人身份；hitlv2 是第二代实现。
+
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/human-input.md](schema/human-input.md)。
 
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 精读 |
 | --- | --- | --- | --- | --- |
@@ -289,6 +318,8 @@ roster Agent 本体、其配置的草稿/修订/快照三轨、调试会话、�
 
 外部 agent 的注册/验证/调用/租约/墓碑，trace 的投递与回执，以及应用级 trace 配置与批次。
 
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/external-agent-and-tracing.md](schema/external-agent-and-tracing.md)。
+
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 精读 |
 | --- | --- | --- | --- | --- |
 | external_agent_heads | 外部 agent 头指针 | 未读到 | 未读到 | 全景 |
@@ -317,6 +348,8 @@ roster Agent 本体、其配置的草稿/修订/快照三轨、调试会话、�
 
 评测配置、评测运行与运行项，三层一对多。
 
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/evaluation.md](schema/evaluation.md)。
+
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 精读 |
 | --- | --- | --- | --- | --- |
 | evaluation_configurations | 评测配置 | 未读到 | 未读到 | 全景 |
@@ -326,6 +359,8 @@ roster Agent 本体、其配置的草稿/修订/快照三轨、调试会话、�
 ## RAG 管道与模板（5 张）
 
 RAG 管道（pipeline）本体与内置/自定义模板、推荐插件、自定义片段。
+
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/rag-pipeline-templates.md](schema/rag-pipeline-templates.md)。
 
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 精读 |
 | --- | --- | --- | --- | --- |
@@ -338,6 +373,8 @@ RAG 管道（pipeline）本体与内置/自定义模板、推荐插件、自定�
 ## 构建器（Dify Builder）（11 张）
 
 AI 构建会话（用 AI 搭工作流）的会话/快照/提交/检查点体系。
+
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/dify-builder.md](schema/dify-builder.md)。
 
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 精读 |
 | --- | --- | --- | --- | --- |
@@ -356,6 +393,8 @@ AI 构建会话（用 AI 搭工作流）的会话/快照/提交/检查点体系�
 ## 文件与平台任务（7 张）
 
 上传文件元数据、文件传输与安全扫描，以及 Celery 任务结果表。
+
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/files-and-platform-tasks.md](schema/files-and-platform-tasks.md)。
 
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 精读 |
 | --- | --- | --- | --- | --- |

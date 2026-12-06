@@ -1,5 +1,7 @@
 # Dify 子域深读：模型供应商与凭据
 
+> 本子域每张表的全部字段（列、类型、约束与索引）见 [schema/provider-credential.md](schema/provider-credential.md)。
+
 子域范围：`providers`、`provider_credentials`、`provider_models`、`provider_model_credentials`、`provider_model_settings`、`tenant_default_models`、`tenant_preferred_model_providers`、`provider_orders`、`load_balancing_model_configs`、`credential_permissions`，共 10 张表。证据基于快照 commit `c352bd2` [1]，`路径:行号` 相对快照根目录。
 
 ## 1. 子域要解决的业务问题

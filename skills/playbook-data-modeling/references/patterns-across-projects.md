@@ -82,7 +82,7 @@
 | [Kill Bill](cards/billing-killbill.md) | 每行冗余 tenant_record_id（+account_record_id）且索引租户打头；业务方键 external_key 租户内唯一 | `account/ddl.sql:33,37,43`、payments 唯一键 `payment/ddl.sql:123`、usage tracking_id `usage/ddl.sql:22` |
 | [Ghost](cards/cms-ghost.md) | 任务表带状态机与队列序号；事件外发走 outbox；令牌用计数列防重放 | jobs 表 `queue_entry`（`schema.ts:2239-2255`）、outbox retry_count + 复合索引（`schema.ts:2423-2440`）、tokens.used_count（`schema.ts:2095`） |
 | [Saleor](cards/ecommerce-saleor.md) | 幂等键唯一约束 + 防重列 + 旧 ID 映射列 | saleor/payment/models.py:216-221、:283-288；saleor/checkout/models.py:300-303、:442；saleor/discount/models.py:372 |
-| [Nakama](cards/game-nakama.md) | 渠道交易号/收据全文/榜单唯一键三类自然键做主键或唯一约束，重放天然被拒 | `purchase.sql`（transaction_id、receipt 主键）；`initial_schema.sql:155` |
+| [Nakama](cards/game-nakama.md) | 渠道交易号/榜单唯一键两类自然键做主键或唯一约束，重放天然被拒（迁移史里的收据表还曾用收据全文 TEXT 做主键，后被 `purchase` 取代） | `20210416090601-purchase.sql`（transaction_id 主键）；`initial_schema.sql:155`；`20201005180855-console.sql:32-45`（旧收据表） |
 | [Zulip](cards/im-zulip.md) | 高并发扇出写全部 ON CONFLICT 兜底；批量更新前按固定顺序加行锁 | `ON CONFLICT DO NOTHING` + 唯一键（`user_message.py:73-83`）；flags 批量更新按 message_id 排序 FOR UPDATE（`messages.py:658-677`） |
 | [InvenTree](cards/inventory-inventree.md) | 十余个业务唯一约束（料号三元组、BOM 行、货源 SKU、价格阶梯数量、收藏、发货单号） | `part/models.py:554-556`；`build/models.py:2251-2252`；`company/models.py:1109-1110` |
 | [Jeepay](cards/payment-jeepay.md) | 五个业务唯一键覆盖下单/退款/通知/渠道路由的防重，应用层撞键即认定已存在 | `docs/sql/init.sql:289,313,367,223,241`；`PayMchNotifyService.java:91-96` |

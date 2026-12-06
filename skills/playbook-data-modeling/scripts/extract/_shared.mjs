@@ -18,7 +18,8 @@ export function readObjectMap(text) {
       sections.push(cur);
     } else if (/^## /.test(line)) cur = null;
     if (!cur) continue;
-    const row = /^\|\s*[*`]?([a-z_][a-z0-9_]*)[*`]?\s*\|/.exec(line);
+    // 表名可以是大写开头（Prisma 项目直接用模型名当表名，如 LiteLLM_BudgetTable）
+    const row = /^\|\s*[*`]?([A-Za-z_][A-Za-z0-9_]*)[*`]?\s*\|/.exec(line);
     if (row) cur.tables.push(row[1]);
     for (const m of line.matchAll(/\]\(([A-Za-z0-9_-]+\.md)\)/g)) if (m[1] !== "object-map.md" && !cur.links.includes(m[1])) cur.links.push(m[1]);
   }

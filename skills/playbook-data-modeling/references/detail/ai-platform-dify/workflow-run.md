@@ -1,5 +1,7 @@
 # Dify 子域深读：工作流定义与运行
 
+> 本子域每张表的全部字段（列、类型、约束与索引）见 [schema/workflow-run.md](schema/workflow-run.md)。
+
 子域范围：`workflows`、`workflow_version_counters`、`workflow_runs`、`workflow_node_executions`、`workflow_node_execution_offload`、`workflow_app_logs`、`workflow_archive_logs`、`workflow_run_archive_bundles`、变量三表、暂停两表、画布评论三表、`workflow_agent_node_bindings`，共 17 张。证据基于快照 commit `c352bd2` [1]，`路径:行号` 相对快照根目录。
 
 ## 1. 子域要解决的业务问题

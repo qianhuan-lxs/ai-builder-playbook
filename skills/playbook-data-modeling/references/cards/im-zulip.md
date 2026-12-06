@@ -63,21 +63,21 @@ erDiagram
 
 ## 子域与深读
 
-| 子域 | 解决什么问题 | 表数 | 深读文件 |
-| --- | --- | --- | --- |
-| 消息流与扇出 | 收件人抽象、每用户扇出行、编辑史、归档两阶段删除 | 15（消息 8 + 话题 1 + 归档 6） | [message-fanout.md](../detail/im-zulip/message-fanout.md) |
-| 频道与订阅 | 频道元数据、订阅的「频道成员/群聊成员」二义、频道级权限组与通知偏好 | 6 | [streams-subscriptions.md](../detail/im-zulip/streams-subscriptions.md) |
-| 用户与身份 | 人与机器人同表、双 email 隐私、SSO 身份映射、邀请与确认流程、设备 | 12 | [users-identity.md](../detail/im-zulip/users-identity.md) |
-| realm 设置与权限组 | 组织大宽表、权限动作组化、组织自定义内容（EAV/emoji/链接化） | 18（租户 5 + 用户组 4 + 自定义内容 9） | [realm-settings.md](../detail/im-zulip/realm-settings.md) |
-| 互动与附件 | 表情回应的稳定字形标识、附件权限缓存 | 3 | 全景「互动与附件」小节 |
-| 在线状态与活动 | 每 realm 增量游标的 presence、客户端活动计数 | 5 | 全景「在线状态与活动」小节 |
-| 审计 | 组织管理动作事件留痕（extra_data JSON 差异） | 1 | 全景「审计」小节 |
-| 机器人与服务 | bot 的外部服务配置与 KV 存储 | 3 | 全景「机器人与服务」小节 |
-| 通知计划 | 定时邮件、一次性回复地址 | 3 | 全景「通知计划」小节 |
-| 分析预聚合 | 按 realm/user/stream × 时段的计数预聚合与断点重算 | 5 | 全景「分析预聚合」小节 |
-| 确认链接 | 通用确认 token 与业务状态行分离 | 1 | 全景「确认链接」小节 |
+| 子域 | 解决什么问题 | 表数 | 深读文件 | 表结构 |
+| --- | --- | --- | --- | --- |
+| 消息流与扇出 | 收件人抽象、每用户扇出行、编辑史、归档两阶段删除 | 15（消息 8 + 话题 1 + 归档 6） | [message-fanout.md](../detail/im-zulip/message-fanout.md) | [消息与扇出](../detail/im-zulip/schema/message-fanout.md)、[话题与可见性](../detail/im-zulip/schema/topics.md)、[归档与保留](../detail/im-zulip/schema/archival.md) |
+| 频道与订阅 | 频道元数据、订阅的「频道成员/群聊成员」二义、频道级权限组与通知偏好 | 6 | [streams-subscriptions.md](../detail/im-zulip/streams-subscriptions.md) | [schema](../detail/im-zulip/schema/streams-subscriptions.md) |
+| 用户与身份 | 人与机器人同表、双 email 隐私、SSO 身份映射、邀请与确认流程、设备 | 13 | [users-identity.md](../detail/im-zulip/users-identity.md) | [schema](../detail/im-zulip/schema/users-identity.md) |
+| realm 设置与权限组 | 组织大宽表、权限动作组化、组织自定义内容（EAV/emoji/链接化） | 18（租户 5 + 用户组 4 + 自定义内容 9） | [realm-settings.md](../detail/im-zulip/realm-settings.md) | [租户与组织](../detail/im-zulip/schema/realms.md)、[用户组与权限](../detail/im-zulip/schema/user-groups.md)、[组织自定义内容](../detail/im-zulip/schema/custom-content.md) |
+| 互动与附件 | 表情回应的稳定字形标识、附件权限缓存 | 3 | 全景「互动与附件」小节 | [schema](../detail/im-zulip/schema/reactions-and-attachments.md) |
+| 在线状态与活动 | 每 realm 增量游标的 presence、客户端活动计数 | 4 | 全景「在线状态与活动」小节 | [schema](../detail/im-zulip/schema/presence-and-activity.md) |
+| 审计 | 组织管理动作事件留痕（extra_data JSON 差异） | 1 | 全景「审计」小节 | [schema](../detail/im-zulip/schema/audit-log.md) |
+| 机器人与服务 | bot 的外部服务配置与 KV 存储 | 3 | 全景「机器人与服务」小节 | [schema](../detail/im-zulip/schema/bots.md) |
+| 通知计划 | 定时邮件、一次性回复地址 | 3 | 全景「通知计划」小节 | [schema](../detail/im-zulip/schema/scheduled-notifications.md) |
+| 分析预聚合 | 按 realm/user/stream × 时段的计数预聚合与断点重算 | 5 | 全景「分析预聚合」小节 | [schema](../detail/im-zulip/schema/analytics-counts.md) |
+| 确认链接 | 通用确认 token 与业务状态行分离 | 1 | 全景「确认链接」小节 | [schema](../detail/im-zulip/schema/confirmation.md) |
 
-全部 72 张业务表的一行式清单（含归档影子表分组规则与口径）见[领域对象全景](../detail/im-zulip/object-map.md)。以下保留按子域归组的核心表速览：
+全部 72 张业务表的一行式清单（含归档影子表分组规则与口径）见[领域对象全景](../detail/im-zulip/object-map.md)。以下保留按子域归组的核心表速览：每个子域每张表的全部字段见「表结构」一列的文件，由提取脚本从源码生成，不做概括。
 
 | 领域 | 核心表 | 一句话职责 |
 | --- | --- | --- |

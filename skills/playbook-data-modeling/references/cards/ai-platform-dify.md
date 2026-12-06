@@ -10,7 +10,7 @@
 | 行业 | AI 应用平台 / LLM 应用开发平台（多租户 SaaS 形态） |
 | 技术栈与数据库 | Python + Flask + SQLAlchemy（声明式模型）+ Alembic 迁移 + Celery；主库生产用 PostgreSQL，代码用类型装饰器兼容 SQLite/MySQL（`api/models/types.py:161-179`）；向量数据在外部向量库（按 dataset 生成 collection 名，`api/models/dataset.py:297-299`） |
 | 许可证 | 修改版 Apache 2.0：附加两条限制——(1a) 未经书面授权不得用源码运营多租户环境（一个 tenant 对应一个 workspace）；(1b) 不得移除/修改前端 LOGO 与版权信息。其余权利遵循 Apache 2.0，贡献代码可被生产者商用，交互设计受外观专利保护 [1] |
-| 规模 | star 约 16 万（任务给定值，快照无 GitHub 元数据，未核实）；表数量：237 张（清点方法：`rg -c '__tablename__ = "' api/models/ -g '*.py'` 计 237 处声明，`sort -u` 后仍为 237 个唯一表名，含 Celery 自带的 `celery_taskmeta`/`celery_tasksetmeta`；Alembic 迁移文件 261 个） |
+| 规模 | star 约 16 万（任务给定值，快照无 GitHub 元数据，未核实）；表数量：238 张（其中 237 张来自 `rg -c '__tablename__ = "' api/models/ -g '*.py'` 的 237 个唯一表名，含 Celery 自带的 `celery_taskmeta`/`celery_tasksetmeta`；另 1 张 `tenant_credit_pools` 仅由迁移 `api/migrations/versions/2025_12_25_1039-7df29de0f6be_add_credit_pool.py` 建表，api/models 下没有模型类；Alembic 迁移文件 261 个） |
 | Schema 文件在哪 | `api/models/*.py`（40 余个文件，表最多的三个是 model.py 31 张、dataset.py 26 张、workflow.py 13 张）；迁移在 `api/migrations/versions/`。子域分布见[领域对象全景](../detail/ai-platform-dify/object-map.md) [1] |
 | 快照取法 | GitHub tarball 只读快照，落盘后只读分析；文中 `路径:行号` 相对快照根目录，仅对上述 commit 有效 |
 
@@ -45,26 +45,26 @@ erDiagram
 
 ## 子域与深读
 
-| 子域 | 解决什么问题 | 表数量 | 深读 |
-| --- | --- | --- | --- |
-| 租户、账号与身份 | workspace、成员角色、OAuth/PAT 凭证、操作审计 | 19 | [tenant-account.md](../detail/ai-platform-dify/tenant-account.md) |
-| 应用与分发 | 应用元数据、收藏/安装/模板分发、标签体系 | 16 | 全景「应用与分发」小节 |
-| 密钥与 API 用量 | 服务 API 密钥、资源级绑定、请求与限流日志 | 4 | 全景「密钥与 API 用量」小节 |
-| 模型供应商与凭据 | 多供应商接入、加密凭据、配额与负载均衡 | 10 | [provider-credential.md](../detail/ai-platform-dify/provider-credential.md) |
-| 对话与消息 | 会话/消息流水、反馈标注、终端用户身份 | 14 | [conversation-message.md](../detail/ai-platform-dify/conversation-message.md) |
-| 终端用户连接 | 外部渠道连接的修订与接受记录 | 4 | 全景「终端用户连接」小节 |
-| 知识库与检索（RAG） | 数据集/文档/分段/向量/元数据/外部知识 | 46 | [knowledge-rag.md](../detail/ai-platform-dify/knowledge-rag.md)（主链路；KnowledgeFS 与知识 Agent 在全景） |
-| 工作流定义与运行 | 版本化画布、运行/节点执行、卸载与归档、草稿变量 | 17 | [workflow-run.md](../detail/ai-platform-dify/workflow-run.md) |
-| 触发器与自动化 | webhook/定时/插件触发的订阅与日志 | 8 | [tool-trigger.md](../detail/ai-platform-dify/tool-trigger.md) |
-| 工具与插件 | 内置/API/MCP/工作流四类工具供应商 | 11 | 同上（与触发器合写） |
-| 数据源接入 | Notion 等数据源的 OAuth/密钥绑定 | 5 | 同上（与工具合写） |
-| Agent 与技能 | roster Agent、配置草稿/修订、沙箱用量 | 15 | 全景「Agent 与技能」小节 |
-| 人工输入（HITL） | 表单/IM 的人工介入通道 | 21 | 全景「人工输入」小节 |
-| 外部 Agent 与追踪 | 外部 agent 管理与 trace 投递 | 21 | 全景「外部 Agent 与追踪」小节 |
-| 评测 | 评测配置、运行与运行项 | 3 | 全景「评测」小节 |
-| RAG 管道与模板 | pipeline 定义、内置/自定义模板 | 5 | 全景「RAG 管道与模板」小节 |
-| 构建器（Dify Builder） | AI 构建会话的快照与提交 | 11 | 全景「构建器」小节 |
-| 文件与平台任务 | 上传文件元数据、文件扫描、Celery 任务表 | 7 | 全景「文件与平台任务」小节 |
+| 子域 | 解决什么问题 | 表数量 | 深读 | 表结构 |
+| --- | --- | --- | --- | --- |
+| 租户、账号与身份 | workspace、成员角色、OAuth/PAT 凭证、操作审计、租户配额池 | 20 | [tenant-account.md](../detail/ai-platform-dify/tenant-account.md) | [schema](../detail/ai-platform-dify/schema/tenant-account.md) |
+| 应用与分发 | 应用元数据、收藏/安装/模板分发、标签体系 | 16 | 全景「应用与分发」小节 | [schema](../detail/ai-platform-dify/schema/apps-and-distribution.md) |
+| 密钥与 API 用量 | 服务 API 密钥、资源级绑定、请求与限流日志 | 4 | 全景「密钥与 API 用量」小节 | [schema](../detail/ai-platform-dify/schema/api-keys-and-usage.md) |
+| 模型供应商与凭据 | 多供应商接入、加密凭据、配额与负载均衡 | 10 | [provider-credential.md](../detail/ai-platform-dify/provider-credential.md) | [schema](../detail/ai-platform-dify/schema/provider-credential.md) |
+| 对话与消息 | 会话/消息流水、反馈标注、终端用户身份 | 14 | [conversation-message.md](../detail/ai-platform-dify/conversation-message.md) | [schema](../detail/ai-platform-dify/schema/conversation-message.md) |
+| 终端用户连接 | 外部渠道连接的修订与接受记录 | 4 | 全景「终端用户连接」小节 | [schema](../detail/ai-platform-dify/schema/end-user-connections.md) |
+| 知识库与检索 | 数据集/文档/分段/向量/元数据/外部知识 | 46 | [knowledge-rag.md](../detail/ai-platform-dify/knowledge-rag.md)（主链路；KnowledgeFS 与知识 Agent 在全景） | [schema](../detail/ai-platform-dify/schema/knowledge-rag.md) |
+| 工作流定义与运行 | 版本化画布、运行/节点执行、卸载与归档、草稿变量 | 17 | [workflow-run.md](../detail/ai-platform-dify/workflow-run.md) | [schema](../detail/ai-platform-dify/schema/workflow-run.md) |
+| 触发器与自动化 | webhook/定时/插件触发的订阅与日志 | 8 | [tool-trigger.md](../detail/ai-platform-dify/tool-trigger.md) | [schema](../detail/ai-platform-dify/schema/tool-trigger.md) |
+| 工具与插件 | 内置/API/MCP/工作流四类工具供应商 | 11 | 同上（与触发器合写） | [schema](../detail/ai-platform-dify/schema/tools-and-plugins.md) |
+| 数据源接入 | Notion 等数据源的 OAuth/密钥绑定 | 5 | 同上（与工具合写） | [schema](../detail/ai-platform-dify/schema/datasource-integrations.md) |
+| Agent 与技能 | roster Agent、配置草稿/修订、沙箱用量 | 15 | 全景「Agent 与技能」小节 | [schema](../detail/ai-platform-dify/schema/agent-and-skills.md) |
+| 人工输入（HITL） | 表单/IM 的人工介入通道 | 21 | 全景「人工输入」小节 | [schema](../detail/ai-platform-dify/schema/human-input.md) |
+| 外部 Agent 与追踪 | 外部 agent 管理与 trace 投递 | 21 | 全景「外部 Agent 与追踪」小节 | [schema](../detail/ai-platform-dify/schema/external-agent-and-tracing.md) |
+| 评测 | 评测配置、运行与运行项 | 3 | 全景「评测」小节 | [schema](../detail/ai-platform-dify/schema/evaluation.md) |
+| RAG 管道与模板 | pipeline 定义、内置/自定义模板 | 5 | 全景「RAG 管道与模板」小节 | [schema](../detail/ai-platform-dify/schema/rag-pipeline-templates.md) |
+| 构建器（Dify Builder） | AI 构建会话的快照与提交 | 11 | 全景「构建器」小节 | [schema](../detail/ai-platform-dify/schema/dify-builder.md) |
+| 文件与平台任务 | 上传文件元数据、文件扫描、Celery 任务表 | 7 | 全景「文件与平台任务」小节 | [schema](../detail/ai-platform-dify/schema/files-and-platform-tasks.md) |
 
 子域表数的口径见全景文件开头。
 

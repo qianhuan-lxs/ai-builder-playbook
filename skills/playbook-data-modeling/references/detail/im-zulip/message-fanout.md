@@ -2,6 +2,8 @@
 
 > 基线：zulip/zulip @ a33a3a5（快照经 GitHub tarball 获取，Apache-2.0）。`路径:行号` 相对快照根目录，只对该 commit 有效。
 
+> 本篇涉及的 3 个子域，每张表的全部字段分别见 [schema/message-fanout.md](schema/message-fanout.md)、[schema/topics.md](schema/topics.md)、[schema/archival.md](schema/archival.md)。
+
 ## 1. 子域要解决的业务问题
 
 聊天产品的消息域要同时回答三个互相冲突的问题：

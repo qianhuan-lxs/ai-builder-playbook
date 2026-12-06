@@ -1,5 +1,7 @@
 # Dify 子域深读：工具、触发器与数据源接入
 
+> 本篇涉及的 2 个子域，每张表的全部字段分别见 [schema/tool-trigger.md](schema/tool-trigger.md)、[schema/tools-and-plugins.md](schema/tools-and-plugins.md)。
+
 子域范围：工具与插件 11 张、触发器与自动化 8 张、数据源接入 5 张，共 24 张。证据基于快照 commit `c352bd2` [1]，`路径:行号` 相对快照根目录；MCP 工具供应商与部分触发器表只有类定义级信息。
 
 ## 1. 子域要解决的业务问题

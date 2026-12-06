@@ -2,6 +2,8 @@
 
 > 基线：macrozheng/mall 快照（commit `dcaa93b`，经 GitHub tarball 获取）[1]；所有 `路径:行号` 相对快照根目录，行号以快照实际文件为准。Apache-2.0（快照根目录 `LICENSE:1-4`）。
 
+> 本篇涉及的 2 个子域，每张表的全部字段分别见 [schema/member.md](schema/member.md)、[schema/admin-rbac.md](schema/admin-rbac.md)。
+
 ## 1. 子域要解决的业务问题
 
 mall 有两套互不相通的身份：**前台消费者**（ums_member，谁在买、增长体系怎么奖励）与**后台运营**（ums_admin + RBAC，谁能操作什么）。子域要回答：消费者身份与登录怎么约束（手机号/用户名唯一）、积分与成长值怎么记账（余额 + 流水）、会员等级权益怎么表达（门槛 + 特权位）、后台权限怎么控制到按钮（菜单/资源/权限三实体）。

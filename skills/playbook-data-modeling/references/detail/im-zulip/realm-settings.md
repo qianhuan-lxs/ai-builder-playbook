@@ -2,6 +2,8 @@
 
 > 基线：zulip/zulip @ a33a3a5（快照经 GitHub tarball 获取，Apache-2.0）。`路径:行号` 相对快照根目录，只对该 commit 有效。
 
+> 本篇涉及的 3 个子域，每张表的全部字段分别见 [schema/realms.md](schema/realms.md)、[schema/user-groups.md](schema/user-groups.md)、[schema/custom-content.md](schema/custom-content.md)。
+
 ## 1. 子域要解决的业务问题
 
 组织（realm）设置域要回答：一个组织能配置多少东西、这些配置存哪、谁能改。Zulip 的组织设置面非常大——公告频道、邮箱域限制、消息编辑时限、保留策略、GIF 分级、计费套餐、二十多个「谁能做某事」的权限项——全部挂在 `Realm` 一张宽表的列上；而「谁能改」的答案在权限组体系里：每个敏感设置都指向一个 `UserGroup`，系统角色组只是预建的组。

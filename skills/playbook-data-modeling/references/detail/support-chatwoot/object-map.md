@@ -1,5 +1,7 @@
 # Chatwoot 领域对象全景
 
+> 基线：chatwoot/chatwoot @ c9204f1（主体 MIT Expat；`enterprise/` 目录 Enterprise License）。`路径:行号` 相对快照根目录，只对该 commit 有效。
+
 Chatwoot 是多租户 SaaS 客服工作台：多渠道收件箱、工单式会话、团队协作、自动化与 AI 助手。本文按子域列出快照内全部业务表。
 
 **口径**：数 `db/schema.rb`（commit c9204f1 对应快照）的全部 `create_table`，得 113 张；扣除 Rails 框架表 4 张（`action_mailbox_inbound_emails`、`active_storage_attachments`、`active_storage_blobs`、`active_storage_variant_records`），业务表 **109 张**。表数数法：`grep -c 'create_table' db/schema.rb`；索引数 `grep -c 't.index' db/schema.rb` = 375。全文路径相对快照根目录，`schema.rb` 指 `db/schema.rb`。
@@ -9,6 +11,8 @@ Chatwoot 是多租户 SaaS 客服工作台：多渠道收件箱、工单式会�
 ## 租户与身份（11 张）
 
 租户（account）与全局用户（user）分离：一人一号、角色按租户挂靠。这条子域还包括 API 访问令牌、机器人坐席、坐席容量策略与 SAML 配置。详见深读[tenant-role.md](tenant-role.md)。
+
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/tenant-role.md](schema/tenant-role.md)。
 
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
@@ -27,6 +31,8 @@ Chatwoot 是多租户 SaaS 客服工作台：多渠道收件箱、工单式会�
 ## 渠道接入（13 张）
 
 inbox 是会话入口，12 种渠道各自一张配置表、由 inbox 的 (channel_id, channel_type) 多态指向。渠道凭据、健康状态、模板缓存全在渠道表。详见深读[channel-contact.md](channel-contact.md)。
+
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/channel-contact.md](schema/channel-contact.md)。
 
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
@@ -48,6 +54,8 @@ inbox 是会话入口，12 种渠道各自一张配置表、由 inbox 的 (chann
 
 租户内的「人」与渠道内的「技术身份」分离：contacts 是人，contact_inboxes 是身份映射桥。详见深读[channel-contact.md](channel-contact.md)。
 
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/contact-identity.md](schema/contact-identity.md)。
+
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
 | contacts | 租户内联系人 | (email,account_id)/(identifier,account_id) 唯一；身份字段全可空；lower(email) 表达式索引；GIN trigram；两个部分索引 | 匿名访客先建行；resolved contact 落成部分索引 where 条件 | 骨干表 6 |
@@ -59,6 +67,8 @@ inbox 是会话入口，12 种渠道各自一张配置表、由 inbox 的 (chann
 ## 会话与消息（7 张）
 
 会话是客服工作台的事务核心：每租户可读编号、多态发送者消息流、附件、协作参与者、满意度回访与语音通话。详见深读[conversation-message.md](conversation-message.md)。
+
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/conversation-message.md](schema/conversation-message.md)。
 
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
@@ -74,6 +84,8 @@ inbox 是会话入口，12 种渠道各自一张配置表、由 inbox 的 (chann
 
 SLA 用「策略-应用实例-事件」三段式：策略内容可改而不影响历史应用；campaign 是群发触达，收件人逐行留状态。
 
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/sla-and-campaigns.md](schema/sla-and-campaigns.md)。
+
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
 | sla_policies | SLA 策略 | account_id 索引；阈值 float 列（first/next/resolution）+ only_during_business_hours | 常规 | 深读[conversation-message](conversation-message.md) |
@@ -85,6 +97,8 @@ SLA 用「策略-应用实例-事件」三段式：策略内容可改而不影�
 ## 组织协作（12 张）
 
 团队/收件箱两级成员、分配策略与容量、通知与排班。通知用多态 actor 挂任意业务对象。
+
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/org-collaboration.md](schema/org-collaboration.md)。
 
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
@@ -105,6 +119,8 @@ SLA 用「策略-应用实例-事件」三段式：策略内容可改而不影�
 
 规则引擎、快捷回复、宏、标签与保存的筛选器。条件/动作 DSL 数据化存 JSONB，执行去重放唯一索引。
 
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/automation.md](schema/automation.md)。
+
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
 | automation_rules | 自动化规则 | event_name 挂事件；conditions/actions JSONB；execution_delay；monitor_id 外键 | 规则 DSL 数据化，schema 不知条件字段 | 骨干表 14 |
@@ -118,6 +134,8 @@ SLA 用「策略-应用实例-事件」三段式：策略内容可改而不影�
 
 ## 自定义字段（1 张）
 
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/custom-fields.md](schema/custom-fields.md)。
+
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
 | custom_attribute_definitions | 自定义属性元数据 | (attribute_key,attribute_model,account_id) 唯一；display_type 枚举；attribute_values JSONB 数组；regex 两列 | 定义与值分离：值存 contacts/conversations 行内 custom_attributes JSONB | 骨干表 12 |
@@ -125,6 +143,8 @@ SLA 用「策略-应用实例-事件」三段式：策略内容可改而不影�
 ## 知识库（7 张）
 
 帮助中心门户：portal 是站点、category/folder/article 是内容树，文章嵌入向量做语义搜索。
+
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/knowledge-base.md](schema/knowledge-base.md)。
 
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
@@ -139,6 +159,8 @@ SLA 用「策略-应用实例-事件」三段式：策略内容可改而不影�
 ## 平台与集成（8 张）
 
 平台（代理商）授权、出站 webhook、第三方集成钩子与安装级配置。
+
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/platform-integrations.md](schema/platform-integrations.md)。
 
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
@@ -155,6 +177,8 @@ SLA 用「策略-应用实例-事件」三段式：策略内容可改而不影�
 
 报表事件流 + 预聚合双轨与通用审计。详见深读[reporting-rollup.md](reporting-rollup.md)。
 
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/reporting-rollup.md](schema/reporting-rollup.md)。
+
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
 | reporting_events | 报表事件流 | 三组按报表查询设计的复合索引；value_in_business_hours 写入时折算 | 事件表的索引即报表清单 | 骨干表 15 |
@@ -164,6 +188,8 @@ SLA 用「策略-应用实例-事件」三段式：策略内容可改而不影�
 ## 数据导入导出（5 张）
 
 批量导入拆成任务-条目-映射-错误四表，逐行错误可查、断点可续。
+
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/data-import-export.md](schema/data-import-export.md)。
 
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
@@ -176,6 +202,8 @@ SLA 用「策略-应用实例-事件」三段式：策略内容可改而不影�
 ## AI（Captain / Copilot / 会话监控）（24 张）
 
 三条 AI 产品线共用「配置-运行-产出」分层：Captain 是面向客户的 AI 客服（助手/文档/FAQ/工具/场景），Copilot 是坐席侧 Copilot（线程-消息-运行-工具调用-动作项），会话监控是规则驱动的会话扫描评估。
+
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/ai.md](schema/ai.md)。
 
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |

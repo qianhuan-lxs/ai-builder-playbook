@@ -70,13 +70,13 @@ erDiagram
 
 Shlink 共 14 张业务表（口径见概况），规模不大，不写子域深读文件；每个子域的全表清单见 `detail/shortlink-shlink/object-map.md`。
 
-| 子域 | 解决什么问题 | 表数量 | 详见 |
-| --- | --- | --- | --- |
-| 短链核心 | 短码、域名、标签的建模与唯一性 | 4（short_urls、domains、tags、short_urls_in_tags） | 本卡「骨干表逐列解读」1/5/7 + 全景 |
-| 点击统计 | 高频写明细与实时统计读取的矛盾 | 4（visits、visit_locations、short_url_visits_counts、orphan_visits_counts） | 本卡 2/3/8 + 全景 |
-| 跳转规则 | 按请求特征路由到不同长链 | 3（short_url_redirect_rules、redirect_conditions、redirect_conditions_in_short_url_redirect_rules） | 本卡 6 + 全景 |
-| API 授权 | API Key 的能力边界（角色+参数） | 2（api_keys、api_key_roles） | 本卡 4 + 全景 |
-| 系统运维 | GeoIP 数据库更新任务 | 1（geolocation_db_updates） | 本卡 9 + 全景 |
+| 子域 | 解决什么问题 | 表数量 | 详见 | 表结构 |
+| --- | --- | --- | --- | --- |
+| 短链核心 | 短码、域名、标签的建模与唯一性 | 4（short_urls、domains、tags、short_urls_in_tags） | 本卡「骨干表逐列解读」1/5/7 + 全景 | [schema](../detail/shortlink-shlink/schema/short-url-core.md) |
+| 点击统计 | 高频写明细与实时统计读取的矛盾 | 4（visits、visit_locations、short_url_visits_counts、orphan_visits_counts） | 本卡 2/3/8 + 全景 | [schema](../detail/shortlink-shlink/schema/visit-analytics.md) |
+| 跳转规则 | 按请求特征路由到不同长链 | 3（short_url_redirect_rules、redirect_conditions、redirect_conditions_in_short_url_redirect_rules） | 本卡 6 + 全景 | [schema](../detail/shortlink-shlink/schema/redirect-rules.md) |
+| API 授权 | API Key 的能力边界（角色+参数） | 2（api_keys、api_key_roles） | 本卡 4 + 全景 | [schema](../detail/shortlink-shlink/schema/api-auth.md) |
+| 系统运维 | GeoIP 数据库更新任务 | 1（geolocation_db_updates） | 本卡 9 + 全景 | [schema](../detail/shortlink-shlink/schema/ops.md) |
 
 ## 数据模型地图
 
@@ -148,7 +148,7 @@ Schema 管理方式的两个特征（判断，但可由文件结构佐证）：
 
 判断：这是「明细 + 共享维度表」模式，避免把 5 个地理字段冗余进每一次点击（可能翻倍的行宽），代价是读取时多一次 join——统计场景通常按计数表走，明细页才 join。
 
-主要查询与索引：按短链+时间范围翻页取明细，走 `IDX_visits_date`（:38）与 `IDX_visits_potential_bot (short_url_id, potential_bot)`（`module/Core/migrations/Version20230211171904.php:14-22`）；「统计非机器人点击」不再 COUNT 本表，改走下面这张计数表。
+主要查询与索引：按时间范围翻页取明细，走 `IDX_visits_date`（:38）；`potential_bot` 上是单列索引 `visits_potential_bot_IDX`。要小心：早先的迁移建过复合索引 `IDX_visits_potential_bot (short_url_id, potential_bot)`（`module/Core/migrations/Version20230211171904.php:14-22`），后来被删掉并换成这个单列索引（`module/Core/migrations/Version20230303164233.php:17-24`），基线上它已经不存在，迁移里没有写删除的原因；「统计非机器人点击」不 COUNT 本表，走下面这张计数表。
 
 ### 3. `short_url_visits_counts` / `orphan_visits_counts` —— 预聚合计数（本卡最重要的表）
 
@@ -173,7 +173,7 @@ Schema 管理方式的两个特征（判断，但可由文件结构佐证）：
 
 用途：REST API 的凭据与其能力边界（限域名、限自己创建的短链等）。
 
-常规列：`api_keys.id` 主键、`` `name` `` 可空、`enabled` BOOL；`api_key_roles.id` 主键。`api_keys` 其余三列都非显然：`` `key` `` STRING 唯一（列名是保留字，反引号包裹，`module/Rest/config/entities-mappings/Shlinkio.Shlink.Rest.Entity.ApiKey.php:27-28`）；`expiration_date` 可空 DATETIME（:39）；`enabled` BOOL。注意：**库里存的是明文 key 本身而不是哈希**（判断：与多数系统存凭据哈希不同，Shlink 用 key 做等值鉴权且要求可展示）。
+常规列：`api_keys.id` 主键、`` `name` `` 可空、`enabled` BOOL；`api_key_roles.id` 主键。`api_keys` 其余三列都非显然：`` `key` `` STRING 唯一（列名是保留字，反引号包裹，`module/Rest/config/entities-mappings/Shlinkio.Shlink.Rest.Entity.ApiKey.php:27-28`）；`expiration_date` 可空 DATETIME（:39）；`enabled` BOOL。注意：**`key` 列在基线上存的是 key 的 SHA-256 哈希，不是明文**。创建时先经 `ApiKey::hashKey` 哈希再落库，鉴权时也按哈希等值查找（`module/Rest/src/Entity/ApiKey.php:51-54`、`module/Rest/src/Service/ApiKeyService.php:135-138`）；两个迁移把存量明文 key 并进了 `name` 列、再把 `key` 列全部改成哈希（`module/Core/migrations/Version20241105094747.php:12-38`、`module/Core/migrations/Version20241105215309.php:14-40`）。
 
 `api_key_roles`：`role_name` STRING(255) 存 PHP enum（`AUTHORED_SHORT_URLS` / `DOMAIN_SPECIFIC` / `NO_ORPHAN_VISITS`，`module/Rest/src/ApiKey/Role.php:20-22`）；`meta` JSON NOT NULL 存角色参数（比如限定的域名 id 列表）（`...Rest.Entity.ApiKeyRole.php:31,38`）；FK `api_key_id` ON DELETE CASCADE。
 
@@ -248,7 +248,7 @@ Schema 管理方式的两个特征（判断，但可由文件结构佐证）：
 
 1. **分片槽位 upsert 计数器**：每次 visit 插入后，Doctrine `onFlush`/`postFlush` 监听器追加一条预聚合 upsert（`config/autoload/entity-manager.global.php:79-82` 注册监听）。MySQL 用 `INSERT ... VALUES (..., RAND()*100, 1) ON DUPLICATE KEY UPDATE count=count+1`（`module/Core/src/Visit/Listener/ShortUrlVisitsCountTracker.php:76-81`）；Postgres 用 `ON CONFLICT (short_url_id, potential_bot, slot_id) DO UPDATE SET count=count+1`（:91-98）；无 upsert 语义的引擎（SQLite/MSSQL）退化为「`FOR UPDATE` 锁定读 + insert/update 分支」（:113-150）。slot_id 随机打散热点行是整套方案的核心。读取侧总计用 `SUM(count)`（判断：从唯一键结构与 `ShortUrlVisitsCount` 实体关系推断，未见显式 SQL）。
 2. **长链查重走哈希列**：TEXT(2048) 不可整列索引，`long_url_hash BINARY(32)` + `IDX_long_url_hash` 让「找同链」变成等值查询（`...ShortUrl.Entity.ShortUrl.php:31-38`；哈希由实体 setter 维护 `module/Core/src/ShortUrl/Entity/ShortUrl.php:42-47`）。
-3. **明细表按查询方式建索引**：`IDX_visits_date`（时间过滤/排序，`...Visit.Entity.Visit.php:38`）；`IDX_visits_potential_bot` 复合索引 `(short_url_id, potential_bot)`（`module/Core/migrations/Version20230211171904.php:14-22`），支撑「按短链统计非机器人点击」。迁移还针对 MySQL 关闭事务包裹（DDL 隐式提交问题），`isTransactional()` 返回非 MySQL 平台才为 true（:26-29）。
+3. **明细表按查询方式建索引，查询变了就删旧索引**：`IDX_visits_date`（时间过滤/排序，`...Visit.Entity.Visit.php:38`）；`potential_bot` 上的单列索引 `visits_potential_bot_IDX`。迁移 `module/Core/migrations/Version20230211171904.php:14-22` 建过复合索引 `IDX_visits_potential_bot (short_url_id, potential_bot)`，`module/Core/migrations/Version20230303164233.php:17-24` 把它删掉换成单列索引，基线上不存在这个复合索引。迁移还针对 MySQL 关闭事务包裹（DDL 隐式提交问题），`isTransactional()` 返回非 MySQL 平台才为 true（`Version20230211171904.php:26-29`）。
 4. **撞码检查用悲观锁**：创建短链前 `shortCodeIsInUseWithLock` 以 `LockMode::PESSIMISTIC_WRITE` 锁定匹配行（`module/Core/src/ShortUrl/Repository/ShortUrlRepository.php:104-106`），防止并发创建同 (short_code, domain) 的重复行——唯一约束兜底之外，锁让「检查+插入」的窗口内不出现重复。
 5. **域名回退查询的排序语义**：`findOneWithDomainFallback` 用 `ORDER BY s.domain` 把「精确域名匹配」排到「NULL 域名（默认）」之前，一次 `setMaxResults(1)` 拿到最优匹配；因为 Postgres 与其他引擎的 NULL 排序方向相反，按平台切换 ASC/DESC（`ShortUrlRepository.php:32-68`）。文件内还留有明确的性能 FIXME：非严格模式下 `LOWER(s.short_code)` 函数条件使索引失效、性能大降（:39-40）——官方自己承认大小写不敏感匹配未解决。
 6. **平台差异的显式分支**：连接层按驱动设置 utf8mb4/utf8 字符集与 SSL 选项（`config/autoload/entity-manager.global.php:27-54`）；映射层 `fieldWithUtf8Charset` helper 给字符列统一指定 utf8 校集（各 mapping 文件通用模式）；MSSQL 给短码列强制大小写敏感校集（`...ShortUrl.Entity.ShortUrl.php:47-50`）。
@@ -265,7 +265,7 @@ Schema 管理方式的两个特征（判断，但可由文件结构佐证）：
 | 预聚合、计数器与反范式 | 每次写明细顺带按（对象,布尔维度,随机 1..100 slot）upsert 分桶计数行，读侧 SUM 小表 | `module/Core/src/Visit/Listener/ShortUrlVisitsCountTracker.php:76-150`、`...ShortUrlVisitsCount.php:50` | slot 数要按写并发调；跨 slot 聚合让「精确实时总数」变成近似秒级；无 upsert 的数据库要补锁读分支 |
 | 悲观锁 | 创建唯一资源前以写锁执行存在性检查，锁住「检查→插入」窗口 | `module/Core/src/ShortUrl/Repository/ShortUrlRepository.php:104-106` | 只保护有唯一索引兜底的热点键；高并发下锁等待会堆积，能 upsert 就别 select-then-insert |
 | JSON 灵活字段 | 权限角色的参数结构随枚举值变化，放 JSON 列并用唯一键防重复授权 | `module/Rest/config/entities-mappings/Shlinkio.Shlink.Rest.Entity.ApiKeyRole.php:38,48` | JSON 内字段无法建索引过滤，角色种类多且要按参数查询时就该拆列或拆表 |
-| 身份与凭据映射 | 凭据主表 + 「角色枚举行+参数」子表表达能力边界，删凭据级联删角色 | `module/Rest/config/entities-mappings/Shlinkio.Shlink.Rest.Entity.ApiKey.php`、`...ApiKeyRole.php` | 本项目 key 存明文便于展示；换成存哈希的系统别照抄这一列语义 |
+| 身份与凭据映射 | 凭据主表 + 「角色枚举行+参数」子表表达能力边界，删凭据级联删角色 | `module/Rest/config/entities-mappings/Shlinkio.Shlink.Rest.Entity.ApiKey.php`、`...ApiKeyRole.php` | 本项目的 `key` 列存 SHA-256 哈希，原 key 取不出来，所以用 `name` 列给人辨认；借鉴时先想清楚要不要展示原 key，再决定这一列存明文还是哈希 |
 | 状态机 | 长任务 status 用字符串枚举，索引与排序/过滤列一一对应 | `module/Core/migrations/Version20241212131058.php:39-54` | 枚举值写在注释而非 CHECK 约束里，脏值靠应用层把关（判断：DDL 未见 CHECK） |
 | 账本与流水 | 事件明细只增不改；昂贵解析出的维度拆成可共享独立表，外键 SET NULL 保明细 | `...Visit.Entity.Visit.php:53-60`、`...VisitLocation.php:14-53` | 维度表复用前要先想清楚去重键；「清空位置数据」这类批量删依赖 SET NULL 不破坏明细 |
 | 租户内业务编号 | 对外业务短码与内部自增 ID 分离，短码唯一性由（码,域名）复合唯一键表达 | `...ShortUrl.Entity.ShortUrl.php:19-24,118` | 短码大小写语义靠 bin 校集保证；业务编号列要按读路径建索引而不是只靠主键 |

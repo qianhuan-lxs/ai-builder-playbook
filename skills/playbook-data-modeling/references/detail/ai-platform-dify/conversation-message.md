@@ -1,5 +1,7 @@
 # Dify 子域深读：对话与消息
 
+> 本子域每张表的全部字段（列、类型、约束与索引）见 [schema/conversation-message.md](schema/conversation-message.md)。
+
 子域范围：`conversations`、`messages`、`message_feedbacks`、`message_files`、`message_annotations`、`app_annotation_hit_histories`、`app_annotation_settings`、`message_agent_thoughts`、`message_chains`、`pinned_conversations`、`saved_messages`、`end_users` 等 14 张表。证据基于快照 commit `c352bd2` [1]，`路径:行号` 相对快照根目录；`message_agent_thoughts` 与 `app_annotation_settings` 只读了存在性，列级设计未读到。
 
 ## 1. 子域要解决的业务问题

@@ -52,21 +52,21 @@ erDiagram
 
 Chatwoot 的 109 张业务表按业务含义分十三个子域。审计（audits）、安装配置、数据导入导出等通用子域不单独深读，在全景里带过；四个核心子域各有深读。
 
-| 子域 | 解决什么问题 | 表数量 | 深读 |
-| --- | --- | --- | --- |
-| 租户与身份 | 租户根表、共享用户、租户内角色、API 令牌、平台代理商授权、机器人坐席 | 11 张 | [tenant-role.md](../detail/support-chatwoot/tenant-role.md) |
-| 渠道接入 | 12 种渠道的配置分表与 inbox 多态收口 | 13 张 | [channel-contact.md](../detail/support-chatwoot/channel-contact.md) |
-| 客户身份 | 租户内联系人、渠道内身份映射、公司归属 | 5 张 | [channel-contact.md](../detail/support-chatwoot/channel-contact.md) |
-| 会话与消息 | 会话编号、消息流、附件、协作参与者、满意度、通话 | 7 张 | [conversation-message.md](../detail/support-chatwoot/conversation-message.md) |
-| SLA 与营销 | SLA 策略-应用-事件三段式；campaign 群发 | 5 张 | [conversation-message.md](../detail/support-chatwoot/conversation-message.md) |
-| 组织协作 | 团队/收件箱两级成员、分配策略、容量、通知、排班 | 12 张 | 见[领域对象全景](../detail/support-chatwoot/object-map.md) |
-| 自动化与效率 | 规则引擎、快捷回复、宏、标签 | 8 张 | 见[领域对象全景](../detail/support-chatwoot/object-map.md) |
-| 自定义字段 | 自定义属性元数据定义（值存各表 JSONB） | 1 张 | 见[领域对象全景](../detail/support-chatwoot/object-map.md) |
-| 知识库 | 门户、分类、文章、向量嵌入 | 7 张 | 见[领域对象全景](../detail/support-chatwoot/object-map.md) |
-| 平台与集成 | 平台应用授权、webhook、集成钩子、安装级配置 | 8 张 | 见[领域对象全景](../detail/support-chatwoot/object-map.md) |
-| 报表与审计 | 报表事件流与预聚合、变更审计 | 3 张 | [reporting-rollup.md](../detail/support-chatwoot/reporting-rollup.md) |
-| 数据导入导出 | 批量导入的任务/条目/映射/错误与导出 | 5 张 | 见[领域对象全景](../detail/support-chatwoot/object-map.md) |
-| AI（Captain/Copilot/会话监控） | AI 客服助手、坐席 Copilot、会话监控评估 | 24 张 | 见[领域对象全景](../detail/support-chatwoot/object-map.md) |
+| 子域 | 解决什么问题 | 表数量 | 深读 | 表结构 |
+| --- | --- | --- | --- | --- |
+| 租户与身份 | 租户根表、共享用户、租户内角色、API 令牌、平台代理商授权、机器人坐席 | 11 张 | [tenant-role.md](../detail/support-chatwoot/tenant-role.md) | [schema](../detail/support-chatwoot/schema/tenant-role.md) |
+| 渠道接入 | 12 种渠道的配置分表与 inbox 多态收口 | 13 张 | [channel-contact.md](../detail/support-chatwoot/channel-contact.md) | [schema](../detail/support-chatwoot/schema/channel-contact.md) |
+| 客户身份 | 租户内联系人、渠道内身份映射、公司归属 | 5 张 | [channel-contact.md](../detail/support-chatwoot/channel-contact.md) | [schema](../detail/support-chatwoot/schema/contact-identity.md) |
+| 会话与消息 | 会话编号、消息流、附件、协作参与者、满意度、通话 | 7 张 | [conversation-message.md](../detail/support-chatwoot/conversation-message.md) | [schema](../detail/support-chatwoot/schema/conversation-message.md) |
+| SLA 与营销 | SLA 策略-应用-事件三段式；campaign 群发 | 5 张 | [conversation-message.md](../detail/support-chatwoot/conversation-message.md) | [schema](../detail/support-chatwoot/schema/sla-and-campaigns.md) |
+| 组织协作 | 团队/收件箱两级成员、分配策略、容量、通知、排班 | 12 张 | 见[领域对象全景](../detail/support-chatwoot/object-map.md) | [schema](../detail/support-chatwoot/schema/org-collaboration.md) |
+| 自动化与效率 | 规则引擎、快捷回复、宏、标签 | 8 张 | 见[领域对象全景](../detail/support-chatwoot/object-map.md) | [schema](../detail/support-chatwoot/schema/automation.md) |
+| 自定义字段 | 自定义属性元数据定义（值存各表 JSONB） | 1 张 | 见[领域对象全景](../detail/support-chatwoot/object-map.md) | [schema](../detail/support-chatwoot/schema/custom-fields.md) |
+| 知识库 | 门户、分类、文章、向量嵌入 | 7 张 | 见[领域对象全景](../detail/support-chatwoot/object-map.md) | [schema](../detail/support-chatwoot/schema/knowledge-base.md) |
+| 平台与集成 | 平台应用授权、webhook、集成钩子、安装级配置 | 8 张 | 见[领域对象全景](../detail/support-chatwoot/object-map.md) | [schema](../detail/support-chatwoot/schema/platform-integrations.md) |
+| 报表与审计 | 报表事件流与预聚合、变更审计 | 3 张 | [reporting-rollup.md](../detail/support-chatwoot/reporting-rollup.md) | [schema](../detail/support-chatwoot/schema/reporting-rollup.md) |
+| 数据导入导出 | 批量导入的任务/条目/映射/错误与导出 | 5 张 | 见[领域对象全景](../detail/support-chatwoot/object-map.md) | [schema](../detail/support-chatwoot/schema/data-import-export.md) |
+| AI（Captain / Copilot / 会话监控） | AI 客服助手、坐席 Copilot、会话监控评估 | 24 张 | 见[领域对象全景](../detail/support-chatwoot/object-map.md) | [schema](../detail/support-chatwoot/schema/ai.md) |
 
 全部表的一行式清单见[领域对象全景](../detail/support-chatwoot/object-map.md)。
 

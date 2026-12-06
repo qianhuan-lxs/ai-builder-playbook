@@ -1,6 +1,8 @@
 # Dify 子域深读：租户、账号与身份
 
-子域范围：`tenants`、`accounts`、`tenant_account_joins` 及凭证（OAuth、个人访问令牌、资源令牌）与审计，共 19 张表。证据基于快照 commit `c352bd2` [1]，`路径:行号` 相对快照根目录。
+> 本子域每张表的全部字段（列、类型、约束与索引）见 [schema/tenant-account.md](schema/tenant-account.md)。
+
+子域范围：`tenants`、`accounts`、`tenant_account_joins` 及凭证（OAuth、个人访问令牌、资源令牌）与审计，另含仅由迁移建表的 `tenant_credit_pools` 配额池，共 20 张表。证据基于快照 commit `c352bd2` [1]，`路径:行号` 相对快照根目录。
 
 ## 1. 子域要解决的业务问题
 

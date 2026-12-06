@@ -1,5 +1,7 @@
 # Chatwoot 子域深读：报表事件与预聚合（3 张表 + 服务层）
 
+> 本子域每张表的全部字段（列、类型、约束与索引）见 [schema/reporting-rollup.md](schema/reporting-rollup.md)。
+
 覆盖表：reporting_events、reporting_events_rollups，以及写路径服务 `app/services/reporting_events/`（rollup_service.rb、backfill_service.rb、event_metric_registry.rb）。audits 表属通用审计，只在全景带过。全文路径相对快照根目录；`schema.rb` 指 `db/schema.rb`。基线：chatwoot/chatwoot @ c9204f1（快照经 GitHub tarball 获取）。
 
 ## 1. 子域要解决的业务问题

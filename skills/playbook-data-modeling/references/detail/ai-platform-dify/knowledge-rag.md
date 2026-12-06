@@ -1,5 +1,7 @@
 # Dify 子域深读：知识库与检索（RAG 主链路）
 
+> 本子域每张表的全部字段（列、类型、约束与索引）见 [schema/knowledge-rag.md](schema/knowledge-rag.md)。
+
 子域范围：RAG 主链路 21 张表（`datasets`、`documents`、`document_segments`、`child_chunks`、`embeddings`、处理规则、关键词表、collection 绑定、元数据、权限、外部知识 API 等）；KnowledgeFS 与知识 Agent 共 25 张只在全景带过。证据基于快照 commit `c352bd2` [1]，`路径:行号` 相对快照根目录。
 
 ## 1. 子域要解决的业务问题

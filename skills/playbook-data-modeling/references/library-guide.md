@@ -8,10 +8,10 @@
 - **四层结构**：
   1. **卡片**（`references/cards/`）：入口。讲这个行业的建模难题、骨干实体关系、12–18 张骨干表的逐列解读、性能优化、可迁移的模式。
   2. **领域对象全景**（`references/detail/<项目>/object-map.md`）：项目自己建的全部业务表，按子域分组。要设计一个新领域的表时，先在这里看「这类业务通常有哪些对象」。
-  3. **表结构**（`references/detail/<项目>/schema/<子域>.md`）：每个子域每张表的原始字段定义——列、类型、约束、索引，逐列照录，不概括。想照着设计一张表时读这一层。目前只有 open-ai-canvas 有。
+  3. **表结构**（`references/detail/<项目>/schema/<子域>.md`）：每个子域每张表的原始字段定义——列、类型、约束、索引，逐列照录，不概括。想照着设计一张表时读这一层。17 个项目里有 8 个有，名单见「覆盖范围」。
   4. **子域深读**（`references/detail/<项目>/<子域>.md`）：只在表多的项目里写。把一个子域的实体、约束、状态机、查询与索引讲透，回答的是「为什么这样设计」。
-- **表结构**：是改写后的列清单或建表要点，不照搬原建表文件。逐列解读只展开非显然的列，常规列合并带过。
-- **表数量的口径**：只数项目自己建的业务表，不含框架的会话、缓存表和数据库内部表；按同一规则分表的（按月份、按站点等）算一类，并写明分表规则。
+- **卡片里的「表结构」一行与「表结构」层不是一回事**：卡片「骨干表逐列解读」里每张表先用一行列出表结构，常规列（主键、时间戳、普通外键）合并带过，把篇幅留给设计意图；要看一张表全部的列，读「表结构」层，那里逐列照录、不概括。
+- **表数量的口径**：只数项目自己建的业务表，不含框架的会话、缓存表和数据库内部表；按同一规则分表的（按月份、按站点等）算一类，并写明分表规则。以基线上的最终 schema 为准：迁移里建过、后来被删掉或取代的表不算，在小节正文里交代去向；只在迁移里建、没有模型类的表真实存在，要算进去并注明。
 - **许可证**：以快照里的 `LICENSE` 文件为准；GitHub 识别不出时由拆解人判断并说明依据。借鉴设计思路不受影响，复制代码必须遵守对方许可证。
 - **性能与优化**：只收录从 DDL、迁移、索引、查询代码或官方文档里读到的内容；没读到就写「未读到」。
 - **规模**：star 数只是规模参考，以仓库页面为准。
@@ -77,12 +77,29 @@
 - **模式标签**：卡片「可迁移的建模模式」一列必须用受控词表（定义在仓库根的 `scripts/build-pattern-index.mjs` 里），否则脚本会报错。需要新模式时先改词表。
 - **取快照**：`skills/playbook-project-research/scripts/fetch-snapshot.sh`，下载结果不提交。
 
+### 重新提取表结构
+
+基线升级、或全景增删了表之后，在该项目卡片声明的 commit 上取源码，运行它的提取脚本，再运行 `scripts/link-schema.mjs <项目目录名>` 接线。脚本读全景的小节，校验全景里的每张表都对上了源码里的定义，对不上就报错退出；生成的文件不要手改。各项目的脚本与表定义在源码里的位置：
+
+| 项目 | 提取脚本 | 表定义在源码的哪里 | 怎么提取 |
+| --- | --- | --- | --- |
+| open-ai-canvas | `scripts/extract/open-ai-canvas.mjs` | `backend/internal/model/` 的 GORM 结构体 | 表名、列名、索引名和「哪些字段会成列」的规则移植自 GORM v1.31.2 及它依赖的复数化库，用上游自带的测试校验 |
+| Chatwoot | `scripts/extract/support-chatwoot.mjs` | `db/schema.rb`（ActiveRecord 结构转储） | 逐块解析 `create_table`，外键取自文件尾部的 `add_foreign_key`；没写 `id:` 选项的表按 Rails 规则补隐含主键 |
+| Shlink | `scripts/extract/shortlink-shlink.mjs` | `module/*/config/entities-mappings/` 的 Doctrine 函数式映射，增量在 `module/Core/migrations/` | 按 Doctrine ORM 3.7 与 DBAL 4 生成 DDL 的规则补出可空性、默认长度和索引名 |
+| Dify | `scripts/extract/ai-platform-dify.mjs` | `api/models/` 的 SQLAlchemy 2.0 模型，另有 1 张只在迁移里建的表 | 可空性、默认值和未命名约束的命名按 SQLAlchemy 2.0.49 的源码；用 261 个迁移交叉校验列集合 |
+| mall | `scripts/extract/ecommerce-mall.mjs` | `document/sql/mall.sql`（MySQL 建表语句） | 按语句块解析 `CREATE TABLE`；用 `mall-mbg` 里的实体类交叉校验列名 |
+| Jeepay | `scripts/extract/payment-jeepay.mjs` | `docs/sql/init.sql` | 同上；用 `jeepay-core` 里的实体类交叉校验列名 |
+| Zulip | `scripts/extract/im-zulip.mjs` | `zerver/models/`、`analytics/models.py`、`confirmation/models.py`（Django 5.2 模型） | 解析模型类，派生规则移植自 Django；用迁移回放交叉校验列集合 |
+| Nakama | `scripts/extract/game-nakama.mjs` | `migrate/sql/` 的 sql-migrate 迁移 | 按文件名顺序重放 Up 段，取每张表的最终定义；用 Go 代码里的 `INSERT` 语句交叉校验列名 |
+
 ## 覆盖范围
 
 已拆解的项目见技能入口的卡片索引。判断：选项目的标准是「数据建模有代表性、schema 可读、许可证允许学习」，不是 star 数越高越好——教学项目、练习项目会如实标注定位，不当成生产级实现。
 
 证据深度有两种：多数项目只有快照，没有提交历史，回答不了「为什么这样设计」；「AI 创作工作台」一张用的是带完整历史的克隆，它的深读在「取舍与坑」里引用了迁移账本的版本与提交说明。以后拆解新项目时，如果仓库能完整克隆，优先用克隆。
 
-表结构层目前只有 open-ai-canvas：19 个子域、170 张表、2102 列，由 `scripts/extract/open-ai-canvas.mjs` 从 GORM 结构体提取。其余 16 个项目的表还只有卡片和深读里的解读，没有逐列的字段全录，按子域补齐是下一步。
+表结构层已有 8 个项目，共 88 个子域文件、721 张表、8230 列：open-ai-canvas（19 个子域、170 张表）、Chatwoot（13、109）、Shlink（5、14）、Dify（18、238）、mall（6、76）、Jeepay（5、23）、Zulip（15、72）、Nakama（7、19）。各项目怎么提取见「重新提取表结构」。其余 9 个项目（LiteLLM、InvenTree、OpenMRS、Matomo、Saleor、Ghost、Redmine、Immich、Kill Bill）的表还只有卡片和深读里的解读，没有逐列的字段全录。
+
+提取表结构时顺带把全景对着源码重新清点了一遍，改正了几处与源码不符的地方，都记在仓库的变更记录里。其中一种值得注意：表数按最终 schema 计，迁移里建过、后来又被删掉或取代的表不算（Nakama 的 `purchase_receipt` 被 `purchase` 取代；反过来，只在迁移里建、没有模型类的表真实存在，要算进去并注明，如 Dify 的 `tenant_credit_pools`）。
 
 尚未拆解、但值得排进后续批次的：身份认证（Keycloak、Zitadel 的事件溯源存储）、工作流引擎（Temporal）、ERP 与复式记账（Odoo、ERPNext）、社区论坛（Discourse）、代码托管（Gitea）、物联网时序（ThingsBoard）、通用资源存储（HAPI FHIR、Medplum 的 JSONB 方案）、产品分析与实验平台（PostHog）、LLM 可观测（Langfuse）。

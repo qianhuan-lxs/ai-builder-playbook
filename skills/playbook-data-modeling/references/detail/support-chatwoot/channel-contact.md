@@ -1,5 +1,7 @@
 # Chatwoot 子域深读：渠道接入与客户身份（18 张表）
 
+> 本篇涉及的 2 个子域，每张表的全部字段分别见 [schema/channel-contact.md](schema/channel-contact.md)、[schema/contact-identity.md](schema/contact-identity.md)。
+
 覆盖表：inboxes、channel_web_widgets、channel_whatsapp、channel_api、channel_email、channel_facebook_pages、channel_instagram、channel_line、channel_sms、channel_telegram、channel_tiktok、channel_twilio_sms、channel_twitter_profiles、contacts、contact_inboxes、companies、notes、contact_identity_signing_keys。全文路径相对快照根目录；`schema.rb` 指 `db/schema.rb`。基线：chatwoot/chatwoot @ c9204f1（快照经 GitHub tarball 获取）。
 
 ## 1. 子域要解决的业务问题
