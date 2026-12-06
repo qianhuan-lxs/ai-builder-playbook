@@ -68,3 +68,4 @@ description: 行业数据建模库：17 个开源项目的数据表建模拆解�
 | `references/detail/<项目>/schema/<子域>.md` | 要照着设计一张表，需要看成熟项目的这张表到底有哪些列、什么类型和约束、建了哪些索引。逐列照录，不概括。目前只有 open-ai-canvas 有 |
 | `references/library-guide.md` | 读卡片的约定、各层内容的编写规格、维护流程、覆盖范围与待拆名单。要往库里加项目或修改卡片前必读 |
 | `scripts/extract/open-ai-canvas.mjs` | 基线升级后重新提取 open-ai-canvas 的表结构：`node scripts/extract/open-ai-canvas.mjs <源码根目录>`，源码须在卡片声明的 commit 上 |
+| `scripts/link-schema.mjs` | 某个项目的表结构生成之后，把它的全景、深读、卡片接上指向：`node scripts/link-schema.mjs <项目目录名>`，可重复运行 |
