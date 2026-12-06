@@ -2,6 +2,8 @@
 
 > 基线：saleor/saleor @ `f2f4d44`（BSD-3-Clause，快照经 GitHub tarball 获取）。`路径:行号` 相对快照根目录，只对该 commit 有效。
 
+> 本篇涉及的 2 个子域，每张表的全部字段分别见 [schema/checkout.md](schema/checkout.md)、[schema/payment.md](schema/payment.md)。
+
 > 解决的问题：游客也要能购物（会话怎么标识）、结账是并发热点（两个标签页同时结算怎么办）、支付要幂等（PSP 回调重放不能多扣钱）、支付金额与状态要可审计。本文所有 `路径:行号` 出自快照 [1]。Saleor 用「token 主键 + 行锁 + 幂等键唯一约束」回答。
 
 ## 1. 实体与关系

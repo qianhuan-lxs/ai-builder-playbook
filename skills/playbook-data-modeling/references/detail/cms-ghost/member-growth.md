@@ -1,5 +1,7 @@
 # Ghost 子域深读：会员与增长（19 张表）
 
+> 本子域每张表的全部字段（列、类型、约束与索引）见 [schema/member-growth.md](schema/member-growth.md)。
+
 覆盖表：members、labels、members_labels、segments、posts_segments、members_metafields、members_metafield_bindings、members_metafield_values、suppressions、mentions、milestones、recommendations、recommendation_click_events、recommendation_subscribe_events、members_feedback、comments、comment_likes、comment_reports、members_newsletters。全文路径相对快照根目录；`schema.ts` 指 `ghost/core/server/data/schema/schema.ts`。基线：TryGhost/Ghost @ 9502144（快照经 GitHub tarball 获取）。
 
 ## 1. 子域要解决的业务问题

@@ -2,6 +2,8 @@
 
 > 基线：saleor/saleor @ `f2f4d44`（BSD-3-Clause，快照经 GitHub tarball 获取）。`路径:行号` 相对快照根目录，只对该 commit 有效。
 
+> 本篇涉及的 2 个子域，每张表的全部字段分别见 [schema/order.md](schema/order.md)、[schema/invoice.md](schema/invoice.md)。
+
 > 解决的问题：订单一旦成交就成历史——价格要冻结、商品名要冻结、引用的商品/用户/地址可以被删但不能破坏订单；履约可以多次部分发货；每一次状态变化要留审计；对外要有友好的递增单号。本文所有 `路径:行号` 出自快照 [1]。
 
 ## 1. 实体与关系
@@ -28,7 +30,7 @@ erDiagram
 - 快照与软引用（:132-196）：`user`/`billing_address`/`shipping_address` FK 全部 SET_NULL 且 related_name="+"（不建反向关系）；`shipping_method_name / collection_point_name` 名称列直接复制（:185-190）；`original` 自引用 FK（:162-164）支持复制单；`channel` PROTECT（:192-196）。
 - 金额全量冗余：运费/小计/总计等都是 `*_net_amount + *_gross_amount` DECIMAL 对（TaxedMoneyField 组合，:197-227）。
 - 反范式与溯源列：`checkout_token CHAR(36)`（:266）+ manager `get_by_checkout_token`（:49-51）；`lines_count`（:268）；`voucher_code` 快照。
-- 索引清单（:404-439）：trigram GIN `search_document`/`user_email`、GIN `search_vector`、GIN `voucher_code`、B-tree `created_at`、`(user_email, user_id)`、`checkout_token`、`lines_count`、`total_gross_amount`、`total_net_amount`、`status`——每一条对应一个后台真实筛选路径。
+- 索引清单（:404-439）：trigram GIN `search_document`/`user_email`、GIN `search_vector`、GIN `voucher_code`、B-tree `created_at`、GIN `(user_email, user_id)`、B-tree `checkout_token`、`lines_count`、`total_gross_amount`、`total_net_amount`、`status`——每一条对应一个后台真实筛选路径。
 
 ### OrderLine（:567-756）
 

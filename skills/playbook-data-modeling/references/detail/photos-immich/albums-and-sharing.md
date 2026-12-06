@@ -2,6 +2,8 @@
 
 > 基线：immich-app/immich @ a703878（GitHub tarball 只读快照）。`路径:行号` 相对快照根目录。
 
+> 本子域每张表的全部字段（列、类型、约束与索引）见 [schema/albums-and-sharing.md](schema/albums-and-sharing.md)。
+
 ## 1. 这个子域解决什么业务问题
 
 照片是私人资产，「给别人看」有四种授权形态，它们的约束各不相同：
@@ -65,7 +67,7 @@ erDiagram
 
 ### shared_link / shared_link_asset（`server/src/schema/tables/shared-link.table.ts:14-53`、`shared-link-asset.table.ts:5-12`）
 
-- `key bytea` 唯一且索引，列注释 "use to access the individual asset"（:25-26）：URL 里的密钥即凭据，索引保证常数时间查行。判断：存的是随机密钥本身（不是用户密码哈希），唯一索引即访问凭据表。
+- `key bytea` 唯一且索引，列旁源码注释写着 "use to access the individual asset"（:25-26；源码行内注释，不是数据库列注释）：URL 里的密钥即凭据，索引保证常数时间查行。判断：存的是随机密钥本身（不是用户密码哈希），唯一索引即访问凭据表。
 - `type` 枚举（:28-29）区分整册/散张两种形态：整册走可空 `albumId` 外键（:40-41），散张走 `shared_link_asset` 成员表（双外键复合主键，无其他列——纯关联）。
 - `expiresAt`（:34-35）可空=永久；`password` 可空（:49-50）；`allowUpload`/`allowDownload`/`showExif` 三个能力开关（:37-47）——判断：能力只有三个布尔，落列比建权限表划算；增加能力类型时再加列即可。
 - `slug` 可空唯一（:52-53）：自定义短路径，唯一性由数据库保证。

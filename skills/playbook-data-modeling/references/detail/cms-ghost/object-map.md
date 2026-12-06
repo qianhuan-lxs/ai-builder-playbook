@@ -1,5 +1,7 @@
 # Ghost 领域对象全景
 
+> 基线：TryGhost/Ghost @ 9502144（MIT；GitHub tarball 快照）。本文 `路径:行号` 相对快照根目录，只对该 commit 有效。
+
 Ghost 是单站自托管的订阅出版平台：内容发布、Newsletter 投放、会员付费三条业务线共用一套 schema。本文按子域列出快照内全部业务表。
 
 **口径**：数 `ghost/core/server/data/schema/schema.ts`（commit 9502144 对应快照）schema 对象的全部顶层键，共 **117 张**，全部为项目自建表（Ghost 没有 ORM 框架表；登录会话、OAuth、限流虽是基础设施，但都是项目自己建的表，计入）。`views.ts` 里的 SQL 视图不是表，不计。表数数法：`grep -c '^  [a-z_]*: {' ghost/core/server/data/schema/schema.ts`。
@@ -9,6 +11,8 @@ Ghost 是单站自托管的订阅出版平台：内容发布、Newsletter 投放
 ## 内容与修订（12 张）
 
 发布是这条子域的核心问题：一篇帖子有 post/page 两种形态、draft→published→（可选 sent）的状态流、公开或按套餐付费两种可见性，还要支撑多作者、标签、手工策展集合与两级编辑历史。posts 是主体，其余表围绕它做扩展、关联或快照。
+
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/content-revision.md](schema/content-revision.md)。
 
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
@@ -28,6 +32,8 @@ Ghost 是单站自托管的订阅出版平台：内容发布、Newsletter 投放
 ## 会员与增长（19 张）
 
 订阅者是「读者身份」，与 staff（users）完全隔离。这条子域要解决：会员怎么被筛选和分组（标签、分段、自定义字段）、怎么留住（评论、反馈）、增长怎么度量（推荐位、里程碑）、谁不该再收邮件（抑制名单）。
+
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/member-growth.md](schema/member-growth.md)。
 
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
@@ -54,6 +60,8 @@ Ghost 是单站自托管的订阅出版平台：内容发布、Newsletter 投放
 ## 订阅与计费（23 张）
 
 付费是「本地意图」与「Stripe 现实」的双账本：本地 subscriptions 表达会员应该有什么，Stripe 镜像表表达网关看到什么，查找表收敛出当前生效订阅。套餐、优惠、礼品、机器支付与打赏各有一套小表。
+
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/billing-subscription.md](schema/billing-subscription.md)。
 
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
@@ -85,6 +93,8 @@ Ghost 是单站自托管的订阅出版平台：内容发布、Newsletter 投放
 
 会员生命周期每次变化都记一行：这张事件表族既是审计日志也是统计真相源（members 行内的计数器由它们驱动）。事件列只记「变化量」（from/to、amount、mrr_delta），不记全量快照。归因列（attribution_*、referrer_*、utm_*）在创建/订阅类事件上重复出现，是市场归因的标准列族。
 
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/event-ledger.md](schema/event-ledger.md)。
+
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
 | members_created_events | 注册事件（含归因） | member_id 级联；attribution_id 索引；source 枚举；batch_id | 归因列族的标准模板 | 深读[member-growth](member-growth.md) |
@@ -105,6 +115,8 @@ Ghost 是单站自托管的订阅出版平台：内容发布、Newsletter 投放
 
 一篇帖子可以是一次 Newsletter 投放：emails 是投放任务（1:1 挂 posts），email_batches 按 API 提交切批，email_recipients 逐收件人记状态，失败与投诉各有明细表。
 
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/email-delivery.md](schema/email-delivery.md)。
+
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
 | newsletters | Newsletter 刊物定义 | name/slug 唯一；status 枚举 active/archived；大量版式列 | 版式即列（设计 token 化），而非 JSON 大对象 | 骨干表 10 背景表 |
@@ -119,6 +131,8 @@ Ghost 是单站自托管的订阅出版平台：内容发布、Newsletter 投放
 ## 自动化（9 张）
 
 面向会员生命周期的可视化自动化：触发条件 → 动作节点（等待/发邮件）→ 有向边连成流程；每次运行与步进单独留痕，欢迎邮件是它的第一个产品化场景。
+
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/automations.md](schema/automations.md)。
 
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
@@ -136,6 +150,8 @@ Ghost 是单站自托管的订阅出版平台：内容发布、Newsletter 投放
 
 staff RBAC 与对外集成凭据。owner/admin/editor/author/contributor 角色是种子数据；权限模型预留了实例级 ACL 但未使用。
 
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/staff-and-permissions.md](schema/staff-and-permissions.md)。
+
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
 | users | staff 用户 | email/slug 唯一；status 含 warn-1..4 渐进警告；bcrypt 密码列限长 60 | 员工状态有「渐进警告」档位 | 常规 |
@@ -152,6 +168,8 @@ staff RBAC 与对外集成凭据。owner/admin/editor/author/contributor 角色�
 ## 认证与平台设施（23 张）
 
 登录会话与 OAuth2 服务器新旧两套并存（旧 sessions 与 Better Auth 引入的 user_* 表族、oauth_* 表族），外加任务队列、事件外发、限流、站点设置与应用安装框架。这些是基础设施子域，不单独深读。
+
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/auth-and-platform.md](schema/auth-and-platform.md)。
 
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |

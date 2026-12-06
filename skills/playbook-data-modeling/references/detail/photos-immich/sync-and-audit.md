@@ -2,6 +2,8 @@
 
 > 基线：immich-app/immich @ a703878（GitHub tarball 只读快照）。`路径:行号` 相对快照根目录。
 
+> 本子域每张表的全部字段（列、类型、约束与索引）见 [schema/sync-and-audit.md](schema/sync-and-audit.md)。
+
 ## 1. 这个子域解决什么业务问题
 
 移动端离线可用，重新上线时要问一个问题：「给我从上次之后的所有变化」。数据库必须能可靠回答三件事：

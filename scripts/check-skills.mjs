@@ -146,6 +146,23 @@ for (const file of mdFiles) {
     }
   }
 
+  // 正文里不在代码段的标签样式尖括号文本（<tenant_id>）：GitHub 把它当成 HTML 标签，内容悄悄消失。自动链接与 \< 转义除外
+  {
+    const tag = /<(\/?)[A-Za-z][A-Za-z0-9-]*(\s+[A-Za-z_:][A-Za-z0-9_.:-]*(\s*=\s*("[^"]*"|'[^']*'|[^\s"'=<>`]+))?)*\s*\/?>/;
+    let inFence = false;
+    const lines = text.split(/\r?\n/);
+    for (let i = 0; i < lines.length; i++) {
+      if (/^(```|~~~)/.test(lines[i])) inFence = !inFence;
+      if (inFence) continue;
+      // 去掉行内代码、链接目标与已转义的写法
+      const bare = lines[i].replace(/`[^`]*`/g, "").replace(/\]\([^)]*\)/g, "]").replace(/\\</g, "");
+      const m = tag.exec(bare);
+      if (m && !/^<(?:https?:|mailto:)/i.test(m[0])) {
+        errors.push(`${rel(file)}:${i + 1}: 正文里的 ${m[0].slice(0, 40)} 不在代码段里，会被当成 HTML 标签吃掉；放进反引号，或把 < 写成 &lt;`);
+      }
+    }
+  }
+
   // 引用编号：正文用到的 [n] 必须在「## 来源」里定义
   // 约定与索引类文件本身是撰写约定或链接清单，不需要「## 来源」：建模库的指南与生成物、以 -index.md 结尾的资源索引
   const isIndex = /^skills\/playbook-data-modeling\/references\/(library-guide|patterns-across-projects)\.md$/.test(rel(file)) || /-index\.md$/.test(rel(file));

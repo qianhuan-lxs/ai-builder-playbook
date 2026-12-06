@@ -160,5 +160,5 @@
 | 设计某类业务的表，想先看成熟项目怎么建 | `skills/playbook-data-modeling/SKILL.md` 的卡片索引 |
 | 同一类建模问题（多租户、乐观锁、账本、历史版本、自定义字段……）在不同行业怎么解 | `skills/playbook-data-modeling/references/patterns-across-projects.md` |
 | 要往建模库里加一个项目，或修改卡片、全景、深读 | `skills/playbook-data-modeling/references/library-guide.md` |
-| 想照着成熟项目设计一张表，要看它某张表的全部字段（列、类型、约束、索引） | `skills/playbook-data-modeling/references/detail/<项目>/schema/`：17 个项目里有 12 个有，按子域分文件，从全景的分节进入 |
+| 想照着成熟项目设计一张表，要看它某张表的全部字段（列、类型、约束、索引） | `skills/playbook-data-modeling/references/detail/<项目>/schema/`：17 个项目都有，按子域分文件，从全景的分节进入 |
 | 某个项目的基线升级后，重新提取它的表结构 | `skills/playbook-data-modeling/scripts/extract/` 下该项目的脚本；哪个项目用哪个脚本，见建模库指南的「重新提取表结构」 |

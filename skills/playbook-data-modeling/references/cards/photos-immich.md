@@ -52,17 +52,17 @@ erDiagram
 
 ## 子域与深读
 
-全部业务表按子域的全景清单见 [object-map](../detail/photos-immich/object-map.md)。
+全部业务表按子域的全景清单见 [object-map](../detail/photos-immich/object-map.md)。每个子域每张表的全部字段见「表结构」一列的文件，由提取脚本从源码生成，不做概括。
 
-| 子域 | 解决什么问题 | 表数 | 深读 |
-| --- | --- | --- | --- |
-| 资产本体与派生文件 | 上传去重、产物管理、EXIF/OCR 摄取、任务幂等、文件搬移 | 13 | [asset-and-files](../detail/photos-immich/asset-and-files.md) |
-| 人物、人脸与检索 | 人脸聚类、CLIP/OCR/地名四条检索路径 | 11 | [people-and-search](../detail/photos-immich/people-and-search.md) |
-| 相册与共享 | 四种授权形态：协作/伴侣/匿名链接/互动 | 6 | [albums-and-sharing](../detail/photos-immich/albums-and-sharing.md) |
-| 组织与回忆 | 堆叠、回忆卡片、标签树 | 6 | 见全景「组织与回忆」小节 |
-| 账号与凭据 | 登录会话树、API Key、Passkey、配额 | 7 | 见全景「账号与凭据」小节 |
-| 同步与审计 | 增量同步协议：游标 + 检查点 + 删除流水 | 18 | [sync-and-audit](../detail/photos-immich/sync-and-audit.md) |
-| 互动、插件与工作流 | 评论/点赞、WASM 插件、串流会话 | 10 | 见全景「互动、插件与工作流」小节 |
+| 子域 | 解决什么问题 | 表数 | 深读 | 表结构 |
+| --- | --- | --- | --- | --- |
+| 资产本体与派生文件 | 上传去重、产物管理、EXIF/OCR 摄取、任务幂等、文件搬移 | 13 | [asset-and-files](../detail/photos-immich/asset-and-files.md) | [schema](../detail/photos-immich/schema/asset-and-files.md) |
+| 人物、人脸与检索 | 人脸聚类、CLIP/OCR/地名四条检索路径 | 11 | [people-and-search](../detail/photos-immich/people-and-search.md) | [schema](../detail/photos-immich/schema/people-and-search.md) |
+| 相册与共享 | 四种授权形态：协作/伴侣/匿名链接/互动 | 6 | [albums-and-sharing](../detail/photos-immich/albums-and-sharing.md) | [schema](../detail/photos-immich/schema/albums-and-sharing.md) |
+| 组织与回忆 | 堆叠、回忆卡片、标签树 | 6 | 见全景「组织与回忆」小节 | [schema](../detail/photos-immich/schema/organization-and-memories.md) |
+| 账号与凭据 | 登录会话树、API Key、Passkey、配额 | 7 | 见全景「账号与凭据」小节 | [schema](../detail/photos-immich/schema/identity-and-credentials.md) |
+| 同步与审计 | 增量同步协议：游标 + 检查点 + 删除流水 | 18 | [sync-and-audit](../detail/photos-immich/sync-and-audit.md) | [schema](../detail/photos-immich/schema/sync-and-audit.md) |
+| 互动、插件与工作流 | 评论/点赞、WASM 插件、串流会话 | 10 | 见全景「互动、插件与工作流」小节 | [schema](../detail/photos-immich/schema/activity-and-workflows.md) |
 
 ## 骨干表逐列解读
 
@@ -185,7 +185,7 @@ erDiagram
 
 表结构（`server/src/schema/tables/asset-face.table.ts:50-113`）：`(assetId, personGroupId)` 复合主键（:54-69）、bounding box 六整数列 + `imageWidth/Height`（:71-87）、时间戳为常规列。
 
-非显然列：`sourceType`（:89-90）区分 ML/手动，重算保留手动；`isVisible` + `deletedAt`（:92-102）人脸级展示开关与软删除；**反范式三列** `ownerId`/`assetVisibility`/`assetDeletedAt` 从 asset 拷贝，列注释直说 "copied from the asset by triggers, so face queries can filter on them without joining asset"（:104-112）。
+非显然列：`sourceType`（:89-90）区分 ML/手动，重算保留手动；`isVisible` + `deletedAt`（:92-102）人脸级展示开关与软删除；**反范式三列** `ownerId`/`assetVisibility`/`assetDeletedAt` 从 asset 拷贝，列上方源码注释写着 "copied from the asset by triggers, so face queries can filter on them without joining asset"（:104-112；源码注释而非数据库列注释）。
 
 索引与约束：三条部分索引（:38-49）——成员查询、可见脸集合、某人时间轴；BEFORE 触发器带 `WHEN OLD... IS NOT DISTINCT FROM NEW` 条件（:23-29）。
 
@@ -195,7 +195,7 @@ erDiagram
 
 用途：人脸 embedding 检索。
 
-表结构（`server/src/schema/tables/face-search.table.ts:11-16`）：`faceId` 外键即主键，`embedding vector(512)`，无其他列。
+表结构（`server/src/schema/tables/face-search.table.ts:11-16`）：`faceId` 外键即主键，`embedding` 落库为 `halfvec(512)`（声明写 vector(512)，`server/src/schema/migrations/1744910873969-InitialMigration.ts:160`），无其他列。
 
 索引与约束：HNSW `vector_cosine_ops, ef_construction=300, m=16`（:5-10）；向量列 `synchronize: false` 由迁移单独管理。
 
@@ -205,7 +205,7 @@ erDiagram
 
 用途：全图 CLIP 向量语义检索。
 
-表结构（`server/src/schema/tables/smart-search.table.ts:12-17`）：`assetId` 外键即主键，`embedding vector(512)`。
+表结构（`server/src/schema/tables/smart-search.table.ts:12-17`）：`assetId` 外键即主键，`embedding` 落库为 `halfvec(512)`（声明写 vector(512)，`server/src/schema/migrations/1744910873969-InitialMigration.ts:187`）。
 
 非显然列：`storage: 'external'`（:16）把向量放 TOAST 外部存储——512 维约 2KB/行，内联会污染热页。
 
@@ -261,7 +261,7 @@ erDiagram
 
 表结构（`server/src/schema/tables/shared-link.table.ts:14-53`）：`id`、userId、`createdAt` 为常规列；**没有软删除列**。
 
-非显然列：`key bytea` 唯一索引，列注释 "use to access the individual asset"（:25-26）；`type` 枚举区分整册/散张（:28-29），整册走可空 `albumId`（:40-41）、散张走 `shared_link_asset` 成员表；`expiresAt`（:34-35）、`password`（:49-50）可空；`allowUpload/allowDownload/showExif` 能力开关（:37-47）；`slug` 可空唯一（:52-53）。
+非显然列：`key bytea` 唯一索引，列旁源码注释 "use to access the individual asset"（:25-26；源码注释而非数据库列注释）；`type` 枚举区分整册/散张（:28-29），整册走可空 `albumId`（:40-41）、散张走 `shared_link_asset` 成员表；`expiresAt`（:34-35）、`password`（:49-50）可空；`allowUpload/allowDownload/showExif` 能力开关（:37-47）；`slug` 可空唯一（:52-53）。
 
 主要查询：匿名鉴权按 key 等值——唯一索引常数时间。判断：能力开关落列不建权限表；撤销=物理删行。
 

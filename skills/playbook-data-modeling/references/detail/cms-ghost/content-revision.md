@@ -1,5 +1,7 @@
 # Ghost 子域深读：内容与修订（12 张表）
 
+> 本子域每张表的全部字段（列、类型、约束与索引）见 [schema/content-revision.md](schema/content-revision.md)。
+
 覆盖表：posts、posts_meta、posts_authors、posts_tags、tags、collections、collections_posts、snippets、redirects、mobiledoc_revisions、post_revisions、custom_theme_settings。全文路径相对快照根目录；`schema.ts` 指 `ghost/core/server/data/schema/schema.ts`。基线：TryGhost/Ghost @ 9502144（快照经 GitHub tarball 获取）。
 
 ## 1. 子域要解决的业务问题

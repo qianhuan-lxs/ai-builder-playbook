@@ -2,6 +2,8 @@
 
 > 基线：immich-app/immich @ a703878（GitHub tarball 只读快照）。`路径:行号` 相对快照根目录。
 
+> 本子域每张表的全部字段（列、类型、约束与索引）见 [schema/asset-and-files.md](schema/asset-and-files.md)。
+
 ## 1. 这个子域解决什么业务问题
 
 用户把手机/相机/外部目录里的照片和视频交给 Immich 之后，系统要同时回答四类问题：

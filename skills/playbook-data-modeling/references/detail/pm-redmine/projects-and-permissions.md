@@ -1,5 +1,7 @@
 # Redmine 项目与权限域深读：树、成员、角色如何拼成一条 SQL
 
+> 本篇涉及的 2 个子域，每张表的全部字段分别见 [schema/projects-and-modules.md](schema/projects-and-modules.md)、[schema/members-and-roles.md](schema/members-and-roles.md)。
+
 基线：redmine/redmine @ commit 59a66ef（master 只读快照，经 GitHub tarball 获取）。本文 `路径:行号` 相对快照根目录，只对该 commit 有效 [1]。全景见 [object-map.md](object-map.md)，卡片见 [pm-redmine.md](../../cards/pm-redmine.md)。
 
 ## 1. 这个子域要解决的业务问题

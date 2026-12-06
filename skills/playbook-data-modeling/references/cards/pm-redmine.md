@@ -47,20 +47,20 @@ erDiagram
 
 ## 子域与深读
 
-| 子域 | 解决什么问题 | 表数量 | 深读 |
-| --- | --- | --- | --- |
-| 工单域 | 工单本体、类型/状态/状态机、关联、关注、审计时间线、工时 | 9 张 | [work-items.md](../detail/pm-redmine/work-items.md) |
-| 自定义字段域 | 不改表结构让用户自建字段，并控制字段可见性 | 6 张 | [custom-fields.md](../detail/pm-redmine/custom-fields.md) |
-| 项目与权限域 | 项目树、成员、角色权限、模块开关如何组成一条可执行的 SQL | 13 张 | [projects-and-permissions.md](../detail/pm-redmine/projects-and-permissions.md) |
-| 身份与凭据域 | 用户/组一体、多邮箱、各类令牌、LDAP | 6 张 | 见全景对应小节 |
-| 附件与文档域 | 任意对象挂文件，逻辑名与磁盘名分离 | 2 张 | 见全景对应小节 |
-| 查询域 | 用户保存的过滤器（三种 STI），可按角色共享 | 2 张 | 见全景对应小节 |
-| 代码集成域 | 版本库提交与工单的关联去重 | 5 张 | 见全景对应小节 |
-| Wiki 与协作内容域 | 页面全版本留痕、论坛、新闻、点赞 | 10 张 | 见全景对应小节 |
-| 配置与枚举域 | 全局 KV 配置、可共享枚举 | 2 张 | 见全景对应小节 |
-| 数据导入域 | CSV 导入任务与行级结果 | 2 张 | 见全景对应小节 |
-| 集成与扩展域 | OAuth2 Provider、webhook、点赞 | 5 张 | 见全景对应小节 |
-| 其他 | 非工作日历 | 1 张 | 见全景对应小节 |
+| 子域 | 解决什么问题 | 表数量 | 深读 | 表结构 |
+| --- | --- | --- | --- | --- |
+| 工单域 | 工单本体、类型/状态/状态机、关联、关注、审计时间线、工时 | 9 张 | [work-items.md](../detail/pm-redmine/work-items.md) | [schema](../detail/pm-redmine/schema/work-items.md) |
+| 自定义字段域 | 不改表结构让用户自建字段，并控制字段可见性 | 6 张 | [custom-fields.md](../detail/pm-redmine/custom-fields.md) | [schema](../detail/pm-redmine/schema/custom-fields.md) |
+| 项目与权限域 | 项目树、成员、角色权限、模块开关如何组成一条可执行的 SQL | 13 张 | [projects-and-permissions.md](../detail/pm-redmine/projects-and-permissions.md) | [projects-and-modules](../detail/pm-redmine/schema/projects-and-modules.md)、[members-and-roles](../detail/pm-redmine/schema/members-and-roles.md) |
+| 身份与凭据域 | 用户/组一体、多邮箱、各类令牌、LDAP | 6 张 | 见全景对应小节 | [schema](../detail/pm-redmine/schema/identity.md) |
+| 附件与文档域 | 任意对象挂文件，逻辑名与磁盘名分离 | 2 张 | 见全景对应小节 | [schema](../detail/pm-redmine/schema/attachments-and-documents.md) |
+| 查询域 | 用户保存的过滤器（三种 STI），可按角色共享 | 2 张 | 见全景对应小节 | [schema](../detail/pm-redmine/schema/queries.md) |
+| 代码集成域 | 版本库提交与工单的关联去重 | 5 张 | 见全景对应小节 | [schema](../detail/pm-redmine/schema/repositories-and-changesets.md) |
+| Wiki 与协作内容域 | 页面全版本留痕、论坛、新闻、点赞 | 10 张 | 见全景对应小节 | [schema](../detail/pm-redmine/schema/wiki-and-collaboration.md) |
+| 配置与枚举域 | 全局 KV 配置、可共享枚举 | 2 张 | 见全景对应小节 | [schema](../detail/pm-redmine/schema/settings-and-enumerations.md) |
+| 数据导入域 | CSV 导入任务与行级结果 | 2 张 | 见全景对应小节 | [schema](../detail/pm-redmine/schema/imports.md) |
+| 集成与扩展域 | OAuth2 Provider、webhook、点赞 | 5 张 | 见全景对应小节 | [schema](../detail/pm-redmine/schema/integrations.md) |
+| 其他 | 非工作日历 | 1 张 | 见全景对应小节 | [schema](../detail/pm-redmine/schema/misc.md) |
 
 ## 骨干表逐列解读
 

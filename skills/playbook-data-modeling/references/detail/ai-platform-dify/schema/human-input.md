@@ -173,7 +173,7 @@
 | `id` | `id` | `StringUUID` | 主键（`human_input_im_channels_pkey`）；非空；默认 `lambda: str(uuidv7())`（Python 端） | — | — |
 | `created_at` | `created_at` | `DateTime` | 非空；默认 `naive_utc_now`（Python 端）；数据库端默认 `func.current_timestamp()` | — | — |
 | `updated_at` | `updated_at` | `DateTime` | 非空；默认 `naive_utc_now`（Python 端）；数据库端默认 `func.current_timestamp()`；更新时刷新 `func.current_timestamp()` | — | — |
-| `owner_key` | `owner_key` | `sa.String(50)` | 非空；唯一（`human_input_im_channels_owner_key_uq`） | — | Canonical owner slot: workspace:<tenant_id> or deployment. |
+| `owner_key` | `owner_key` | `sa.String(50)` | 非空；唯一（`human_input_im_channels_owner_key_uq`） | — | Canonical owner slot: workspace:&lt;tenant_id> or deployment. |
 | `provider` | `provider` | `EnumText(_IMProvider)` | 非空 | — | Configured IM provider discriminator. |
 | `provider_tenant_id` | `provider_tenant_id` | `sa.String(255)` | 非空 | — | Confirmed provider-side organization, tenant, or workspace identifier. |
 | `encrypted_credentials` | `encrypted_credentials` | `FrozenPydanticModelColumn(_ChannelEncryptedCredentials)` | 非空 | — | Versioned opaque encrypted IM Channel credential envelope. |

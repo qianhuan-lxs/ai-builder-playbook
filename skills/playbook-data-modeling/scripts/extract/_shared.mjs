@@ -27,6 +27,8 @@ export function readObjectMap(text) {
 }
 
 export const esc = (s) => String(s).split("|").join("\\|");
+// 不包在反引号里的单元格（如列注释）：尖括号文本不转义会被 GitHub 当成 HTML 标签吃掉。代码段里的 &lt; 不会被还原，所以只在纯文本格里转义
+export const escText = (s) => esc(s).replace(/</g, "&lt;");
 
 // 一张表：{ table, source: { file, start, end }, label, columns, relations?, indexNotes?, note? }
 // 一列：{ name, field?, type, typeTag?, constraint, index, comment? }。field、typeTag、comment 是可选列，一个项目里要么每列都给，要么都不给。
@@ -50,7 +52,7 @@ function tableMd(t, view, problems) {
       cells.push(`\`${esc(c.type)}\``);
       if (view.tag) cells.push(c.typeTag ? `\`${c.typeTag}\`` : "—");
       cells.push(c.constraint || "—", c.index || "—");
-      if (view.comment) cells.push(c.comment ? esc(c.comment) : "—");
+      if (view.comment) cells.push(c.comment ? escText(c.comment) : "—");
       out.push(`| ${cells.join(" | ")} |`);
     }
   }

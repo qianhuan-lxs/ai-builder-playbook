@@ -2,6 +2,8 @@
 
 > 基线：saleor/saleor @ `f2f4d44`（BSD-3-Clause，快照经 GitHub tarball 获取）。`路径:行号` 相对快照根目录，只对该 commit 有效。
 
+> 本篇涉及的 2 个子域，每张表的全部字段分别见 [schema/warehouse.md](schema/warehouse.md)、[schema/shipping.md](schema/shipping.md)。
+
 > 解决的问题：多仓多渠道下，「还有多少货」必须同时回答三种口径——账面数、订单已占用、结账临时预留；且预留必须会自动过期。本文所有 `路径:行号` 出自快照 [1]。Saleor 用「总账 + 两本明细账（带/不带租约）」回答。
 
 ## 1. 实体与关系

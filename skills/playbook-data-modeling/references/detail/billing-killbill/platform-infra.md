@@ -1,6 +1,8 @@
-# Kill Bill 平台设施子域深读（util + beatrix，18 张表）
+# Kill Bill 平台设施子域深读（util + beatrix，16 张表）
 
 > 基线：killbill/killbill 快照（commit `66ad031`，经 GitHub tarball 获取）[1]；所有 `路径:行号` 相对快照根目录，行号以快照实际文件为准。Apache-2.0（快照根目录 `LICENSE:1-4`）。
+
+> 本子域每张表的全部字段（列、类型、约束与索引）见 [schema/platform-infra.md](schema/platform-infra.md)。
 
 ## 1. 子域要解决的业务问题
 

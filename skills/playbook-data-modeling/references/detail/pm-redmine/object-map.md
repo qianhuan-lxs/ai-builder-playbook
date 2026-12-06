@@ -1,6 +1,6 @@
 # Redmine 领域对象全景
 
-基线：redmine/redmine @ commit 59a66ef（master 只读快照，经 GitHub tarball 获取）。本文 `路径:行号` 相对快照根目录，只对该 commit 有效 [1]。
+> 基线：redmine/redmine @ commit 59a66ef（master 只读快照，经 GitHub tarball 获取）。本文 `路径:行号` 相对快照根目录，只对该 commit 有效 [1]。
 
 ## 口径
 
@@ -11,6 +11,8 @@
 ## 项目与模块域（5 张）
 
 一个项目就是一行 projects：既是组织树的节点（parent_id + 嵌套集列），又是权限边界，还是功能开关的宿主。项目能启用哪些工单类型由 projects_trackers 控制，能开哪些功能由 enabled_modules 控制，路线图里程碑挂在 versions 上。版本还有 sharing 列支持跨项目共享（有专门索引）。issue_categories 是项目内的问题分类。
+
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/projects-and-modules.md](schema/projects-and-modules.md)。
 
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
@@ -23,6 +25,8 @@
 ## 身份与凭据域（6 张）
 
 所有「主体」都在 users 一张表里：真实用户、用户组、匿名用户用 type 列做 STI——权限计算因此只需一条路径。邮箱独立成表支持多地址；七类凭据按 action 分型塞进 tokens；LDAP 等外部认证源单独一张表。
+
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/identity.md](schema/identity.md)。
 
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
@@ -37,6 +41,8 @@
 
 权限 = 角色里勾选的权限数组 × 成员在项目里挂的角色 × 项目是否启用该模块，三者都在一条 SQL 里相遇。members 是「人 × 项目」的唯一成员行，member_roles 把多角色拆成子表，roles 用 text 列存权限名数组，内置角色用 builtin 整型消化「非成员」「匿名」两个特殊情况。
 
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/members-and-roles.md](schema/members-and-roles.md)。
+
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
 | members | 用户×项目成员行 | user×project 唯一索引（`db/migrate/20101104182107_add_unique_index_on_members.rb`）；成员级 mail_notification（`db/migrate/075_add_members_mail_notification.rb:3`） | 通知偏好是「人×项目」属性，不是用户属性 | 是 |
@@ -47,6 +53,8 @@
 ## 工单域（9 张）
 
 issues 是全系统的引用中心；trackers/issue_statuses/workflows 三个字典把「类型、状态、谁能走哪步」数据化；issue_relations 表达工单间方向性关系；watchers 多态关注；journals/journal_details 组成字段级审计时间线；time_entries 记工时并冗余年/月/周列。深读见 [work-items.md](work-items.md)。
+
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/work-items.md](schema/work-items.md)。
 
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
@@ -64,6 +72,8 @@ issues 是全系统的引用中心；trackers/issue_statuses/workflows 三个字
 
 EAV 三件套：字段定义（custom_fields，STI 分域 + 校验规则数据化）、字段取值（custom_values，多态 text）、三张适用范围关联表（tracker/project/role）。枚举型字段的候选值单独一张 custom_field_enumerations。深读见 [custom-fields.md](custom-fields.md)。
 
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/custom-fields.md](schema/custom-fields.md)。
+
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
 | custom_fields | 字段定义注册表 | type STI；(id, type) 索引（`db/migrate/20091017214107_add_missing_indexes_to_custom_fields.rb:3`）；format_store 私有配置 | 字段定义是行不是列；格式配置用口袋列 | 是 |
@@ -77,6 +87,8 @@ EAV 三件套：字段定义（custom_fields，STI 分域 + 校验规则数据�
 
 attachments 单表多态挂任意宿主，逻辑名与磁盘名分离；documents 是带分类的项目文档节点，附件复用 attachments。深读在卡片 attachments 节。
 
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/attachments-and-documents.md](schema/attachments-and-documents.md)。
+
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
 | attachments | 任意对象的文件 | (container_id, container_type) 复合索引；downloads 行内计数（`db/migrate/001_setup.rb:26-37`） | 磁盘名随机化 + disk_directory 分桶 | 是 |
@@ -86,6 +98,8 @@ attachments 单表多态挂任意宿主，逻辑名与磁盘名分离；document
 
 用户保存的过滤器：三种 STI（issue/project/time entry）共用一张 queries，定义全部 text 序列化；公开查询可按角色共享（queries_roles）。
 
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/queries.md](schema/queries.md)。
+
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
 | queries | 保存的过滤器 | type STI；visibility 三值（`db/migrate/20130710182539_add_queries_visibility.rb:3`） | 过滤器定义序列化成 text，不做关系拆解 | 是 |
@@ -94,6 +108,8 @@ attachments 单表多态挂任意宿主，逻辑名与磁盘名分离；document
 ## 代码集成域（5 张）
 
 版本库配置（repositories）→ 提交（changesets）→ 文件变更（changes），提交与工单多对多（changesets_issues），merge 父子关系单独一张 changeset_parents。
+
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/repositories-and-changesets.md](schema/repositories-and-changesets.md)。
 
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
@@ -106,6 +122,8 @@ attachments 单表多态挂任意宿主，逻辑名与磁盘名分离；document
 ## Wiki 与协作内容域（10 张）
 
 Wiki 是「页面树 + 当前内容 + 全版本历史 + 改名重定向」四层结构；论坛是版块（boards，带计数列）+ 线程（messages，parent_id 树）；news 是项目新闻，评论走多态 comments；reactions 是多态点赞。
+
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/wiki-and-collaboration.md](schema/wiki-and-collaboration.md)。
 
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
@@ -124,6 +142,8 @@ Wiki 是「页面树 + 当前内容 + 全版本历史 + 改名重定向」四层
 
 settings 是全局 KV（带 updated_on 缓存失效）；enumerations 是「全局默认 + 项目级覆盖」的字典表，STI 分型。两者都在卡片精读。
 
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/settings-and-enumerations.md](schema/settings-and-enumerations.md)。
+
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
 | settings | 全局 KV 配置 | name 索引；updated_on 驱动缓存失效（`app/models/setting.rb:329-334`） | name 长度上限会咬人（017 号迁移注释） | 是 |
@@ -132,6 +152,8 @@ settings 是全局 KV（带 updated_on 缓存失效）；enumerations 是「全�
 ## 数据导入域（2 张）
 
 CSV 导入做成任务表 + 行级结果表：imports 存文件、配置（settings text）与进度，import_items 存每行结果与生成对象的 ID。
+
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/imports.md](schema/imports.md)。
 
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
@@ -142,6 +164,8 @@ CSV 导入做成任务表 + 行级结果表：imports 存文件、配置（setti
 
 OAuth2 Provider 用 Doorkeeper 标准三表；webhook 按用户定义、按项目订阅；表结构常规。
 
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/integrations.md](schema/integrations.md)。
+
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
 | oauth_applications | 第三方应用注册 | Doorkeeper 标准结构（`db/migrate/20250611092155_create_doorkeeper_tables.rb`） | 采用成熟 gem 的表结构而非自造 | 否 |
@@ -151,6 +175,8 @@ OAuth2 Provider 用 Doorkeeper 标准三表；webhook 按用户定义、按项�
 | projects_webhooks | 项目↔webhook 订阅 | project_id/webhook_id（同上文件 :10-13） | 常规 | 否 |
 
 ## 其他（1 张）
+
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/misc.md](schema/misc.md)。
 
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |

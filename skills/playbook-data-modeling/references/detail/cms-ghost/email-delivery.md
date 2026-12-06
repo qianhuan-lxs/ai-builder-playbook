@@ -1,5 +1,7 @@
 # Ghost 子域深读：邮件投放（8 张表）
 
+> 本子域每张表的全部字段（列、类型、约束与索引）见 [schema/email-delivery.md](schema/email-delivery.md)。
+
 覆盖表：newsletters、emails、email_batches、email_recipients、email_recipient_failures、email_spam_complaint_events、email_design_settings、automated_email_recipients。全文路径相对快照根目录；`schema.ts` 指 `ghost/core/server/data/schema/schema.ts`。基线：TryGhost/Ghost @ 9502144（快照经 GitHub tarball 获取）。
 
 ## 1. 子域要解决的业务问题

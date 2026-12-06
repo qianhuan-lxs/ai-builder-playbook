@@ -1,5 +1,7 @@
 # Redmine 自定义字段域深读：EAV 的教科书实现与代价
 
+> 本子域每张表的全部字段（列、类型、约束与索引）见 [schema/custom-fields.md](schema/custom-fields.md)。
+
 基线：redmine/redmine @ commit 59a66ef（master 只读快照，经 GitHub tarball 获取）。本文 `路径:行号` 相对快照根目录，只对该 commit 有效 [1]。全景见 [object-map.md](object-map.md)，卡片见 [pm-redmine.md](../../cards/pm-redmine.md)。
 
 ## 1. 这个子域要解决的业务问题

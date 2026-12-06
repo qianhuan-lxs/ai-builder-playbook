@@ -1,5 +1,7 @@
 # Redmine 工单域深读：issues 与它的字典、状态机、审计
 
+> 本子域每张表的全部字段（列、类型、约束与索引）见 [schema/work-items.md](schema/work-items.md)。
+
 基线：redmine/redmine @ commit 59a66ef（master 只读快照，经 GitHub tarball 获取）。本文 `路径:行号` 相对快照根目录，只对该 commit 有效 [1]。全景见 [object-map.md](object-map.md)，卡片见 [pm-redmine.md](../../cards/pm-redmine.md)。
 
 ## 1. 这个子域要解决的业务问题

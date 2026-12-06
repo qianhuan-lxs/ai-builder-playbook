@@ -50,22 +50,24 @@ erDiagram
 
 115 张表按业务含义分八个核心子域和若干边缘子域（页面/菜单、礼品卡、发票、站点杂项只在全景带过）。
 
-| 子域 | 解决什么问题 | 表数量 | 深读 |
-| --- | --- | --- | --- |
-| 商品目录 | 类型驱动的商品模型、类目树、媒体、渠道上下架 | 17 张 | [catalog-attributes.md](../detail/ecommerce-saleor/catalog-attributes.md) |
-| 属性 | 受控 EAV：属性定义、typed 值、绑定与赋值 | 13 张 | [catalog-attributes.md](../detail/ecommerce-saleor/catalog-attributes.md) |
-| 渠道与折扣 | 渠道主档、切面定价、多码券、规则促销、税切面 | 14 张 | [channel-discount.md](../detail/ecommerce-saleor/channel-discount.md) |
-| 仓库与库存 | 多仓总账、订单占用、结账租约、不超卖（含发货） | 12 张 | [inventory-warehouse.md](../detail/ecommerce-saleor/inventory-warehouse.md) |
-| 订单与履约 | 订单快照、部分发货、事件审计（含发票） | 9 张 | [order-fulfillment.md](../detail/ecommerce-saleor/order-fulfillment.md) |
-| 结账与支付 | 游客会话、行锁、支付幂等账本 | 10 张 | [checkout-payment.md](../detail/ecommerce-saleor/checkout-payment.md) |
-| 账户与集成 | 邮箱身份、JWT 撤销、App 令牌、webhook 投递管线 | 23 张 | [account-integration.md](../detail/ecommerce-saleor/account-integration.md) |
-| 其余（页面/菜单、礼品卡、站点杂项） | CMS 页面、导航树、卡余额、缩略图缓存 | 17 张 | 见[领域对象全景](../detail/ecommerce-saleor/object-map.md) |
+| 子域 | 解决什么问题 | 表数量 | 深读 | 表结构 |
+| --- | --- | --- | --- | --- |
+| 商品目录 | 类型驱动的商品模型、类目树、媒体、渠道上下架 | 17 张 | [catalog-attributes.md](../detail/ecommerce-saleor/catalog-attributes.md) | [schema](../detail/ecommerce-saleor/schema/catalog.md) |
+| 属性 | 受控 EAV：属性定义、typed 值、绑定与赋值 | 13 张 | [catalog-attributes.md](../detail/ecommerce-saleor/catalog-attributes.md) | [schema](../detail/ecommerce-saleor/schema/attributes.md) |
+| 渠道与折扣 | 渠道主档、切面定价、多码券、规则促销、税切面 | 14 张 | [channel-discount.md](../detail/ecommerce-saleor/channel-discount.md) | [schema](../detail/ecommerce-saleor/schema/channel.md)、[schema](../detail/ecommerce-saleor/schema/discount.md) |
+| 仓库与库存 | 多仓总账、订单占用、结账租约、不超卖（含发货） | 12 张 | [inventory-warehouse.md](../detail/ecommerce-saleor/inventory-warehouse.md) | [schema](../detail/ecommerce-saleor/schema/warehouse.md) |
+| 订单与履约 | 订单快照、部分发货、事件审计（含发票） | 9 张 | [order-fulfillment.md](../detail/ecommerce-saleor/order-fulfillment.md) | [schema](../detail/ecommerce-saleor/schema/order.md) |
+| 结账与支付 | 游客会话、行锁、支付幂等账本 | 10 张 | [checkout-payment.md](../detail/ecommerce-saleor/checkout-payment.md) | [schema](../detail/ecommerce-saleor/schema/checkout.md)、[schema](../detail/ecommerce-saleor/schema/payment.md) |
+| 账户与集成 | 邮箱身份、JWT 撤销、App 令牌、webhook 投递管线 | 23 张 | [account-integration.md](../detail/ecommerce-saleor/account-integration.md) | [schema](../detail/ecommerce-saleor/schema/account.md)、[schema](../detail/ecommerce-saleor/schema/app-webhook.md)、[schema](../detail/ecommerce-saleor/schema/events-and-tasks.md) |
+| 其余（页面/菜单、礼品卡、站点杂项） | CMS 页面、导航树、卡余额、缩略图缓存 | 17 张 | 见[领域对象全景](../detail/ecommerce-saleor/object-map.md) | [schema](../detail/ecommerce-saleor/schema/giftcard.md)、[schema](../detail/ecommerce-saleor/schema/site-and-misc.md)、[schema](../detail/ecommerce-saleor/schema/pages-and-menus.md) |
 
 ## 骨干表逐列解读
 
 常规列（UUID 主键、created_at/updated_at、普通外键、继承自 ModelWithMetadata 的 metadata/private_metadata JSON 列）每张表都有，下文只展开非显然列；每张表末尾给「主要查询与索引」。表结构用自己的话改写自快照 [1] 的模型定义，未照搬整份文件。
 
-### 1. Product / ProductType —— 类型驱动的商品主档（saleor/product/models.py:134-253）
+小节标题用数据库表名（Django 默认 `app_模型类名小写`，本项目没有 `Meta.db_table` 覆盖），括号里是模型类名；正文的 Product、Order 等驼峰名均指模型类，与表名的对应关系见[领域对象全景](../detail/ecommerce-saleor/object-map.md)「表」列。
+
+### 1. product_product / product_producttype（模型 Product / ProductType）—— 类型驱动的商品主档（saleor/product/models.py:134-253）
 
 **表结构**：ProductType 是「模板」（slug 唯一 + 是否可发货/是否数字商品/税类 FK）；Product 挂 `product_type` FK CASCADE、`category` FK SET_NULL（:195-201）、`slug` 全局唯一 allow_unicode（:188）。非显然列：`description` SanitizedJSONField（EditorJS 富文本）+ `description_plaintext` 展示用纯文本（:189-190）；`search_document` TEXT + `search_vector` SearchVectorField + `search_index_dirty` 布尔（:191-193）的搜索三件套；`default_variant` OneToOne SET_NULL（:210-216）。
 
@@ -73,7 +75,7 @@ erDiagram
 
 **主要查询与索引**：Meta 索引（:234-253）——trigram GIN `product_search_gin(search_document)` 与 `product_gin(name, slug)` 做模糊搜、GIN `product_tsearch(search_vector)` 全文搜、B-tree `(category_id, slug)` 类目浏览；dirty 标记列服务重建任务的扫描。
 
-### 2. Attribute / AttributeValue —— 受控 EAV（saleor/attribute/models/base.py:135-459）
+### 2. attribute_attribute / attribute_attributevalue（模型 Attribute / AttributeValue）—— 受控 EAV（saleor/attribute/models/base.py:135-459）
 
 **表结构**：Attribute：`slug` 唯一、`type`（产品/页面）、`input_type`（下拉/数字/富文本等）、`entity_type`（引用型属性）、`unit`（带单位度量）、`max_sort_order` 计数列（:205）。AttributeValue：一张表容纳全部输入类型——`value`（色值等）、`rich_text` SanitizedJSON、`plain_text`、`boolean`、`date_time`、`numeric` FLOAT、`file_url`，加 5 个 `reference_*` 可空 FK（引用商品/变体/集合/类目/页面，:405-439）；`UNIQUE (slug, attribute)`（:447）。
 
@@ -81,7 +83,7 @@ erDiagram
 
 **主要查询与索引**：`attribute_search_gin` trigram GIN (name, slug)（:449-454）模糊搜属性值；`attribute_value_numeric_idx` B-tree（:455-458）数字属性排序/过滤；Attribute 自身 6 列 trigram GIN（:209-219）。
 
-### 3. 属性绑定与赋值 —— AttributeProduct / AssignedVariantAttribute / AssignedVariantAttributeValue（saleor/attribute/models/product.py、product_variant.py）
+### 3. 属性绑定与赋值 —— attribute_attributeproduct / attribute_assignedvariantattribute / attribute_assignedvariantattributevalue（模型 AttributeProduct / AssignedVariantAttribute / AssignedVariantAttributeValue，saleor/attribute/models/product.py、product_variant.py）
 
 **表结构**：绑定面 `AttributeProduct / AttributeVariant`：UNIQUE (attribute, product_type) 且继承 SortableModel（属性在类型内的展示顺序随绑定存，product.py:35-50）；赋值面 `AssignedProductAttributeValue`：UNIQUE (value, product)，product 列显式 `db_index=False`（唯一键左前缀已覆盖按商品查，避免重复索引，product.py:24-29）；变体侧 `AssignedVariantAttribute`（UNIQUE (variant, assignment)）+ `AssignedVariantAttributeValue`（UNIQUE (value, assignment)，product_variant.py:27-28）。
 
@@ -89,7 +91,7 @@ erDiagram
 
 **主要查询与索引**：按商品/变体取全部属性值走唯一键左前缀；按值反查商品走 (value, product) 唯一键；排序查询按 sort_order ordering。
 
-### 4. Channel —— 渠道主档与切面机制（saleor/channel/models.py:12-88）
+### 4. channel_channel（模型 Channel）—— 渠道主档与切面机制（saleor/channel/models.py:12-88）
 
 **表结构**：只有 `slug` 唯一 + `currency_code` + 少量行为开关。
 
@@ -97,7 +99,7 @@ erDiagram
 
 **主要查询与索引**：按 slug 点查渠道；各切面表以 (实体, channel) 唯一键承载查询。
 
-### 5. ProductChannelListing / ProductVariantChannelListing —— 按渠道定价与上下架（saleor/product/models.py:318-359、492-570）
+### 5. product_productchannellisting / product_productvariantchannellisting（模型 ProductChannelListing / ProductVariantChannelListing）—— 按渠道定价与上下架（saleor/product/models.py:318-359、492-570）
 
 **表结构**：商品级：UNIQUE (product, channel)（:348）+ 继承 PublishableModel（is_published/published_at）+ `available_for_purchase_at` 定时开售 + `discounted_price_amount` + `discounted_price_dirty` 重算标记（:345）。变体级：UNIQUE (variant, channel)（:558）+ 价格组 `price / cost_price / prior_price / discounted_price`，每个都是 DECIMAL `_amount` 列 + `currency` 列成对（MoneyField 组合，:507-542）；`promotion_rules` M2M through 记录折扣价由哪些规则贡献（:543-548）。
 
@@ -105,7 +107,7 @@ erDiagram
 
 **主要查询与索引**：店面按渠道过滤可售走 published_at 索引（:350-353）；价格筛选/排序走 `GinIndex(price_amount, channel_id)`（:560-562，判断：GIN 用在标量列上收益存疑，见「未核实」）；可售判定 `price_amount 非空 && is_available_for_purchase`（:564-570）。
 
-### 6. Stock —— 库存总账（saleor/warehouse/models.py:527-550）
+### 6. warehouse_stock（模型 Stock）—— 库存总账（saleor/warehouse/models.py:527-550）
 
 **表结构**：`warehouse` + `product_variant` FK，UNIQUE (warehouse, product_variant)（:538）——一个变体在一个仓库恰一行；列只有 `quantity`（在库）与 `quantity_allocated`（占用汇总的反范式列）。
 
@@ -113,7 +115,7 @@ erDiagram
 
 **主要查询与索引**：唯一键即查询索引——「某仓某变体」点查；可用量 `quantity − 子查询(Σ allocation)` 读时计算（:329-345）；增减用 F() 表达式（:541-550）。
 
-### 7. Allocation —— 订单占用明细（saleor/warehouse/models.py:573-594）
+### 7. warehouse_allocation（模型 Allocation）—— 订单占用明细（saleor/warehouse/models.py:573-594）
 
 **表结构**：`order_line` + `stock` FK，UNIQUE (order_line, stock)（:593）；`quantity_allocated PositiveIntegerField`。
 
@@ -121,7 +123,7 @@ erDiagram
 
 **主要查询与索引**：按 stock FK 聚合（可用量子查询，:330-345）；按 order_line 查「这行订单占了哪些仓」（唯一键左前缀）。
 
-### 8. Reservation —— 结账预留租约（saleor/warehouse/models.py:668-693）
+### 8. warehouse_reservation（模型 Reservation）—— 结账预留租约（saleor/warehouse/models.py:668-693）
 
 **表结构**：`checkout_line` + `stock` FK，UNIQUE (checkout_line, stock)（:689）；`quantity_reserved` + `reserved_until DATETIME`（:683-684）。
 
@@ -129,7 +131,7 @@ erDiagram
 
 **主要查询与索引**：`(checkout_line, reserved_until)` 复合索引（:690-692）同时服务「按结账行查预留」与「扫过期行清理」。
 
-### 9. Checkout —— 结账会话（saleor/checkout/models.py:110-430）
+### 9. checkout_checkout（模型 Checkout）—— 结账会话（saleor/checkout/models.py:110-430）
 
 **表结构**：`token UUIDField primary_key`（:133）——游客会话标识即主键；`last_change auto_now db_index`（:114）；`is_voucher_usage_increased` 布尔（:300-303，注释明说是防两个并发线程重复累加限用券）；`completing_started_at`（完成中软锁的时间戳）；`search_index_dirty db_default`（:318）。
 
@@ -137,7 +139,7 @@ erDiagram
 
 **主要查询与索引**：主键 token 点查；`last_automatic_completion_attempt` B-tree 与 `created_at` 索引（:329-333）服务自动作废扫描；GIN search_vector。
 
-### 10. CheckoutLine / CheckoutMetadata —— 结账行与旁路元数据（saleor/checkout/models.py:434-538）
+### 10. checkout_checkoutline / checkout_checkoutmetadata（模型 CheckoutLine / CheckoutMetadata）—— 结账行与旁路元数据（saleor/checkout/models.py:434-538）
 
 **表结构**：CheckoutLine：UUID 主键 + `old_id` 唯一（:442，迁移兼容）；`data JSONField`（同变体可因定制数据开多行，docstring :436-438）；`price_override + price_override_reason`（人工改价带理由，:452-458）；价格快照组 `undiscounted / prior / total` net+gross DECIMAL 对 + `tax_rate`（:463-501）。CheckoutMetadata：OneToOne 旁路表（:534-538），注释明说「complete_checkout 锁 Checkout 行期间元数据写不被同一把锁拖住」。
 
@@ -145,15 +147,15 @@ erDiagram
 
 **主要查询与索引**：按 checkout FK 取行（ordering created_at）；old_id 唯一索引服务旧 ID 兼容查询。
 
-### 11. Order —— 订单快照与双 ID（saleor/order/models.py:102-439）
+### 11. order_order（模型 Order）—— 订单快照与双 ID（saleor/order/models.py:102-439）
 
 **表结构**：`id UUIDField primary_key`（:110）+ `number IntegerField unique`，后者 default `SELECT nextval('order_order_number_seq')`（:102-106，PG 原生序列发业务单号）；状态三轴 `status / authorize_status / charge_status`（:117-131，后两者 db_index）；`user / billing_address / shipping_address` FK 全部 SET_NULL 且 related_name="+"（:132-156）；`shipping_method_name / collection_point_name` 名称复制列（:185-190）；`original` 自引用 FK（:162-164）；`channel` PROTECT（:192-196）；金额全是 `*_net_amount + *_gross_amount` DECIMAL 对（:197-227）；`checkout_token`（:266）、`lines_count`（:268）、`voucher_code` 快照列。
 
 **设计意图**：快照原则（连名称都复制）+ 软引用纪律（引用可断、快照不丢、不建反向 API）；正交状态拆列避免组合爆炸；PG 序列单号独立于表存在。
 
-**主要查询与索引**：Meta 索引（:404-439）逐条对应后台真实路径——trigram GIN `search_document`/`user_email`、GIN `search_vector`/`voucher_code`、B-tree `created_at`、`(user_email, user_id)`、`checkout_token`、`lines_count`、`total_gross_amount`、`total_net_amount`、`status`；单号取自 PG 序列 `order_order_number_seq`。
+**主要查询与索引**：Meta 索引（:404-439）逐条对应后台真实路径——trigram GIN `search_document`/`user_email`、GIN `search_vector`/`voucher_code`、B-tree `created_at`、GIN `(user_email, user_id)`、B-tree `checkout_token`、`lines_count`、`total_gross_amount`、`total_net_amount`、`status`；单号取自 PG 序列 `order_order_number_seq`。
 
-### 12. OrderLine —— 订单行全量快照（saleor/order/models.py:567-756）
+### 12. order_orderline（模型 OrderLine）—— 订单行全量快照（saleor/order/models.py:567-756）
 
 **表结构**：`order` CASCADE；`variant` FK SET_NULL——商品变体可删，订单行靠快照活；快照列 `product_name / variant_name / translated_*_name / product_sku / product_variant_id / product_type_id`（:19-28，连数字 id 都复制）；`quantity + quantity_fulfilled`（部分发货进度）；行级折扣 `unit_discount_amount / type / reason`（:42-56）与 net/gross 价格对。
 
@@ -161,7 +163,7 @@ erDiagram
 
 **主要查询与索引**：按 order FK 取行；`quantity_fulfilled` 与 FulfillmentLine 汇总对账（履约子域，见深读）。
 
-### 13. TransactionItem / TransactionEvent —— App 交易账本（saleor/payment/models.py:31-288）
+### 13. payment_transactionitem / payment_transactionevent（模型 TransactionItem / TransactionEvent）—— App 交易账本（saleor/payment/models.py:31-288）
 
 **表结构**：TransactionItem（账本头）：`token` UUID 唯一（:32）；8 个金额列 charged / authorized / refunded / canceled / charge_pending / authorize_pending / refund_pending / cancel_pending（:47-111）；`idempotency_key`（:36）；`psp_reference`（:39）；`available_actions` ArrayField（:40-43）；`app + app_identifier` 双列（re-install 后靠 app_identifier 匹配，注释 :135-147）；卡元数据只存 `cc_first_digits / cc_last_digits / cc_brand / exp`（:154-170）。约束 `UniqueConstraint (app_identifier, idempotency_key) = unique_transaction_idempotency`（:216-221）。TransactionEvent（流水）：`transaction` FK、`type` 枚举、`amount`、`UniqueConstraint (transaction_id, idempotency_key)`（:283-288）、`include_in_calculations` 布尔标记（:263，是否计入账本头汇总）。
 
@@ -169,7 +171,7 @@ erDiagram
 
 **主要查询与索引**：幂等键唯一约束点查；按 PSP 对账走 `psp_reference` B-tree（:211）；按渠道/品牌筛选走 payment_method_type / cc_brand / app_identifier B-tree（:209-212）；时间扫描走 created_at/modified_at（:213-214）。
 
-### 14. Voucher / VoucherCode —— 多码券（saleor/discount/models.py:122-272）
+### 14. discount_voucher / discount_vouchercode（模型 Voucher / VoucherCode）—— 多码券（saleor/discount/models.py:122-272）
 
 **表结构**：Voucher（模板）：`usage_limit` NULL=不限、`single_use / apply_once_per_order / apply_once_per_customer / only_for_staff` 开关组、限定范围 M2M（商品/变体/集合/类目）。VoucherCode（可输的码）：`code` 全局唯一 + db_index（:263）、UUID 主键。配套 `VoucherChannelListing`（UNIQUE (voucher, channel) 按渠道面额，:308）与 `VoucherCustomer`（UNIQUE (voucher_code, customer_email) 限人绑定，:326）。
 
@@ -177,7 +179,7 @@ erDiagram
 
 **主要查询与索引**：结账输码按 code 唯一索引点查；券渠道面额按 (voucher, channel) 唯一键；订单侧反查靠 OrderDiscount.voucher_code 索引（discount/models.py:575-580）。
 
-### 15. User —— 邮箱身份与可撤销 JWT（saleor/account/models.py:169-260）
+### 15. account_user（模型 User）—— 邮箱身份与可撤销 JWT（saleor/account/models.py:169-260）
 
 **表结构**：`email` 唯一且 USERNAME_FIELD（:172）；`addresses` M2M + `default_shipping/billing_address` FK SET_NULL related_name="+"（:174-194）；非显然列 `jwt_token_key CHAR(12) 随机`（:203-205，编入 JWT 签发，换 key 即全体失效）、`uuid` 唯一列（:219）、`number_of_orders` 反范式计数（:221-222）、`search_vector / search_document`（:216-218）、`customer_type FK PROTECT`（:223-229）。
 
@@ -185,7 +187,7 @@ erDiagram
 
 **主要查询与索引**：登录按 email 唯一点查；客户搜索走 search_vector GIN；地址搜索见深读（Address 一张表两组 trigram GIN，:83-113）。
 
-### 16. Webhook —— 订阅与投递管线入口（saleor/webhook/models.py:28-95 + core/models.py:177-247）
+### 16. webhook_webhook（模型 Webhook）—— 订阅与投递管线入口（saleor/webhook/models.py:28-95 + core/models.py:177-247）
 
 **表结构**：Webhook：`app` FK、`target_url`、`secret_key`、`subscription_query`（GraphQL 订阅文本）、`custom_headers JSONField`（:42-47）、`filterable_channel_slugs ArrayField` + GIN（:48-53、:71-75）、`identifier` + `UniqueConstraint (app, identifier)` + `CheckConstraint 非空`（:77-88）；WebhookEvent 记订阅的事件类型，`event_type db_index`（:95）。配套三级投递表 EventPayload（大载荷溢出 FileField，core/models.py:177-209）→ EventDelivery（:212-226）→ EventDeliveryAttempt（task_id/duration/response_status_code 留痕，:229-247）。
 

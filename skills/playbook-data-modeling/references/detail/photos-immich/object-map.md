@@ -11,7 +11,9 @@
 
 ## 资产本体与派生文件（13 张）
 
-解决「一张照片/视频从上传到展示的全生命周期」：主行 + 派生文件 + 摄取的元数据 + ML 产物 + 运行状态各自成表，全部围绕 asset 外键组织。
+解决「一张照片/视频从上传到展示的全生命周期」：主行 + 派生文件 + 摄取的元数据 + ML 产物 + 运行状态各自成表，全部围绕 asset 外键组织。读法与取舍见 [asset-and-files](asset-and-files.md)。
+
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/asset-and-files.md](schema/asset-and-files.md)。
 
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
@@ -31,7 +33,9 @@
 
 ## 人物、人脸与检索（11 张）
 
-解决「找到照片」的四条路：按人（人脸聚类）、按语义（CLIP 向量）、按图内文字（OCR）、按地点（离线地理词典）。向量与倒排各配专用索引。
+解决「找到照片」的四条路：按人（人脸聚类）、按语义（CLIP 向量）、按图内文字（OCR）、按地点（离线地理词典）。向量与倒排各配专用索引。读法与取舍见 [people-and-search](people-and-search.md)。
+
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/people-and-search.md](schema/people-and-search.md)。
 
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
@@ -42,14 +46,16 @@
 | person_user | 人物分享（把某人露出权给他人） | 复合外键校验 (sharedById,personGroupId) 对准 person 主键；CHECK 禁止自分享（`person-user.table.ts:29-36`） | 外键直接引用复合主键，保证「分享的是自己拥有的人物」 | 值得学 |
 | asset_face | 检出人脸框与归属 | (assetId,personGroupId) 复合主键；冗余 ownerId/assetVisibility/assetDeletedAt 由触发器维护（`asset-face.table.ts:104-112`） | 反范式只拷贝过滤谓词列 | 是 |
 | face_search | 人脸向量 | faceId 即主键；HNSW 索引（`face-search.table.ts:5-10`） | 512 维向量独立成表配 HNSW | 是 |
-| smart_search | CLIP 全图语义向量 | assetId 即主键；vector(512) storage external（`smart-search.table.ts:16`） | 向量外置存储防热页膨胀 | 是 |
+| smart_search | CLIP 全图语义向量 | assetId 即主键；embedding 落库为 halfvec(512)（声明写 vector(512)，`smart-search.table.ts:15-17`、`server/src/schema/migrations/1744910873969-InitialMigration.ts:187-188`）storage external | 向量外置存储防热页膨胀 | 是 |
 | ocr_search | OCR 全文检索文本 | assetId 即主键；GIN f_unaccent(text) trigram（`ocr-search.table.ts:5-9`） | 检索投影与框明细拆开 | 常规 |
 | geodata_places | 地名离线词典 | 4 个 GIN trigram 索引 + 地球坐标 GIST（`geodata-places.table.ts:3-27`） | 外部数据集整表灌入，索引全套预建 | 值得学 |
-| natural_earth_countries | 国家边界多边形 | coordinates 为 polygon 列（`natural-earth-countries.table.ts:17-18`）；主键 FILLFACTOR=100 | 判断点落在哪个国家的底层词典 | 常规 |
+| naturalearth_countries | 国家边界多边形 | coordinates 为 polygon 列（`natural-earth-countries.table.ts:17-18`）；主键 FILLFACTOR=100 | 判断点落在哪个国家的底层词典 | 常规 |
 
 ## 相册与共享（6 张）
 
-解决「把照片组织给别人看」：相册成员、协作者、匿名链接、伴侣时间线是四种授权形态，各自成表。
+解决「把照片组织给别人看」：相册成员、协作者、匿名链接、伴侣时间线是四种授权形态，各自成表。读法与取舍见 [albums-and-sharing](albums-and-sharing.md)。
+
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/albums-and-sharing.md](schema/albums-and-sharing.md)。
 
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
@@ -64,6 +70,8 @@
 
 解决「照片比时间轴更高一层的组织」：堆叠、回忆卡片、标签树。
 
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/organization-and-memories.md](schema/organization-and-memories.md)。
+
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
 | stack | 连拍/连击堆叠 | primaryAssetId 外键且 UNIQUE（`stack.table.ts:38-39`） | 主图唯一外键锁定，成员反向挂 stackId | 是 |
@@ -77,6 +85,8 @@
 
 解决「谁能登录、用什么登录」：本地密码、OAuth、Passkey、API Key、PIN 各自的凭据与一次性质询。属于相对通用的子域，卡片只精读凭据三表。
 
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/identity-and-credentials.md](schema/identity-and-credentials.md)。
+
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
 | user | 用户 | email/storageLabel 唯一；quota 两列 bigint；deletedAt（`user.table.ts:33-77`） | 配额直接放用户行 | 是 |
@@ -89,21 +99,36 @@
 
 ## 同步与审计（18 张）
 
-解决「多端增量同步」与「删除留痕」：每行 updateId 是同步游标，16 张窄审计表接收删除事件，检查点表按会话存进度。
+解决「多端增量同步」与「删除留痕」：每行 updateId 是同步游标，16 张窄审计表接收删除事件，检查点表按会话存进度。读法与取舍见 [sync-and-audit](sync-and-audit.md)。
+
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/sync-and-audit.md](schema/sync-and-audit.md)。
 
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |
 | session_sync_checkpoint | 每会话每类型同步游标 | (sessionId,type) 复合主键；ack 游标（`sync-checkpoint.table.ts:18-31`） | 游标按表族分片，缺哪补哪 | 是 |
 | version_history | 服务端版本历史 | 只有 version + createdAt（`version-history.table.ts:3-13`） | 常规 | 常规 |
-| asset_audit | 资产删除流水 | 窄四列表（`asset-audit.table.ts:4-17`） | 删除事件单独成表，同步端靠它感知删除 | 是 |
-| album_audit / album_asset_audit / album_user_audit | 相册域删除流水 | 形制同 asset_audit（`album-audit.table.ts:4-17`） | 常规 | 常规 |
-| asset_edit_audit / asset_face_audit / asset_metadata_audit / asset_ocr_audit | 资产派生域删除流水 | 形制同上（各文件 `:4-17`） | 常规 | 常规 |
-| memory_audit / memory_asset_audit | 回忆域删除流水 | 形制同上（各文件 `:4-17`） | 常规 | 常规 |
-| partner_audit / person_audit / person_group_audit / stack_audit / user_audit / user_metadata_audit | 其余域删除流水 | 形制同上（各文件 `:4-17`） | 常规 | 常规 |
+| asset_audit | 资产删除流水 | 窄四列表（`asset-audit.table.ts:5-17`） | 删除事件单独成表，同步端靠它感知删除 | 是 |
+| album_audit | 相册删除流水 | 形制同 asset_audit（`album-audit.table.ts:5-17`） | 常规 | 常规 |
+| album_asset_audit | 相册成员删除流水 | 形制同上（`album-asset-audit.table.ts:6-21`） | 常规 | 常规 |
+| album_user_audit | 相册协作者删除流水 | 形制同上（`album-user-audit.table.ts:5-17`） | 常规 | 常规 |
+| asset_edit_audit | 剪辑命令删除流水 | 形制同上（`asset-edit-audit.table.ts:5-17`） | 常规 | 常规 |
+| asset_face_audit | 人脸删除流水 | 形制同上（`asset-face-audit.table.ts:5-17`） | 常规 | 常规 |
+| asset_metadata_audit | 资产键值元数据删除流水 | 形制同上（`asset-metadata-audit.table.ts:5-17`） | 常规 | 常规 |
+| asset_ocr_audit | OCR 文本删除流水 | 窄三列表（id/assetId/deletedAt，`asset-ocr-audit.table.ts:5-14`） | 常规 | 常规 |
+| memory_audit | 回忆卡片删除流水 | 形制同上（`memory-audit.table.ts:5-17`） | 常规 | 常规 |
+| memory_asset_audit | 回忆配图删除流水 | 形制同上（`memory-asset-audit.table.ts:6-18`） | 常规 | 常规 |
+| partner_audit | 伴侣授权删除流水 | 形制同上（`partner-audit.table.ts:5-17`） | 常规 | 常规 |
+| person_audit | 人物删除流水 | 形制同上（`person-audit.table.ts:5-17`） | 常规 | 常规 |
+| person_group_audit | 人物分组删除流水 | 形制同上（`person-group-audit.table.ts:5-17`） | 常规 | 常规 |
+| stack_audit | 堆叠删除流水 | 形制同上（`stack-audit.table.ts:5-17`） | 常规 | 常规 |
+| user_audit | 用户删除流水 | 窄三列表（id/userId/deletedAt，`user-audit.table.ts:5-14`） | 常规 | 常规 |
+| user_metadata_audit | 用户键值元数据删除流水 | 形制同上（`user-metadata-audit.table.ts:6-18`） | 常规 | 常规 |
 
 ## 互动、插件与工作流（10 张）
 
 解决「相册里的社交与自动化」：评论/点赞、WASM 插件、事件驱动工作流、视频串流会话。
+
+本子域每张表的全部字段（列、类型、约束与索引）见 [schema/activity-and-workflows.md](schema/activity-and-workflows.md)。
 
 | 表 | 用途 | 关键关系与约束 | 值得学或要小心的决策 | 卡片精读 |
 | --- | --- | --- | --- | --- |

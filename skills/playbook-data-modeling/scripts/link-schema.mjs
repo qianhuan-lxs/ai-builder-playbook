@@ -18,6 +18,10 @@ if (!projects.length) {
 const read = (p) => readFileSync(p, "utf8").split("\n");
 const link = (slug) => `[schema/${slug}.md](schema/${slug}.md)`;
 const cell = (s) => s.trim().replace(/^[*`]+|[*`]+$/g, "");
+// 指向表结构文件的链接，如 [schema](../detail/x/schema/y.md) 或 [schema/y.md](schema/y.md)
+const schemaLinkRe = /\]\([^)\s]*schema\/[^)\s]*\.md\)/;
+// 卡片的子域表加不了「表结构」列时，改在指向全景的那句话后面补这一句
+const SCHEMA_NOTE = "每个子域每张表的全部字段见该子域的「表结构」文件，由提取脚本从源码生成，全景每个小节有直达链接。";
 
 for (const project of projects) {
   const dir = join(libDir, "detail", project);
@@ -33,6 +37,10 @@ for (const project of projects) {
       .filter((f) => f.endsWith(".md"))
       .map((f) => [read(join(schemaDir, f))[0].replace(/^.* 表结构：/, "").trim(), f.replace(/\.md$/, "")]),
   );
+  // 卡片里的子域名常与全景小节名差一个「域」「子域」后缀或空格：精确匹配不上时，去掉后缀和空格再对一次
+  const normLabel = (s) => s.replace(/\s+/g, "").replace(/(子域|域)$/, "");
+  const slugOfNorm = new Map([...slugOf].map(([t, s]) => [normLabel(t), s]));
+  const slugOfLabel = (label) => slugOf.get(label) ?? slugOfNorm.get(normLabel(label));
 
   // 卡片「子域与深读」表里每个子域的深读：全景小节里没写深读链接的项目（如 Matomo、OpenMRS）靠它找到对应关系
   const cardFile = join(libDir, "cards", `${project}.md`);
@@ -62,7 +70,8 @@ for (const project of projects) {
     out.push(lines[i]);
     if (!cur || !/^\| 表 \|/.test(lines[i])) continue;
     for (const d of cur.links) diveToSections.set(d, [...new Set([...(diveToSections.get(d) ?? []), cur.slug].filter(Boolean))]);
-    if (lines.slice(Math.max(0, i - 6), i).some((l) => l.includes("schema/"))) continue;
+    // 已接线的判断只认「指向 schema/ 的链接」；正文里出现 schema/schema.ts 这样的路径不算
+    if (lines.slice(Math.max(0, i - 6), i).some((l) => schemaLinkRe.test(l))) continue;
     if (!cur.slug) {
       console.error(`error ${project}：全景小节「${cur.title}」没有对应的表结构文件`);
       process.exitCode = 1;
@@ -80,7 +89,7 @@ for (const project of projects) {
     const p = join(dir, dive);
     if (!existsSync(p) || !slugs.length) continue;
     const text = readFileSync(p, "utf8");
-    if (text.includes("schema/")) continue;
+    if (schemaLinkRe.test(text)) continue;
     const l = text.split("\n");
     let at = l.findIndex((x, i) => i < 12 && /^> ?\**基线/.test(x));
     if (at === -1) at = l.findIndex((x) => x.startsWith("# "));
@@ -104,7 +113,7 @@ for (const project of projects) {
       const to = sectionEnd === -1 ? l.length : sectionEnd;
       const rowCells = (line) => line.trim().replace(/^\|/, "").replace(/\|$/, "").split(/(?<!\\)\|/);
       const sentences = l.slice(from, to).filter((x) => x.includes("object-map.md)"));
-      const alreadyLinked = l.slice(from, to).some((x) => x.includes("schema/"));
+      const alreadyLinked = l.slice(from, to).some((x) => schemaLinkRe.test(x) || x.includes(SCHEMA_NOTE));
       // 表头行：第一列是「子域」
       const headAt = l.findIndex((x, i) => i >= from && i < to && /^\|\s*子域\s*\|/.test(x));
       const rowLines = () => {
@@ -136,7 +145,7 @@ for (const project of projects) {
       if (merged || rowsAhead || rowsShort || hasPlaceholder) {
         if (merged) head[head.length - 1] = last.replace(/\s+表结构$/, "");
         if (head[head.length - 1] !== "表结构") head.push("表结构");
-        const slugOfRow = (c) => slugOf.get(cell(c[0]));
+        const slugOfRow = (c) => slugOfLabel(cell(c[0]));
         const rows = body.map((c) => {
           const end = c[c.length - 1];
           const at = end.indexOf(" [schema](");
@@ -155,7 +164,7 @@ for (const project of projects) {
       else if (!alreadyLinked) {
         // 以子域名开头的行逐行对上表结构文件；一行都对不上时不动表格，只在指向全景的那句话后面补一句
         const rows = headAt === -1 ? [] : rowLines().map((i) => rowCells(l[i]).map((c) => c.trim()));
-        const slugs = rows.map((c) => slugOf.get(cell(c[0])));
+        const slugs = rows.map((c) => slugOfLabel(cell(c[0])));
         if (rows.some(Boolean) && slugs.some(Boolean)) {
           const withColumn = rows.map((c, k) => [...c, slugs[k] ? schemaLink(slugs[k]) : "见全景"]);
           writeTable([...head, "表结构"], withColumn);
@@ -163,9 +172,8 @@ for (const project of projects) {
           if (sentences.length) l[l.indexOf(sentences[0])] += "每个子域每张表的全部字段见「表结构」一列的文件，由提取脚本从源码生成，不做概括。";
           cardNote = `卡片：${slugs.filter(Boolean).length} 行加了「表结构」列${missed.length ? `；${missed.length} 行的子域名与全景对不上（${missed.join("、")}），格内写「见全景」` : ""}`;
         } else {
-          const note = "每个子域每张表的全部字段见该子域的「表结构」文件，由提取脚本从源码生成，全景每个小节有直达链接。";
-          if (sentences.length) l[l.indexOf(sentences[0])] += note;
-          else l.splice(from + 1, 0, "", note);
+          if (sentences.length) l[l.indexOf(sentences[0])] += SCHEMA_NOTE;
+          else l.splice(from + 1, 0, "", SCHEMA_NOTE);
           cardNote = "卡片：子域表不是以「子域」开头的一列，或子域名都对不上，只加了一句指向";
         }
         changed = true;

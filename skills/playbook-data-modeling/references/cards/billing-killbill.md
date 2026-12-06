@@ -47,15 +47,15 @@ erDiagram
 
 ## 子域与深读
 
-业务表 59 张分五个子域。全部表清单见[领域对象全景](../detail/billing-killbill/object-map.md)；每个核心子域有深读一篇。
+业务表 59 张分五个子域。全部表清单见[领域对象全景](../detail/billing-killbill/object-map.md)；每个核心子域有深读一篇。每个子域每张表的全部字段见「表结构」一列的文件，由提取脚本从源码生成，不做概括。
 
-| 子域 | 解决什么问题 | 表数 | 深读 |
-| --- | --- | --- | --- |
-| 账户与租户（account + tenant） | 向谁收钱、SaaS 隔离边界、租户配置 | 6 | [账户与租户深读](../detail/billing-killbill/account-tenant.md) |
-| 订阅与目录（subscription + entitlement + catalog + usage） | 订阅生命周期、通用阻断状态机、租户价目覆盖、用量预聚合 | 18 | [订阅与目录深读](../detail/billing-killbill/subscription-catalog.md) |
-| 发票（invoice） | 类型化账本、冲正链、父子合并、幂等追踪 | 10 | [发票深读](../detail/billing-killbill/invoice.md) |
-| 支付（payment） | 三层支付模型、XML 状态机、幂等键体系 | 9 | [支付深读](../detail/billing-killbill/payment.md) |
-| 平台设施（util + beatrix） | 自定义字段/标签、统一审计、DB 队列、管理员鉴权 | 16 | [平台设施深读](../detail/billing-killbill/platform-infra.md) |
+| 子域 | 解决什么问题 | 表数 | 深读 | 表结构 |
+| --- | --- | --- | --- | --- |
+| 账户与租户 | 向谁收钱、SaaS 隔离边界、租户配置 | 6 | [账户与租户深读](../detail/billing-killbill/account-tenant.md) | [schema](../detail/billing-killbill/schema/account-tenant.md) |
+| 订阅与目录 | 订阅生命周期、通用阻断状态机、租户价目覆盖、用量预聚合 | 18 | [订阅与目录深读](../detail/billing-killbill/subscription-catalog.md) | [schema](../detail/billing-killbill/schema/subscription-catalog.md) |
+| 发票 | 类型化账本、冲正链、父子合并、幂等追踪 | 10 | [发票深读](../detail/billing-killbill/invoice.md) | [schema](../detail/billing-killbill/schema/invoice.md) |
+| 支付 | 三层支付模型、XML 状态机、幂等键体系 | 9 | [支付深读](../detail/billing-killbill/payment.md) | [schema](../detail/billing-killbill/schema/payment.md) |
+| 平台设施 | 自定义字段/标签、统一审计、DB 队列、管理员鉴权 | 16 | [平台设施深读](../detail/billing-killbill/platform-infra.md) | [schema](../detail/billing-killbill/schema/platform-infra.md) |
 
 ## 骨干表逐列解读
 

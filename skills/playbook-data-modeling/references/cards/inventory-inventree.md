@@ -46,25 +46,17 @@ erDiagram
 
 ## 子域与深读
 
-每个子域每张表的全部字段见该子域的「表结构」文件，由提取脚本从源码生成，全景每个小节有直达链接。
-
-每个子域每张表的全部字段见该子域的「表结构」文件，由提取脚本从源码生成，全景每个小节有直达链接。
-
-每个子域每张表的全部字段见该子域的「表结构」文件，由提取脚本从源码生成，全景每个小节有直达链接。
-
-每个子域每张表的全部字段见该子域的「表结构」文件，由提取脚本从源码生成，全景每个小节有直达链接。
-
-| 子域 | 解决什么问题 | 表数量 | 深读 |
-| --- | --- | --- | --- |
-| 物料目录与 BOM | 抽象 Part、分类树、变体树、BOM 与替代料、测试模板、盘点订阅 | 10 张 | [part-and-bom.md](../detail/inventory-inventree/part-and-bom.md) |
-| 库存 | 库位树、StockItem 实物、序列号唯一性、库存事件流水、测试结果 | 4 张 | [stock.md](../detail/inventory-inventree/stock.md) |
-| 订单 | 采购/销售/退货/调拨四类单据、行项目与附加费行、分配与发货 | 14 张 | [orders.md](../detail/inventory-inventree/orders.md) |
-| 生产工单 | Build 状态机、BOM 展开成行、领料与产出分配 | 3 张 | [build.md](../detail/inventory-inventree/build.md) |
-| 供应商与定价 | 公司/联系人/地址、厂商料号、供应商货源与价格阶梯、内部售价 | 9 张 | [company-and-pricing.md](../detail/inventory-inventree/company-and-pricing.md) |
-| 参数化与通用附件 | EAV 参数、任意对象附件、富文本笔记、标签 | 见全景 | 见全景对应小节 |
-| 身份与权限 | Owner 行级归属、RuleSet 组权限矩阵、API Token | 5 张 | 见全景对应小节 |
-| 审计与通知 | 统一审计表、通知、Webhook 接收、新闻订阅 | 见全景 | 见全景对应小节 |
-| 配置与集成 | 全局/用户/插件设置、机器配置、报表模板、数据导入 | 见全景 | 见全景对应小节 |
+| 子域 | 解决什么问题 | 表数量 | 深读 | 表结构 |
+| --- | --- | --- | --- | --- |
+| 物料目录与 BOM | 抽象 Part、分类树、变体树、BOM 与替代料、测试模板、盘点订阅 | 10 张 | [part-and-bom.md](../detail/inventory-inventree/part-and-bom.md) | [schema](../detail/inventory-inventree/schema/part-and-bom.md) |
+| 库存 | 库位树、StockItem 实物、序列号唯一性、库存事件流水、测试结果 | 4 张 | [stock.md](../detail/inventory-inventree/stock.md) | [schema](../detail/inventory-inventree/schema/stock.md) |
+| 订单 | 采购/销售/退货/调拨四类单据、行项目与附加费行、分配与发货 | 14 张 | [orders.md](../detail/inventory-inventree/orders.md) | [schema](../detail/inventory-inventree/schema/orders.md) |
+| 生产工单 | Build 状态机、BOM 展开成行、领料与产出分配 | 3 张 | [build.md](../detail/inventory-inventree/build.md) | [schema](../detail/inventory-inventree/schema/build.md) |
+| 供应商与定价 | 公司/联系人/地址、厂商料号、供应商货源与价格阶梯、内部售价 | 9 张 | [company-and-pricing.md](../detail/inventory-inventree/company-and-pricing.md) | [schema](../detail/inventory-inventree/schema/company-and-pricing.md) |
+| 参数化与通用内容 | EAV 参数、任意对象附件、富文本笔记、标签 | 见全景 | 见全景对应小节 | [schema](../detail/inventory-inventree/schema/parameters-and-content.md) |
+| 身份与权限 | Owner 行级归属、RuleSet 组权限矩阵、API Token | 5 张 | 见全景对应小节 | [schema](../detail/inventory-inventree/schema/identity-and-permissions.md) |
+| 审计与通知 | 统一审计表、通知、Webhook 接收、新闻订阅 | 见全景 | 见全景对应小节 | [schema](../detail/inventory-inventree/schema/audit-and-notifications.md) |
+| 配置与集成 | 全局/用户/插件设置、机器配置、报表模板、数据导入 | 见全景 | 见全景对应小节 | [schema](../detail/inventory-inventree/schema/configuration-and-integration.md) |
 
 ## 骨干表逐列解读
 

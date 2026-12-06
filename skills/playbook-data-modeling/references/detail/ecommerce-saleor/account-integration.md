@@ -2,6 +2,8 @@
 
 > 基线：saleor/saleor @ `f2f4d44`（BSD-3-Clause，快照经 GitHub tarball 获取）。`路径:行号` 相对快照根目录，只对该 commit 有效。
 
+> 本篇涉及的 3 个子域，每张表的全部字段分别见 [schema/account.md](schema/account.md)、[schema/app-webhook.md](schema/app-webhook.md)、[schema/events-and-tasks.md](schema/events-and-tasks.md)。
+
 > 解决的问题：邮箱即身份的账户模型怎么做 JWT 撤销与外部集成键；第三方 App 的令牌与权限怎么管；webhook 订阅、投递、重试的留痕怎么做。本文所有 `路径:行号` 出自快照 [1]。这三件事共同构成「平台对外」的数据面。
 
 ## 1. 实体与关系

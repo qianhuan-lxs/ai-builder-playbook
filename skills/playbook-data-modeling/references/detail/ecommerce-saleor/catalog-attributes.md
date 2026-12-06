@@ -2,6 +2,8 @@
 
 > 基线：saleor/saleor @ `f2f4d44`（BSD-3-Clause，快照经 GitHub tarball 获取）。`路径:行号` 相对快照根目录，只对该 commit 有效。
 
+> 本篇涉及的 2 个子域，每张表的全部字段分别见 [schema/catalog.md](schema/catalog.md)、[schema/attributes.md](schema/attributes.md)。
+
 > 解决的问题：平台要卖什么都能配置——衣服有尺码颜色、软件有订阅周期、类目要能自定义参数。Saleor 的答案是「ProductType 决定属性 + 受控 EAV 存值 + 渠道切面管价格与上下架」，把「加品类不改表」做成了数据问题。本文所有 `路径:行号` 出自快照 [1]。
 
 ## 1. 实体与关系

@@ -2,6 +2,8 @@
 
 > 基线：killbill/killbill 快照（commit `66ad031`，经 GitHub tarball 获取）[1]；所有 `路径:行号` 相对快照根目录，行号以快照实际文件为准。Apache-2.0（快照根目录 `LICENSE:1-4`）。
 
+> 本子域每张表的全部字段（列、类型、约束与索引）见 [schema/payment.md](schema/payment.md)。
+
 ## 1. 子域要解决的业务问题
 
 对接支付网关的本质困难：外部调用会超时、会重试、会部分成功，钱的状态必须比网关的回执更可靠。Kill Bill 的答案是三层模型——**payment**（一笔钱的聚合根）、**payment_transaction**（对网关的一次操作：购买/退款/贷记/撤销）、**payment_attempt**（控制插件驱动的一次状态机尝试）——加上 XML 声明的支付状态机（`payment/src/main/resources/org/killbill/billing/payment/PaymentStates.xml`）驱动 `state_name` 字段流转，external_key 体系保证幂等，敏感卡号永不落库（payment_methods 只是插件指针）。

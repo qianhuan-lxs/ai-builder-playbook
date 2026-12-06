@@ -53,16 +53,16 @@ erDiagram
 
 Ghost 的 117 张表按业务含义分八个子域。通用子域（认证会话、任务队列、限流）不单独深读，在全景里带过；四个核心子域各有深读。
 
-| 子域 | 解决什么问题 | 表数量 | 深读 |
-| --- | --- | --- | --- |
-| 内容与修订 | 帖子的多形态发布、多作者、标签、策展集合、编辑历史 | 12 张 | [content-revision.md](../detail/cms-ghost/content-revision.md) |
-| 会员与增长 | 订阅者身份、标签分段、类型化自定义字段、评论、推荐与里程碑 | 19 张 | [member-growth.md](../detail/cms-ghost/member-growth.md) |
-| 订阅与计费 | 套餐定价、优惠、本地订阅意图、Stripe 双账本、礼品订阅 | 23 张 | [billing-subscription.md](../detail/cms-ghost/billing-subscription.md) |
-| 邮件投放 | Newsletter 投放的批次拆分、逐收件人状态、退订抑制 | 8 张 | [email-delivery.md](../detail/cms-ghost/email-delivery.md) |
-| 事件账本 | 会员生命周期逐事件留痕（创建/取消/支付/状态迁移等） | 13 张 | 见[领域对象全景](../detail/cms-ghost/object-map.md) |
-| 自动化 | 会员生命周期自动化（触发规则、动作节点、运行步进） | 9 张 | 见[领域对象全景](../detail/cms-ghost/object-map.md) |
-| 员工与权限 | staff RBAC、邀请、API 集成凭据 | 10 张 | 见[领域对象全景](../detail/cms-ghost/object-map.md) |
-| 认证与平台设施 | 登录会话、OAuth2 服务器、任务队列、限流、站点设置 | 23 张 | 见[领域对象全景](../detail/cms-ghost/object-map.md) |
+| 子域 | 解决什么问题 | 表数量 | 深读 | 表结构 |
+| --- | --- | --- | --- | --- |
+| 内容与修订 | 帖子的多形态发布、多作者、标签、策展集合、编辑历史 | 12 张 | [content-revision.md](../detail/cms-ghost/content-revision.md) | [schema](../detail/cms-ghost/schema/content-revision.md) |
+| 会员与增长 | 订阅者身份、标签分段、类型化自定义字段、评论、推荐与里程碑 | 19 张 | [member-growth.md](../detail/cms-ghost/member-growth.md) | [schema](../detail/cms-ghost/schema/member-growth.md) |
+| 订阅与计费 | 套餐定价、优惠、本地订阅意图、Stripe 双账本、礼品订阅 | 23 张 | [billing-subscription.md](../detail/cms-ghost/billing-subscription.md) | [schema](../detail/cms-ghost/schema/billing-subscription.md) |
+| 邮件投放 | Newsletter 投放的批次拆分、逐收件人状态、退订抑制 | 8 张 | [email-delivery.md](../detail/cms-ghost/email-delivery.md) | [schema](../detail/cms-ghost/schema/email-delivery.md) |
+| 事件账本 | 会员生命周期逐事件留痕（创建/取消/支付/状态迁移等） | 13 张 | 见[领域对象全景](../detail/cms-ghost/object-map.md) | [schema](../detail/cms-ghost/schema/event-ledger.md) |
+| 自动化 | 会员生命周期自动化（触发规则、动作节点、运行步进） | 9 张 | 见[领域对象全景](../detail/cms-ghost/object-map.md) | [schema](../detail/cms-ghost/schema/automations.md) |
+| 员工与权限 | staff RBAC、邀请、API 集成凭据 | 10 张 | 见[领域对象全景](../detail/cms-ghost/object-map.md) | [schema](../detail/cms-ghost/schema/staff-and-permissions.md) |
+| 认证与平台设施 | 登录会话、OAuth2 服务器、任务队列、限流、站点设置 | 23 张 | 见[领域对象全景](../detail/cms-ghost/object-map.md) | [schema](../detail/cms-ghost/schema/auth-and-platform.md) |
 
 全部表的一行式清单见[领域对象全景](../detail/cms-ghost/object-map.md)。
 

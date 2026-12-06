@@ -2,6 +2,8 @@
 
 > 基线：killbill/killbill 快照（commit `66ad031`，经 GitHub tarball 获取）[1]；所有 `路径:行号` 相对快照根目录，行号以快照实际文件为准。Apache-2.0（快照根目录 `LICENSE:1-4`）。
 
+> 本子域每张表的全部字段（列、类型、约束与索引）见 [schema/subscription-catalog.md](schema/subscription-catalog.md)。
+
 ## 1. 子域要解决的业务问题
 
 订阅计费最难的两件事都在这里：**订阅状态会随时间演变**（升级、降级、暂停、取消都要在某个生效日生效，且必须可追溯），**价目会随租户和日期变化**（每个 SaaS 租户要能改价、要能「从下周起生效」）。Kill Bill 的答案：订阅当前态不在行内，而是「事件溯源」——`subscription_events` 记录每次变更的生效日与内容，重放 active 事件得到任意时点的订阅状态；目录基线在代码/YAML，租户改价落在 `catalog_override_*` 九张表的覆盖矩阵；用量计费只存预聚合（`rolled_up_usage`），原始明细归 meter 模块（`usage/README.md:1-2`）。

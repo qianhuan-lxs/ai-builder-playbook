@@ -2,6 +2,8 @@
 
 > 基线：immich-app/immich @ a703878（GitHub tarball 只读快照）。`路径:行号` 相对快照根目录。
 
+> 本子域每张表的全部字段（列、类型、约束与索引）见 [schema/people-and-search.md](schema/people-and-search.md)。
+
 ## 1. 这个子域解决什么业务问题
 
 「找到那张照片」有四条路，对应四套索引形态：
@@ -50,7 +52,7 @@ erDiagram
 - bounding box 六个整数列 + `imageWidth/Height`（:71-87）：像素坐标，与 `asset_ocr` 的归一化坐标不同——判断：人脸框要回写到原图裁剪，像素坐标更直接；OCR 框只做展示覆盖层，归一化更稳。
 - `sourceType`（:89-90）：机器学习检出 vs 手动标注，重算时手动标注要保留。
 - `isVisible` + `deletedAt`（:92-102）：人脸级软删除与展示开关（用户可以说「这张脸不是我」）。
-- **反范式三列**：`ownerId`/`assetVisibility`/`assetDeletedAt` 从 asset 拷贝，列注释直说 "copied from the asset by triggers, so face queries can filter on them without joining asset"（:104-112）。行级 BEFORE UPDATE 触发器只在资产三列变化时才维护 `updatedAt`（:23-29）；BEFORE INSERT 触发器 `asset_face_set_asset_state`（:30）在写入时同步快照。
+- **反范式三列**：`ownerId`/`assetVisibility`/`assetDeletedAt` 从 asset 拷贝，列上方源码注释写着 "copied from the asset by triggers, so face queries can filter on them without joining asset"（:104-112；这不是数据库列注释，全库只有 album 的封面列有）。行级 BEFORE UPDATE 触发器只在资产三列变化时才维护 `updatedAt`（:23-29）；BEFORE INSERT 触发器 `asset_face_set_asset_state`（:30）在写入时同步快照。
 - 三条部分索引（:38-49）：
   - `(assetId, personGroupId)` 通用成员查询；
   - `(personGroupId, assetId) WHERE deletedAt IS NULL AND isVisible` 某人可见脸集合；
@@ -62,7 +64,7 @@ erDiagram
 | 维度 | face_search | smart_search |
 | --- | --- | --- |
 | 挂点 | asset_face（faceId 即主键） | asset（assetId 即主键） |
-| 向量维度 | vector(512) | vector(512) |
+| 向量维度 | halfvec(512)（声明写 vector(512)，落库为 halfvec，`server/src/schema/migrations/1744910873969-InitialMigration.ts:160,187`） | halfvec(512)（同左） |
 | 索引 | `face_index` HNSW cosine，ef_construction=300, m=16（:5-10） | `clip_index` 同参数（:5-11） |
 | 存储 | 默认 | `storage: 'external'` TOAST 外置（:16） |
 | 粒度 | 每张脸一行 | 每张资产一行 |
@@ -96,7 +98,7 @@ erDiagram
 - 五个索引（:3-27）：name/admin1Name/admin2Name/alternateNames 四个 GIN trigram（全部经 `f_unaccent`）+ `IDX_geodata_gist_earthcoord` 地球坐标 GIST（:24-27）。
 - 判断：这是「检索词典」型表的标准配置——整表只读、索引全套预建、更新=整表重灌。
 
-### natural_earth_countries（`server/src/schema/tables/natural-earth-countries.table.ts:3-19`）
+### naturalearth_countries（`server/src/schema/tables/natural-earth-countries.table.ts:3-19`）
 
 - `coordinates polygon`（:17-18）存国家边界多边形，`admin/admin_a3/type` 名称与类型。
 - 主键 identity 整数；迁移把主键设 `FILLFACTOR = 100`（`server/src/schema/migrations/1746636476623-DropExtraIndexes.ts:14-17`）——静态表不留页空间。

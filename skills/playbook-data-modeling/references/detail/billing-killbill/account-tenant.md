@@ -2,6 +2,8 @@
 
 > 基线：killbill/killbill 快照（commit `66ad031`，经 GitHub tarball 获取）[1]；所有 `路径:行号` 相对快照根目录，行号以快照实际文件为准。Apache-2.0（快照根目录 `LICENSE:1-4`）。
 
+> 本子域每张表的全部字段（列、类型、约束与索引）见 [schema/account-tenant.md](schema/account-tenant.md)。
+
 ## 1. 子域要解决的业务问题
 
 计费系统的一切都挂在「向谁收钱」上：账户（accounts）是币种、时区、账单日、默认支付方式的归属主体；父子账户（parent_account_id）支持「集团付款、子公司用货」的合并账单；账户邮箱（account_emails）为通知与登录提供附加邮箱；租户（tenants + tenant_kvs）是 SaaS 多租户边界——同一套 Kill Bill 服务多个业务方，每个租户有自己的 API 凭据、价目覆盖与配置。

@@ -1,5 +1,7 @@
 # Ghost 子域深读：订阅与计费（23 张表）
 
+> 本子域每张表的全部字段（列、类型、约束与索引）见 [schema/billing-subscription.md](schema/billing-subscription.md)。
+
 覆盖表：products、offers、benefits、products_benefits、tier_requirements、tier_requirement_tiers、subscriptions、members_products、posts_products、members_stripe_customers、members_stripe_customers_subscriptions、members_current_subscription、stripe_products、stripe_prices、stripe_checkout_config、offer_redemptions、pending_checkouts、gifts、gift_deliveries、gift_links、post_gift_links、machine_payment_events、donation_payment_events。全文路径相对快照根目录；`schema.ts` 指 `ghost/core/server/data/schema/schema.ts`。基线：TryGhost/Ghost @ 9502144（快照经 GitHub tarball 获取）。
 
 ## 1. 子域要解决的业务问题
