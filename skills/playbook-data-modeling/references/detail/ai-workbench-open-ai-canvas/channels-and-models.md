@@ -2,6 +2,8 @@
 
 > 基线：ddcat-ai/open-ai-canvas @ 037b5833（MIT；本地完整克隆）。`路径:行号` 相对仓库根目录，只对该 commit 有效。
 
+> 本子域每张表的全部字段（列、Go 类型、类型标签、约束与索引）见 [schema/channels-and-models.md](schema/channels-and-models.md)。
+
 ## 1. 这个子域解决什么业务问题
 
 平台要同时接入几十个模型上游（OpenAI 兼容站、Claude、火山方舟、即梦、Gemini、MiniMax……），每个上游有自己的协议、SKU 和计价方式，管理员还想给用户一个干净的「前台模型目录」。表设计要回答：

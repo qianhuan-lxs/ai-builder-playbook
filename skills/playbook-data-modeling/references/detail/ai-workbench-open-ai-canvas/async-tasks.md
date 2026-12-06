@@ -2,6 +2,8 @@
 
 > 基线：ddcat-ai/open-ai-canvas @ 037b5833（MIT；本地完整克隆）。`路径:行号` 相对仓库根目录，只对该 commit 有效。
 
+> 本子域每张表的全部字段（列、Go 类型、类型标签、约束与索引）见 [schema/async-tasks.md](schema/async-tasks.md)。
+
 ## 1. 这个子域解决什么业务问题
 
 一个 AI 创作工作台的每个动作（生图、生视频、文本对话、Agent 轮次）都是长耗时、要花钱、会失败的异步调用：上游可能排队几十秒，可能超时，可能扣了积分没出图。表设计要同时回答：
@@ -12,14 +14,14 @@
 4. **流式正文怎么断线续传**——文本生成是逐 token 出的，浏览器刷新后要能从某个位置续读。
 5. **创作 Agent 的提案审批**——Agent 一次提案里多个生成项，用户批准后每项至多生成一个任务。
 
-它的答案是：一张 `tasks` 宽表承载所有任务类型（数据库租约做执行权真相），`task_text_deltas` 存可回放窗口，`creation_runs`/`creation_submissions` 把「提案审批」与「任务执行」分离。
+它的答案是：一张 `tasks` 宽表承载所有任务类型（数据库租约做执行权真相），`task_text_delta` 存可回放窗口，`creation_runs`/`creation_submissions` 把「提案审批」与「任务执行」分离。
 
 ## 2. 实体与关系
 
 ```mermaid
 erDiagram
     users ||--o{ tasks : "提交"
-    tasks ||--o{ task_text_deltas : "文本增量"
+    tasks ||--o{ task_text_delta : "文本增量"
     tasks ||--o{ task_logs : "执行日志"
     tasks ||--o{ results : "产物"
     tasks ||--o| creation_submissions : "反向绑定"
@@ -52,7 +54,7 @@ erDiagram
 
 索引按读路径组合：`idx_tasks_claim (status, lease_expires_at, created_at)` 服务 worker 领取（:31,56,68）；`idx_tasks_provider_cancel (status, provider_cancel_status, next_check_at)`（:31,47,52）服务取消重试；`idx_tasks_user_created`、`idx_tasks_user_project_created` 服务前端任务列表；`idx_tasks_created_epoch`（:69）服务时间范围过滤。
 
-### task_text_deltas（`backend/internal/model/models_task.go:85-94`）
+### task_text_delta（`backend/internal/model/models_task.go:85-94`）
 
 - 只保存「可回放窗口内」的文本增量；`(task_id, sequence)` 唯一索引（:88-89）既是幂等键也是 SSE 游标序。
 - `expires_at`（:93）带索引，过期窗口可清理；`byte_count`（:91）累计字节数便于核对总量。
@@ -106,7 +108,7 @@ erDiagram
 - **创建入队与计费同事务**：Agent 轮次复用任务主键、admission 与积分预留事务防重复扣费（文档 `docs/content/docs/backend/backend-database.mdx:579`）。
 - **短剧作业派发绑定**：`drama_jobs.task_id` 等派发绑定只在作业仍处于派发前状态时生效，取消即整笔回滚——属于短剧子域，见全景「短剧批产」。
 
-**文本事件游标**：SSE 端点 `GET /tasks/:id/text-events` 的游标就是 `task_text_deltas.sequence`：
+**文本事件游标**：SSE 端点 `GET /tasks/:id/text-events` 的游标就是 `task_text_delta.sequence`：
 
 - `Last-Event-ID` 头或 `?after=` 参数等价解析为非负整数，二者都不给则从头回放（`backend/internal/handler/routes.go:159-175,272-293`）。
 - 重连后从 after 之后只发增量，先回放存量再订阅新事件（:295-345）。
@@ -123,7 +125,7 @@ erDiagram
 | 按 Agent 轮次找任务 | `tasks.agent_run_id` 索引（`backend/internal/model/models_task.go:13`） |
 | 按上游请求 ID 对账 | `tasks.provider_request_id` 索引（:46） |
 | 文本任务断线续传 | `idx_task_text_deltas_sequence (task_id, sequence)` 唯一索引 |
-| 文本增量过期清理 | `task_text_deltas.expires_at` 索引（`backend/internal/model/models_task.go:93`） |
+| 文本增量过期清理 | `task_text_delta.expires_at` 索引（`backend/internal/model/models_task.go:93`） |
 | Agent 占用查询只看活动执行 | `idx_tasks_canvas_agent_reservation` 部分索引（`backend/internal/database/canvas_collaboration.go:31-33`） |
 
 ## 6. 取舍与坑

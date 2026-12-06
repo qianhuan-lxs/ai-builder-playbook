@@ -52,29 +52,29 @@ erDiagram
 
 ## 子域与深读
 
-全部 170 张业务表按子域的全景清单见 [object-map](../detail/ai-workbench-open-ai-canvas/object-map.md)。
+全部 170 张业务表按子域的全景清单见 [object-map](../detail/ai-workbench-open-ai-canvas/object-map.md)。每个子域每张表的全部字段——列名、Go 类型、类型标签、约束、索引——见「表结构」一列的文件，它们由 `scripts/extract/open-ai-canvas.mjs` 从结构体定义逐列提取，不做概括。
 
-| 子域 | 解决什么问题 | 表数 | 深读 |
-| --- | --- | --- | --- |
-| 异步任务与创作运行时 | 租约执行、取消与恢复、提案审批、文本事件流 | 9 | [async-tasks](../detail/ai-workbench-open-ai-canvas/async-tasks.md) |
-| 模型渠道与逻辑模型 | 上游接入、SKU 价格档、前台目录与供应线路 | 12 | [channels-and-models](../detail/ai-workbench-open-ai-canvas/channels-and-models.md) |
-| 积分与计费 | 三类账户、流水幂等、账单快照 | 6 | [credits-and-billing](../detail/ai-workbench-open-ai-canvas/credits-and-billing.md) |
-| 支付与订单 | 插件化支付、回调收件箱、对账、返佣 | 9 | 见全景「支付与订单」小节 |
-| 画布 | 文档 + revision、操作回执、节点租约、分享 | 6 | [canvas](../detail/ai-workbench-open-ai-canvas/canvas.md) |
-| Agent 运行时与记忆 | 执行检查点、事件/消息日志、冷归档、跨会话记忆 | 16 | [agent-runtime](../detail/ai-workbench-open-ai-canvas/agent-runtime.md) |
-| MCP 连接与外部工具 | 市场模板、个人/平台连接、用户授权、工具执行回执、存储预算 | 5 | [mcp](../detail/ai-workbench-open-ai-canvas/mcp.md) |
-| 媒体资源与存储 | 资源元数据、删除 outbox、上传预留、容量套餐 | 14 | [assets-and-storage](../detail/ai-workbench-open-ai-canvas/assets-and-storage.md) |
-| 用户素材库 | 素材身份、不可变版本、项目引用与候选 | 9 | 见全景「用户素材库」小节 |
-| 日志与统计 | 请求日志、登录/邮件日志、匿名访问事件、审计 | 7 | [logs-and-observability](../detail/ai-workbench-open-ai-canvas/logs-and-observability.md) |
-| 项目与生产 | 章节、旧分镜工作流、任务-领域对象关联 | 13 | 见全景「项目与生产」小节 |
-| 短剧批产 | 小说→成片流水线（控制面、剧情段、调度作业） | 8 | 只在全景里列出，未展开 |
-| 电商创作 | 电商 Agent 项目、知识库、页面产物 | 9 | 见全景「电商创作」小节 |
-| 账号与身份 | 本地账号、第三方身份、分组计价参数 | 12 | [identity-team-plugin](../detail/ai-workbench-open-ai-canvas/identity-team-plugin.md) |
-| 团队空间 | 公司-小组两级、成员历史、跨空间素材发布 | 4 | [identity-team-plugin](../detail/ai-workbench-open-ai-canvas/identity-team-plugin.md) |
-| 插件与技能 | 两级开关、技能不可变版本、策展分类 | 13 | [identity-team-plugin](../detail/ai-workbench-open-ai-canvas/identity-team-plugin.md) |
-| 平台配置与公告 | 键值配置、公告与已读、提示词模板、生成工具 | 11 | 见全景「平台配置与公告」小节 |
-| 官方素材与灵感 | 平台侧素材库（独立迁移链）、姿势库、灵感同步 | 6 | 见全景「官方素材与灵感」小节 |
-| 反馈与其他 | 用户反馈收件箱 | 1 | 见全景「反馈与其他」小节 |
+| 子域 | 解决什么问题 | 表数 | 深读 | 表结构 |
+| --- | --- | --- | --- | --- |
+| 异步任务与创作运行时 | 租约执行、取消与恢复、提案审批、文本事件流 | 9 | [async-tasks](../detail/ai-workbench-open-ai-canvas/async-tasks.md)  [schema](../detail/ai-workbench-open-ai-canvas/schema/async-tasks.md) |
+| 模型渠道与逻辑模型 | 上游接入、SKU 价格档、前台目录与供应线路 | 12 | [channels-and-models](../detail/ai-workbench-open-ai-canvas/channels-and-models.md)  [schema](../detail/ai-workbench-open-ai-canvas/schema/channels-and-models.md) |
+| 积分与计费 | 三类账户、流水幂等、账单快照 | 6 | [credits-and-billing](../detail/ai-workbench-open-ai-canvas/credits-and-billing.md)  [schema](../detail/ai-workbench-open-ai-canvas/schema/credits-and-billing.md) |
+| 支付与订单 | 插件化支付、回调收件箱、对账、返佣 | 9 | 见全景「支付与订单」小节  [schema](../detail/ai-workbench-open-ai-canvas/schema/payment-and-orders.md) |
+| 画布 | 文档 + revision、操作回执、节点租约、分享 | 6 | [canvas](../detail/ai-workbench-open-ai-canvas/canvas.md)  [schema](../detail/ai-workbench-open-ai-canvas/schema/canvas.md) |
+| Agent 运行时与记忆 | 执行检查点、事件/消息日志、冷归档、跨会话记忆 | 16 | [agent-runtime](../detail/ai-workbench-open-ai-canvas/agent-runtime.md)  [schema](../detail/ai-workbench-open-ai-canvas/schema/agent-runtime.md) |
+| MCP 连接与外部工具 | 市场模板、个人/平台连接、用户授权、工具执行回执、存储预算 | 5 | [mcp](../detail/ai-workbench-open-ai-canvas/mcp.md)  [schema](../detail/ai-workbench-open-ai-canvas/schema/mcp.md) |
+| 媒体资源与存储 | 资源元数据、删除 outbox、上传预留、容量套餐 | 14 | [assets-and-storage](../detail/ai-workbench-open-ai-canvas/assets-and-storage.md)  [schema](../detail/ai-workbench-open-ai-canvas/schema/assets-and-storage.md) |
+| 用户素材库 | 素材身份、不可变版本、项目引用与候选 | 9 | 见全景「用户素材库」小节  [schema](../detail/ai-workbench-open-ai-canvas/schema/user-library.md) |
+| 日志与统计 | 请求日志、登录/邮件日志、匿名访问事件、审计 | 7 | [logs-and-observability](../detail/ai-workbench-open-ai-canvas/logs-and-observability.md)  [schema](../detail/ai-workbench-open-ai-canvas/schema/logs-and-observability.md) |
+| 项目与生产 | 章节、旧分镜工作流、任务-领域对象关联 | 13 | 见全景「项目与生产」小节  [schema](../detail/ai-workbench-open-ai-canvas/schema/projects-and-production.md) |
+| 短剧批产 | 小说→成片流水线（控制面、剧情段、调度作业） | 8 | 只在全景里列出，未展开  [schema](../detail/ai-workbench-open-ai-canvas/schema/drama-batch-production.md) |
+| 电商创作 | 电商 Agent 项目、知识库、页面产物 | 9 | 见全景「电商创作」小节  [schema](../detail/ai-workbench-open-ai-canvas/schema/ecommerce-creation.md) |
+| 账号与身份 | 本地账号、第三方身份、分组计价参数 | 12 | [identity-team-plugin](../detail/ai-workbench-open-ai-canvas/identity-team-plugin.md)  [schema](../detail/ai-workbench-open-ai-canvas/schema/identity.md) |
+| 团队空间 | 公司-小组两级、成员历史、跨空间素材发布 | 4 | [identity-team-plugin](../detail/ai-workbench-open-ai-canvas/identity-team-plugin.md)  [schema](../detail/ai-workbench-open-ai-canvas/schema/team-spaces.md) |
+| 插件与技能 | 两级开关、技能不可变版本、策展分类 | 13 | [identity-team-plugin](../detail/ai-workbench-open-ai-canvas/identity-team-plugin.md)  [schema](../detail/ai-workbench-open-ai-canvas/schema/plugins-and-skills.md) |
+| 平台配置与公告 | 键值配置、公告与已读、提示词模板、生成工具 | 11 | 见全景「平台配置与公告」小节  [schema](../detail/ai-workbench-open-ai-canvas/schema/platform-config.md) |
+| 官方素材与灵感 | 平台侧素材库（独立迁移链）、姿势库、灵感同步 | 6 | 见全景「官方素材与灵感」小节  [schema](../detail/ai-workbench-open-ai-canvas/schema/official-assets-and-inspiration.md) |
+| 反馈与其他 | 用户反馈收件箱 | 1 | 见全景「反馈与其他」小节  [schema](../detail/ai-workbench-open-ai-canvas/schema/feedback-and-misc.md) |
 
 ## 骨干表逐列解读
 
@@ -90,7 +90,7 @@ erDiagram
 
 主要查询与索引：worker 领取走 `idx_tasks_claim (status, lease_expires_at, created_at)`（PostgreSQL 加 `SKIP LOCKED`，`backend/internal/repository/repository_tasks.go:60-102`）；前端列表走 `idx_tasks_user_project_created`；取消重试走 `idx_tasks_provider_cancel`；管理端时间过滤走 `idx_tasks_created_epoch`。
 
-### 2. task_text_deltas —— 文本流的游标即主键
+### 2. task_text_delta —— 文本流的游标即主键
 
 用途：文本任务的流式增量存档，支持断线续读。
 

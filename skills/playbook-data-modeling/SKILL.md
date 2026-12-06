@@ -1,6 +1,6 @@
 ---
 name: playbook-data-modeling
-description: 行业数据建模库：17 个开源项目的数据表建模拆解，覆盖电商、支付、计费、短链、统计分析、即时通讯、客服、AI 平台、AI 网关、AI 创作工作台、项目管理、库存与制造、内容平台、相册、游戏、医疗。每个项目分三层：卡片（骨干实体关系、12–18 张骨干表逐列解读、性能优化、可迁移的模式）、领域对象全景（全部业务表）、子域深读（约束、状态机、查询与索引、取舍）。Use whenever the user 要给某类业务建表或设计 schema、做数据建模、问某个行业「通常有哪些表」「这个字段为什么这样设计」、想看多租户 / 乐观锁 / 账本 / 历史版本这类建模问题在真实项目里怎么解、或要往建模库里加新项目。
+description: 行业数据建模库：17 个开源项目的数据表建模拆解，覆盖电商、支付、计费、短链、统计分析、即时通讯、客服、AI 平台、AI 网关、AI 创作工作台、项目管理、库存与制造、内容平台、相册、游戏、医疗。每个项目分三层：卡片（骨干实体关系、12–18 张骨干表逐列解读、性能优化、可迁移的模式）、领域对象全景（全部业务表）、子域深读（约束、状态机、查询与索引、取舍）；open-ai-canvas 另有一层逐表的字段全录。Use whenever the user 要给某类业务建表或设计 schema、做数据建模、问某个行业「通常有哪些表」「这个字段为什么这样设计」、想看多租户 / 乐观锁 / 账本 / 历史版本这类建模问题在真实项目里怎么解、想看某个开源项目某张表的全部字段（列、类型、约束、索引）、或要往建模库里加新项目。
 ---
 
 # 行业数据建模库
@@ -14,6 +14,7 @@ description: 行业数据建模库：17 个开源项目的数据表建模拆解�
 | 一个建模问题（多租户、乐观锁、账本、历史版本、自定义字段……）在别的行业怎么解 | [跨项目对照](references/patterns-across-projects.md)：先看「项目 × 模式」总表，再进对应卡片看逐列的设计意图 |
 | 给某个行业的业务建表，想知道这类业务通常有哪些对象 | 该项目的领域对象全景（下方索引的「全景」一栏）：全部业务表按子域分组，一表一行 |
 | 一张表为什么这样设计：非显然的列、约束、状态机由哪段代码保证、典型查询靠哪些索引 | 该项目的卡片；表多的项目再读对应子域的深读（索引里的「深读 N 篇」） |
+| 要看某张表的全部字段：每一列的名字、类型、约束、索引，不要解读 | 该子域的「表结构」文件（`references/detail/<项目>/schema/`），照录源码里的定义，由脚本提取。目前只有 open-ai-canvas 有，其他项目还没有这一层 |
 | 行业在库里没有覆盖 | 找相邻行业的卡片；或按项目拆解技能（`skills/playbook-project-research/SKILL.md`）的建模分支拆一个，再按 `references/library-guide.md` 的规格加进库 |
 | 想系统学建模，而不只是查一个问题 | 按行业读卡片，配合后端工程技能（`skills/playbook-backend-engineering/SKILL.md`）的经典专题大纲，把取舍框架和成熟项目的实际选择对照着看 |
 
@@ -39,7 +40,7 @@ description: 行业数据建模库：17 个开源项目的数据表建模拆解�
 | --- | --- | --- | --- | --- | --- |
 | LiteLLM | LLM 网关 / AI 基础设施（API 网关、计量计费、多租户配额） | 「Key 即配置载体」的宽表设计、预算窗口的滚动计数、流水与预聚合双层记账，以及围绕 Prisma/Postgres 的一整套写入优化。 | 125 张 | [全景](references/detail/ai-gateway-litellm/object-map.md)，深读 3 篇 | [卡片](references/cards/ai-gateway-litellm.md) |
 | Dify | AI 应用平台 / LLM 应用开发平台（多租户 SaaS 形态） | 它的多租户隔离、应用配置的草稿/版本双轨、RAG 各级数据在主库与向量库之间的分工，以及运行记录的大字段外移与归档设计。 | 237 张 | [全景](references/detail/ai-platform-dify/object-map.md)，深读 6 篇 | [卡片](references/cards/ai-platform-dify.md) |
-| open-ai-canvas | AI 创作工作台（画布、模型渠道中转、积分计费、云端 Agent、异步任务） | 它怎么用「一张任务宽表 + 数据库租约 + 条件更新」承载所有异步生成与计费，用「版本化迁移账本 + 校验和拒绝启动」管住 120 个版本的 schema 演进，以及渠道/逻辑模型两层结构怎么让上游接入与前台目录互不牵连。 | 170 张 | [全景](references/detail/ai-workbench-open-ai-canvas/object-map.md)，深读 9 篇 | [卡片](references/cards/ai-workbench-open-ai-canvas.md) |
+| open-ai-canvas | AI 创作工作台（画布、模型渠道中转、积分计费、云端 Agent、异步任务） | 它怎么用「一张任务宽表 + 数据库租约 + 条件更新」承载所有异步生成与计费，用「版本化迁移账本 + 校验和拒绝启动」管住 120 个版本的 schema 演进，以及渠道/逻辑模型两层结构怎么让上游接入与前台目录互不牵连。 | 170 张 | [全景](references/detail/ai-workbench-open-ai-canvas/object-map.md)，深读 9 篇，表结构 19 篇 | [卡片](references/cards/ai-workbench-open-ai-canvas.md) |
 | Matomo | 网站统计分析（Web Analytics，自托管） | 「原始事件日志表（log_*）+ 按月分片的预聚合归档表（archive_*）」这套两层模型，以及为支撑它服务的维表去重、发号器和失效重算队列。 | 31 张 | [全景](references/detail/analytics-matomo/object-map.md)，深读 4 篇 | [卡片](references/cards/analytics-matomo.md) |
 | Kill Bill | 订阅计费与支付（SaaS 订阅、用量计费、发票、催收、多网关支付） | 它怎么让「账本不可变」成为 schema 的物理事实——事件溯源的订阅状态、影子历史表 + 统一审计、链式冲正的发票、XML 状态机驱动的支付三层模型、每行冗余 tenant/account 的多租户骨架。 | 59 张 | [全景](references/detail/billing-killbill/object-map.md)，深读 5 篇 | [卡片](references/cards/billing-killbill.md) |
 | Ghost | 内容平台 / 独立出版（CMS、Newsletter、会员付费） | 它用一套小而稳的 schema 同时承载「内容发布、邮件投放、会员计费」三条业务线——内容状态机、修订历史、支付镜像表、类型化自定义字段都是可以直接抄的作业。 | 117 张 | [全景](references/detail/cms-ghost/object-map.md)，深读 4 篇 | [卡片](references/cards/cms-ghost.md) |
@@ -64,4 +65,6 @@ description: 行业数据建模库：17 个开源项目的数据表建模拆解�
 | `references/cards/<项目>.md` | 进入一个行业。17 张卡片，见上方索引 |
 | `references/detail/<项目>/object-map.md` | 看一个项目自己建的全部业务表 |
 | `references/detail/<项目>/<子域>.md` | 表多的项目按子域展开的深读 |
-| `references/library-guide.md` | 读卡片的约定、三层内容的编写规格、维护流程、覆盖范围与待拆名单。要往库里加项目或修改卡片前必读 |
+| `references/detail/<项目>/schema/<子域>.md` | 要照着设计一张表，需要看成熟项目的这张表到底有哪些列、什么类型和约束、建了哪些索引。逐列照录，不概括。目前只有 open-ai-canvas 有 |
+| `references/library-guide.md` | 读卡片的约定、各层内容的编写规格、维护流程、覆盖范围与待拆名单。要往库里加项目或修改卡片前必读 |
+| `scripts/extract/open-ai-canvas.mjs` | 基线升级后重新提取 open-ai-canvas 的表结构：`node scripts/extract/open-ai-canvas.mjs <源码根目录>`，源码须在卡片声明的 commit 上 |

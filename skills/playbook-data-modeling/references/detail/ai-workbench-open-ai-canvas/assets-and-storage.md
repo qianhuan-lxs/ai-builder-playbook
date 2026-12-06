@@ -2,6 +2,8 @@
 
 > 基线：ddcat-ai/open-ai-canvas @ 037b5833（MIT；本地完整克隆）。`路径:行号` 相对仓库根目录，只对该 commit 有效。
 
+> 本篇涉及的 2 个子域，每张表的全部字段分别见 [schema/assets-and-storage.md](schema/assets-and-storage.md)、[schema/user-library.md](schema/user-library.md)。
+
 ## 1. 子域要解决的业务问题
 
 生成式创作平台里，「文件」和「关于文件的记录」是两个生命周期：数据库行秒级可改，对象存储里的字节只能异步删。这个子域要回答六个问题：

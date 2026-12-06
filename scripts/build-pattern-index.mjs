@@ -111,11 +111,13 @@ for (const file of readdirSync(cardsDir).filter((f) => f.endsWith(".md")).sort()
   if (!patterns.length) problems.push(`${file}: 没有解析到「可迁移的建模模式」表格`);
   // 规模可能拆成「规模」「规模（表）」等多行，合起来找表数量
   const scaleText = Object.entries(facts).filter(([k]) => k.includes("规模")).map(([, v]) => v).join(" ");
-  // 细读目录与卡片同名：detail/<卡片文件名>/object-map.md 是领域对象全景，其余是子域深读
+  // 细读目录与卡片同名：detail/<卡片文件名>/object-map.md 是领域对象全景，其余是子域深读；schema/ 下是逐表的字段全录
   const detailName = file.replace(/\.md$/, "");
   const detailDir = join(libDir, "detail", detailName);
   const detailFiles = existsSync(detailDir) ? readdirSync(detailDir).filter((f) => f.endsWith(".md")).sort() : [];
-  cards.push({ file, title, highlight, project, industry, license: licenseShort, tables: tableCount(scaleText), tags, others, patterns, detailName, detailFiles });
+  const schemaDir = join(detailDir, "schema");
+  const schemaFiles = existsSync(schemaDir) ? readdirSync(schemaDir).filter((f) => f.endsWith(".md")).length : 0;
+  cards.push({ file, title, highlight, project, industry, license: licenseShort, tables: tableCount(scaleText), tags, others, patterns, detailName, detailFiles, schemaFiles });
 }
 
 // 细读文件必须能从卡片或同目录的其他细读文件点进去，否则写了也没人找得到
@@ -198,10 +200,10 @@ const cardsBlock = [
   "| 项目 | 行业 | 最值得学的建模问题 | 表数量 | 全景与深读 | 卡片 |",
   "| --- | --- | --- | --- | --- | --- |",
   ...cards.map((c) => {
-    const { detailName, detailFiles } = c;
+    const { detailName, detailFiles, schemaFiles } = c;
     const hasMap = detailFiles.includes("object-map.md");
     const dives = detailFiles.filter((f) => f !== "object-map.md").length;
-    const detail = hasMap ? `[全景](${at(`detail/${detailName}/object-map.md`)})${dives ? `，深读 ${dives} 篇` : ""}` : "—";
+    const detail = hasMap ? `[全景](${at(`detail/${detailName}/object-map.md`)})${dives ? `，深读 ${dives} 篇` : ""}${schemaFiles ? `，表结构 ${schemaFiles} 篇` : ""}` : "—";
     return `| ${c.project} | ${c.industry} | ${trim(c.highlight, 150)} | ${c.tables} | ${detail} | [卡片](${at(`cards/${c.file}`)}) |`;
   }),
   END,

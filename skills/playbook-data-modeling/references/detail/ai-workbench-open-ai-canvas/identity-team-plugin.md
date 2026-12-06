@@ -2,6 +2,8 @@
 
 > 基线：ddcat-ai/open-ai-canvas @ 037b5833（MIT；本地完整克隆）。`路径:行号` 相对仓库根目录，只对该 commit 有效。
 
+> 本篇涉及的 3 个子域，每张表的全部字段分别见 [schema/identity.md](schema/identity.md)、[schema/team-spaces.md](schema/team-spaces.md)、[schema/plugins-and-skills.md](schema/plugins-and-skills.md)。
+
 ## 1. 这个子域解决什么业务问题
 
 工作台的用户体系横跨四类需求：本地注册 + 多个第三方登录（Linux.do、OIDC、微信）；按分组计价（VIP 折扣、货币兑换比例、可见渠道）；团队空间（公司 → 小组两级、独立资金池、素材跨空间发布）；以及平台插件/技能包的分发与个人启用。表设计要回答：
@@ -63,7 +65,7 @@ erDiagram
 
 ### 认证通知四表（`backend/internal/model/models_notifications.go:8-71`）
 
-`auth_verifications`（:45-64）把 profile_email 用途的验证码绑定到当前用户、当前会话与密码状态；`notification_quotas` 是通知频控的配额行；`sms_channels`/`sms_records`（:8-43）分别存短信渠道配置与每次发送记录。四张表由迁移 v35 一次性补齐（`backend/internal/database/migrations.go:236-251`），并同批给 users 补 `phone`/`email_verified_at`/`phone_verified_at` 列与非空手机号唯一索引——「认证通知」是先有凭据表、再有验证方式列的一次成套扩展。
+`auth_verifications`（:45-64）把 profile_email 用途的验证码绑定到当前用户、当前会话与密码状态；`notification_quota` 是通知频控的配额行；`sms_channels`/`sms_records`（:8-43）分别存短信渠道配置与每次发送记录。四张表由迁移 v35 一次性补齐（`backend/internal/database/migrations.go:236-251`），并同批给 users 补 `phone`/`email_verified_at`/`phone_verified_at` 列与非空手机号唯一索引——「认证通知」是先有凭据表、再有验证方式列的一次成套扩展。
 
 ### user_avatars（`backend/internal/model/models_user_avatar.go:6-10`）
 
@@ -149,4 +151,4 @@ user_id 主键 + 标准化 PNG 字节。上传 5 MiB 上限、服务端居中裁
 - OIDC/Linux.do 登录的身份字段映射细节：只确认了 provider/subject 机制与微信拼接规则，其余 provider 的 subject 构造未读。
 - `user_avatars.data` 的存储格式（PNG 字节列 vs hex）：确认是标准化 PNG，列类型细节未读 DDL。
 - 团队邀请过期（expired）状态的判定时机（查询时判断 vs 定时任务）：未读实现。
-- `notification_quotas` 的配额维度与重置周期：只确认表存在，字段语义未逐列读。
+- `notification_quota` 的配额维度与重置周期：只确认表存在，字段语义未逐列读。

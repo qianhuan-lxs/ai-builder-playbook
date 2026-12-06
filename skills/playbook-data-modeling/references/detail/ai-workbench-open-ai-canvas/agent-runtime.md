@@ -2,6 +2,8 @@
 
 > 基线：ddcat-ai/open-ai-canvas @ 037b5833（MIT；本地完整克隆）。`路径:行号` 相对仓库根目录，只对该 commit 有效。
 
+> 本子域每张表的全部字段（列、Go 类型、类型标签、约束与索引）见 [schema/agent-runtime.md](schema/agent-runtime.md)。
+
 ## 1. 子域要解决的业务问题
 
 云端 Agent 在服务端跑多轮模型循环：调工具、改画布、提交生成任务、等用户审批，全程不依赖浏览器在线。建模要回答五个问题：

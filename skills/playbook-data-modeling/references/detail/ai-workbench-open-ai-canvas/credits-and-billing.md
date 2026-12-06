@@ -2,6 +2,8 @@
 
 > 基线：ddcat-ai/open-ai-canvas @ 037b5833（MIT；本地完整克隆）。`路径:行号` 相对仓库根目录，只对该 commit 有效。
 
+> 本子域每张表的全部字段（列、Go 类型、类型标签、约束与索引）见 [schema/credits-and-billing.md](schema/credits-and-billing.md)。
+
 ## 1. 子域要解决的业务问题
 
 一个 AI 创作工作台的计费域要同时回答四类互相冲突的问题：

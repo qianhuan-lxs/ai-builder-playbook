@@ -21,7 +21,9 @@
 | `skills/playbook-data-modeling/references/cards/` | 行业数据建模库：各行业优秀开源项目的数据表建模、性能与数据库优化拆解。每张卡片带 `路径:行号`，并声明基于哪个 commit |
 | `skills/playbook-data-modeling/references/detail/<项目>/` | 卡片的细读，目录名与卡片文件名同名。`object-map.md` 是该项目全部业务表的全景，其余文件是按子域展开的深读。卡片里必须有链接指向它们 |
 | `skills/playbook-data-modeling/references/patterns-across-projects.md` | 跨项目对照：同一类建模问题，不同行业的项目分别怎么解。由脚本生成，不手改 |
-| `skills/playbook-data-modeling/references/library-guide.md` | 建模库指南：读卡片的约定、卡片 / 全景 / 深读的编写规格、维护流程、覆盖范围 |
+| `skills/playbook-data-modeling/references/library-guide.md` | 建模库指南：读卡片的约定、卡片 / 全景 / 表结构 / 深读的编写规格、维护流程、覆盖范围 |
+| `skills/playbook-data-modeling/references/detail/<项目>/schema/` | 表结构：每个子域每张表的原始字段定义，只照录不解读。由本技能的提取脚本从源码生成，不手改 |
+| `skills/playbook-data-modeling/scripts/extract/` | 建模库的表结构提取脚本，一个项目一个；读卡片声明的 commit 上的源码，输出到对应项目的 `schema/` 目录 |
 | `CODE_MAP.md` | 「我要解决什么问题 → 读哪个文件」的查找表，人和 Agent 共用 |
 | `scripts/check-skills.mjs` | 结构、内链、引用完整性检查；`--urls` 额外检查外链 |
 | `scripts/build-pattern-index.mjs` | 汇总各卡片的模式，生成跨项目对照，并刷新建模库技能入口里的卡片索引；`--check` 校验索引是否最新 |
