@@ -1,0 +1,29 @@
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/check-skills.mjs
+      # 建模库的卡片索引与跨项目对照是生成物，必须与卡片保持同步
+      - run: node scripts/build-pattern-index.mjs --check
+
+  # 外链检查放在 CI：运行器不受本地网络限制。失败不阻断合并，但会在检查页标红。
+  links:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/check-skills.mjs --urls
