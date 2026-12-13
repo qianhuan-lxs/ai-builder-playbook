@@ -12,7 +12,7 @@
 | 业务与技术场景 | `references/scenarios/` | 从业务问题出发的路线图，跨 Redis、数据库、消息队列多种技术：秒杀、Feed、登录、多租户、计费 |
 | Redis 经典场景 | `references/redis/` | 以 Redis 为工具的专题 |
 | 高并发高可用 SQL | `references/sql/` | 以关系库为工具的专题，MySQL 为主、PostgreSQL 并列 |
-| advanced-java 精编 | `references/digests/` | 一份中文进阶资料按主题摘编，保留工程问答的细节 |
+| advanced-java 精编 | `digests/` | 一份中文进阶资料按主题摘编，保留工程问答的细节 |
 
 归类规则是**一个问题一篇卡片**：跨多种技术的按业务问题归场景翼，以 Redis 为工具的归 Redis 翼，以关系库为工具的归 SQL 翼。同一个问题不写两篇；场景卡片给路线图，路线里某一环的细节链到 Redis 翼或 SQL 翼。
 

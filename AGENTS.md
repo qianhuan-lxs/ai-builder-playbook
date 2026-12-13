@@ -25,8 +25,7 @@
 | `skills/playbook-data-modeling/references/detail/<项目>/schema/` | 表结构：每个子域每张表的原始字段定义，只照录不解读。由本技能的提取脚本从源码生成，不手改 |
 | `skills/playbook-data-modeling/scripts/extract/` | 建模库的表结构提取脚本，一个项目一个；读卡片声明的 commit 上的源码，输出到对应项目的 `schema/` 目录 |
 | `skills/playbook-ai-coding/references/` | AI coding 驾驭的参考文件，四部分各占一个子目录：`workflow/` 交付工作流、`rigor/` 严谨模式、`slimming/` 代码瘦身；验证地基的专题文件放 `foundation/` |
-| `skills/playbook-classic-solutions/references/scenarios/`、`redis/`、`sql/` | 经典技术方案库的三翼：业务与技术场景、Redis 经典场景、高并发高可用 SQL。一个问题一篇卡片，头部三行与「真实项目怎么做」由脚本读取 |
-| `skills/playbook-classic-solutions/references/digests/` | 精编：一份中文进阶资料按主题摘编，保留工程问答的细节，过时处加编注 |
+| `skills/playbook-classic-solutions/references/scenarios/`、`redis/`、`sql/` | 经典技术方案库的三翼：业务与技术场景、Redis 经典场景、高并发高可用 SQL。一个问题一篇卡片，头部三行与「真实项目怎么做」由脚本读取。精编放同级的 `digests/` 子目录：一份中文进阶资料按主题摘编，保留工程问答的细节，过时处加编注 |
 | `skills/playbook-classic-solutions/references/library-guide.md` | 方案库指南：卡片模板、证据规则、来源怎么用、调研与对标记录、覆盖范围与排期 |
 | `skills/playbook-classic-solutions/references/real-world-index.md` | 按项目查「真实项目怎么做」。由脚本生成，不手改 |
 | `CODE_MAP.md` | 「我要解决什么问题 → 读哪个文件」的查找表，人和 Agent 共用 |
@@ -66,7 +65,7 @@
 1. 在 `CODE_MAP.md` 找到主题归属；没有合适位置就先讨论，不新建顶层目录。
 2. 核实来源（打开链接、读代码），再写内容。
 3. 新文件要在对应 `SKILL.md` 或同目录其他文件里挂上链接，否则 Agent 找不到它。
-4. 运行 `node scripts/check-skills.mjs`，错误清零；改动涉及外链时加 `--urls`。改动了建模库（`skills/playbook-data-modeling/references/`）的卡片或细读时，运行 `node scripts/build-pattern-index.mjs` 更新入口里的卡片索引；改动了方案库（`skills/playbook-classic-solutions/references/`）卡片的头部或「真实项目怎么做」时，运行 `node scripts/build-solutions-index.mjs` 更新专题索引与真实实现索引。本地有对应快照时再跑一次引用审计 `node skills/playbook-project-research/scripts/audit-citations.mjs <目录> <快照根>`。
+4. 运行 `node scripts/check-skills.mjs`，错误清零；改动涉及外链时加 `--urls`。改动了建模库（`skills/playbook-data-modeling/references/`）的卡片或细读时，运行 `node scripts/build-pattern-index.mjs` 更新入口里的卡片索引；改动了方案库（`skills/playbook-classic-solutions/references/`）卡片的头部或「真实项目怎么做」时，运行 `node scripts/build-solutions-index.mjs` 更新专题索引与真实实现索引。本地有对应快照时再跑一次引用审计 `node skills/playbook-project-research/scripts/audit-citations.mjs <目录> <快照根>`。提交后把提交导出到一个空目录（`git archive HEAD | tar -x -C <空目录>`）再跑一遍以上检查：空目录不会进 Git，工作区里的检查发现不了指向它的引用。
 5. 在 `CHANGELOG.md` 的「未发布」下加一行。
 
 内容过期时（上游代码、文档版本变化）：直接更新对应条目和来源，不要在旁边追加「注意已过期」——读者要的是当前正确的说法。
