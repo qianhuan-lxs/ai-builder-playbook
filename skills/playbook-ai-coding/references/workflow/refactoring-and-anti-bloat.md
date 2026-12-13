@@ -31,6 +31,16 @@ Fowler 对机会性重构（campsite rule：让代码比你发现时更好一点
 
 另外一条 harness 侧的硬规则：Anthropic 的长任务实践用强指令禁止 Agent 改动测试 [7]——测试是行为的事实源，让被评估的对象自己改评判标准，等于让考生自己改卷（判断）。落地写法参考：「Agent 不得删改测试与验收脚本；确需修改时在 PR 描述里单独列明理由并经人确认」（判断）。
 
+**什么时候动刀：五种重构工作流**（Fowler 按触发时机分类 [8]）：
+
+- **TDD 重构**：红绿循环的第三步，测试刚绿时顺手整平。
+- **理解式重构**：终于读懂一段代码后，把理解固化回代码（改名、提炼函数），让下一个人不用重新在脑内重建同样的理解。
+- **预备式重构**：加新功能前发现现有结构别扭，先把结构改到「新功能可以自然放进来的形状」，常让整体改动更快——像刷墙前贴胶带。
+- **计划式重构**：跨迭代的架构级调整，靠重构故事排期或 Branch By Abstraction（建一个抽象层同时承载新旧实现，让主干始终可发布）。大部分重构都要靠排期完成，说明日常几种工作流没用起来，是坏信号。
+- **顺手清理**：campsite rule 的动作版，改动面前顺手小规模清理，不扩大范围——上一节的三条告诫就是它的边界。
+
+经济性判据：只有「预期日后工作更快、能收回投入」才值得重构 [8]。重构是投资决策，不是道德义务（判断）。
+
 ## 3. strangler fig 式渐进改造
 
 对遗留模块或「AI 写歪了但还在跑」的模块，不要大爆炸重写。绞杀榕模式的机制：新实现贴着旧系统逐步生长，按切片搬移行为，旧代码随着流量/调用迁移逐步消亡 [1]。
@@ -108,6 +118,8 @@ rg -l "class LegacyOrderCalculator"
 
 删除死代码的三条礼仪（判断）：删就删干净，不留注释掉的尸体——git 历史就是存档；对外暴露的接口先确认无调用方再删，仓库内 grep 不到不等于仓库外没人用（SDK、插件形态要先发弃用版本）；删除也算改动，走同样的 PR 与门禁，不因为「只是删代码」跳过验证。删除的理由写进 PR 描述（引用零调用的证据）——半年后有人找回这段代码时，答案已经在 git log 里。
 
+**闻到不等于有问题**：坏味道是「表面迹象，通常对应系统更深的问题」，但 Fowler 明确说 smells don't always indicate a problem——有些长函数完全没问题，味道只是提醒你去看一眼；术语由 Kent Beck 在协助 Fowler 写《重构》时提出 [9]。上面每条识别信号都先过这道闸：信号只说明「值得看一眼」，是否动手由第 1 节的腐化信号与本节的删除证据决定，不由味道本身决定（判断）。
+
 ## 6. 何时该停下功能开发还债
 
 判断：三个触发条件，满足其一就该划出还债窗口：
@@ -129,6 +141,8 @@ rg -l "class LegacyOrderCalculator"
 - 替换：strangler fig 按行为切片 + 对拍，过渡层限时拆除；
 - 边界：依赖方向写成 CI 可查的规则，规则少而硬；
 - 清理：证据先行的规格模板，删除走同一套 PR 流程；
+- 动刀时机：五种重构工作流（TDD、理解式、预备式、计划式、顺手清理），投资决策不是道德义务；
+- 信号先过「闻到 ≠ 有问题」：味道指向看一眼，动不动手由腐化信号与删除证据决定；
 - 还债：固定比例窗口，以「规则转绿」收尾。
 
 ## 延伸阅读
@@ -153,3 +167,5 @@ rg -l "class LegacyOrderCalculator"
 - [5] Harness engineering: leveraging Codex in an agent-first world（OpenAI，2026-02-11）— https://openai.com/index/harness-engineering — [doc]
 - [6] Harness Engineering - first thoughts（Birgitta Böckeler，martinfowler.com，2026-02-17）— https://martinfowler.com/articles/exploring-gen-ai/harness-engineering-memo.html — [doc]
 - [7] Effective harnesses for long-running agents（Anthropic Engineering，2025-11-26）— https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents — [doc]
+- [8] Workflows of Refactoring（Martin Fowler，2014）— https://martinfowler.com/articles/workflowsOfRefactoring/fallback.html — [doc]
+- [9] CodeSmell（Martin Fowler，bliki，2006）— https://martinfowler.com/bliki/CodeSmell.html — [doc]

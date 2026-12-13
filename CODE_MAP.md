@@ -47,6 +47,7 @@
 | 剧本某一步要求先读某条原则；两条原则打架时听谁的；想给一个具体动作找可点名的原则 | `skills/playbook-ai-coding/references/rigor/principles.md` |
 | 只读地查清一个疑问：X 怎么工作、当初为什么这么建、这次改动波及什么 | `skills/playbook-ai-coding/references/rigor/investigation.md` |
 | 设计跨模块的改动：把域模型与数据形状定深、在多个方案间取舍、把并发逻辑画成状态图找竞态 | `skills/playbook-ai-coding/references/rigor/design-and-state.md` |
+| 该不该抽象、该不该引入一个模式或一层抽象：变化轴、四个问题、成本清单、否决清单、信号决策表 | `skills/playbook-ai-coding/references/rigor/design-principles.md` |
 | 写可判定的完成判据、搭验证台架、核测量数字；给项目生成常驻的「验证技能 + 功能地图」 | `skills/playbook-ai-coding/references/rigor/verification.md` |
 | 评审意见不可证伪；同一错误第二次出现怎么升级成机制；把模糊说法问成准确需求 | `skills/playbook-ai-coding/references/rigor/review-and-correction.md` |
 | 过夜长跑、队列编排、接续会话、安全暂停；搭记忆循环 | `skills/playbook-ai-coding/references/rigor/memory-and-orchestration.md` |
@@ -61,6 +62,7 @@
 | 文件过长、函数过长、复杂度或重复率超标：先量现状，再定预算和 CI 棘轮 | `skills/playbook-ai-coding/references/slimming/measure-and-budgets.md` |
 | 已定位到症状（死代码、没人用的配置项、透传层、依赖、AI 生成的冗余），要具体手法 | `skills/playbook-ai-coding/references/slimming/slimming-playbook.md` |
 | 清理跨多个模块或多个 PR：划范围、切批次、与功能并行、看趋势 | `skills/playbook-ai-coding/references/slimming/large-scale-cleanup.md` |
+| 设计太重、过度抽象：识别信号、在什么规模停止抽象、评审时判断必要复杂度还是臆想复杂度 | `skills/playbook-ai-coding/references/slimming/over-engineering.md` |
 | 学提交纪律：拆提交的粒度、净删除提交、测试与文档怎么随行 | `skills/playbook-ai-coding/references/slimming/commit-discipline.md` |
 | 给仓库配守护钩子；按流程找「可以删掉的维护义务」 | `skills/playbook-ai-coding/references/slimming/guards-and-simplification.md` |
 
@@ -136,12 +138,9 @@
 
 | 我要解决 | 读 |
 | --- | --- |
-| 该不该引入一个模式、一层抽象 | `skills/playbook-design-patterns/references/pattern-selection.md` |
 | GoF 各模式在 Go、Java、TypeScript 里长什么样 | `skills/playbook-design-patterns/references/gof-across-go-java-ts.md` |
 | worker pool、fan-in / fan-out、取消与超时、singleflight | `skills/playbook-design-patterns/references/concurrency-patterns.md` |
 | 分层、六边形、整洁架构、仓储、聚合、CQRS | `skills/playbook-design-patterns/references/enterprise-and-ddd-patterns.md` |
-| 具体的重构手法与小步提交 | `skills/playbook-design-patterns/references/refactoring-moves.md` |
-| 设计太重、过度抽象，想减回来 | `skills/playbook-design-patterns/references/over-engineering-antidotes.md` |
 
 ### 数据与实验
 

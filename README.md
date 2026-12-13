@@ -12,7 +12,7 @@
 
 | 技能 | 解决什么问题 |
 | --- | --- |
-| [`playbook-ai-coding`](skills/playbook-ai-coding/SKILL.md) | 驾驭 AI coding，四部分叠在一起：验证地基（静态检查、CI、单元测试，Agent 能自主运行的前提）、交付工作流（仓库契约、项目记忆与代码地图、规格驱动、上下文工程、验证与 evals、代码评审、文档维护）、严谨模式（按任务类型选剧本）、代码瘦身（度量与预算、删除手法、大规模清理）；附 `pstack` 方法论的评估与 deepseek-harness 的真实参照 |
+| [`playbook-ai-coding`](skills/playbook-ai-coding/SKILL.md) | 驾驭 AI coding，四部分叠在一起：验证地基（静态检查、CI、单元测试，Agent 能自主运行的前提）、交付工作流（仓库契约、项目记忆与代码地图、规格驱动、上下文工程、验证与 evals、代码评审、文档维护）、严谨模式（按任务类型选剧本，以及该不该抽象、该不该引入模式的设计原则）、代码瘦身（度量与预算、删除手法、大规模清理、过度设计的解药）；附 `pstack` 方法论的评估与 deepseek-harness 的真实参照 |
 | [`playbook-project-research`](skills/playbook-project-research/SKILL.md) | 拆解陌生项目与做竞品调研的方法，附只读快照、提交历史导出、引用审计三个脚本和报告模板 |
 
 **领域手册**：按方向讲取舍与规范。
@@ -22,7 +22,7 @@
 | [`playbook-uiux-design`](skills/playbook-uiux-design/SKILL.md) | 没有设计师时做出合格界面：token 与配色、排版布局、用户动线、页面状态、AI 产品交互；通用组件与交互的案例集、数据可视化、配色方案库、设计网站索引、上线自查 |
 | [`playbook-frontend-react`](skills/playbook-frontend-react/SKILL.md) | React + TypeScript 工程手册：分层、状态归属、请求封装、性能方法论、浏览器原理、工程化选型、编码规范与代码预算、Ant Design 实战、学习路线 |
 | [`playbook-backend-engineering`](skills/playbook-backend-engineering/SKILL.md) | 后端流程主干：接到任务先定规模与一致性要求，再定分层与 API 合同、按清单建表、定性能指标；Java 工程师转 Go 的学习路线、概念对照与编码规范 |
-| [`playbook-design-patterns`](skills/playbook-design-patterns/SKILL.md) | 模式的取舍：何时用、何时别用，以及在 Go、Java、TypeScript 里的惯用形态 |
+| [`playbook-design-patterns`](skills/playbook-design-patterns/SKILL.md) | 模式的落地形态：GoF 模式、并发模式、企业应用与 DDD 模式在 Go、Java、TypeScript 里的惯用写法与常见误用；该不该用模式的判断框架在「AI coding 驾驭」技能 |
 | [`playbook-data-experiments`](skills/playbook-data-experiments/SKILL.md) | 埋点体系、指标建模、AB 测试、实验平台 |
 | [`playbook-architecture-deploy`](skills/playbook-architecture-deploy/SKILL.md) | 架构取舍、数据库选型、部署形态、发布迁移与回滚、安全基线 |
 

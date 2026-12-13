@@ -2,13 +2,13 @@
 
 **解决什么问题**：业务系统长大后的结构问题——分层怎么定、领域逻辑放哪、数据库与领域怎么解耦、跨服务一致性怎么保、读写不对称怎么拆。每个模式先讲适用规模与代价，再讲形态。
 
-**何时读**：新服务定骨架时；发现 controller 里有 SQL、领域规则散在三个服务类里时；要上 CQRS/Saga 而拿不准值不值时。模式数量少时不要读这个文件——先读 `references/pattern-selection.md`。
+**何时读**：新服务定骨架时；发现 controller 里有 SQL、领域规则散在三个服务类里时；要上 CQRS/Saga 而拿不准值不值时。模式数量少时不要读这个文件——先读 `skills/playbook-ai-coding/references/rigor/design-principles.md`。
 
 **贯穿示例**：本篇用「AI 写作工作台」的**草稿发布**模块画各种骨架：草稿（Draft）→ 提交审核（Review）→ 定时发布（PublishSchedule）→ 通知关注者，中间有状态流转与失败回退。每个模式先在这个模块上摆出包结构与依赖方向，再谈取舍。示例代码为示意。
 
 ## 一、先判断规模：这些模式为「大」而生
 
-本篇所有模式都有共同前提：系统复杂到「一条业务规则要跨多个模块/服务/团队」才需要它们。小系统上全套 DDD 分层是负资产——这是与 `references/over-engineering-antidotes.md` 联动判断的入口。
+本篇所有模式都有共同前提：系统复杂到「一条业务规则要跨多个模块/服务/团队」才需要它们。小系统上全套 DDD 分层是负资产——这是与 `skills/playbook-ai-coding/references/slimming/over-engineering.md` 联动判断的入口。
 
 微服务的判断：几乎所有成功的微服务案例都始于单体再拆分，而一开始就按微服务设计的系统「最终陷入了严重的困境」；启动期最需要的是速度与反馈，分布式复杂度是拖累；边界设计连经验丰富的架构师都难一次做对，单体可以先帮你找到正确的限界上下文 [11]。
 
@@ -22,7 +22,7 @@
 
 - 分层的价值是「隔离变化方向」，不是「每层必须有个基类」。层间全是原样转发的 DTO 和 pass-through 方法，等于没有层。
 - 贫血陷阱：把领域层做成只有 getter/setter 的数据类 + 全部逻辑堆在应用服务里，就承担了领域模型全部成本却拿不到封装收益，本质是过程式设计 [7]。
-- Go 侧的惯用取向是「包即层」：领域包不 import HTTP 与 ORM，handler 薄、服务层编排（判断，与主流 Go 服务实践一致）。Go 的接口使用方定义惯例天然促成「高层定义端口、低层实现」[见 references/pattern-selection.md]。
+- Go 侧的惯用取向是「包即层」：领域包不 import HTTP 与 ORM，handler 薄、服务层编排（判断，与主流 Go 服务实践一致）。Go 的接口使用方定义惯例天然促成「高层定义端口、低层实现」[见 skills/playbook-ai-coding/references/rigor/design-principles.md]。
 
 何时不该分层：脚本、CRUD 后台、一次性任务，两层（入口 + 数据访问）已经足够。
 
@@ -195,7 +195,7 @@ DDD 的三点官方摘要：聚焦核心域；领域专家与软件实践者协�
 
 在两个模型之间放一层翻译：旧系统/第三方/遗留模型的概念不直接渗透进你的领域模型，转换发生在 ACL 里 [12][13]。适配器模式是它的战术实现（见 `references/gof-across-go-java-ts.md`）。
 
-何时不该：两边模型几乎同构时，防腐层是重复翻译；只有「模型世界观冲突」时它才值钱（判断）。遗留系统改造中它是绞杀者路线的标配前哨（见 `references/over-engineering-antidotes.md` 重写一节）。
+何时不该：两边模型几乎同构时，防腐层是重复翻译；只有「模型世界观冲突」时它才值钱（判断）。遗留系统改造中它是绞杀者路线的标配前哨（绞杀者路线见 `skills/playbook-ai-coding/references/workflow/refactoring-and-anti-bloat.md` 第 3 节）。
 
 ## 十二、CQRS
 

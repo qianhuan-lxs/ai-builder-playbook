@@ -54,6 +54,7 @@
 - 「真实项目怎么做」的「项目」一栏统一写仓库名，不带 owner，真实实现索引按它归并；同一个仓库此前在不同卡片里有三种写法，已改齐。
 - 幂等卡片补上 MySQL Connector/J 的一个坑：默认连接带 `CLIENT_FOUND_ROWS`，`INSERT ... ON DUPLICATE KEY UPDATE` 里「值未变化」的行拿到的是 1 而不是 0。
 - 方案库卡片改成「给强模型的引导」。试点五张卡片（缓存穿透、击穿与雪崩；分布式锁；索引设计；锁与死锁；幂等写入与 upsert）和地基篇「单元测试与 TDD」从八段教程改成七段：先判断用不用与用哪种、AI 最常写错的、容易记错或过时的事实、落地骨架、怎么验证、线上事故速查、真实项目怎么做。教科书式的原理讲解、完整的类和 import 一类样板删掉，六篇从 386 到 537 行压到 178 到 284 行；「AI 最常写错的」一条没丢，「真实项目怎么做」的表格逐行保留。Java 骨架仍从卡片原文抽出来用 JDK 21 编译：缓存、幂等、锁与死锁三张卡片的片段补桩后编译通过，缓存卡片里的 resilience4j 片段本机没有 jar，对着源码核对了方法名与默认值；只编译，没有连接 Redis 或数据库运行。方案库指南与 `AGENTS.md` 写作规范新增「引导，不教学」：只写强模型不看就会做错的内容，每句话问一遍删掉以后模型会不会做错。
+- 设计原则归到「AI coding 驾驭」技能。选型框架（变化轴、四个问题、成本清单、否决清单、三次原则与 DRY 边界、组合与继承、接口与抽象类、SOLID 速查）、过度设计的解药（YAGNI 的四类成本、Chesterton's Fence、停止抽象的规模、评审五问）、重构手法三篇参考文件从设计模式技能移入，前两篇成为 `skills/playbook-ai-coding/references/rigor/design-principles.md` 与 `skills/playbook-ai-coding/references/slimming/over-engineering.md`，第三篇里不重复的五种重构工作流与「闻到不等于有问题」并入 `skills/playbook-ai-coding/references/workflow/refactoring-and-anti-bloat.md`；重复的论证和教学用的走例不重写。此后「该不该抽象、该不该引入模式」只在一个技能里回答，设计模式技能只讲模式的落地形态。
 
 ### 修正
 

@@ -28,6 +28,7 @@ description: 用 AI coding 工具交付全栈项目的驾驭手册，四部分�
 | 上下文不够用，AI 读了一堆无关文件 | 上下文工程 | `references/workflow/context-engineering.md` |
 | AI 说做完了但拿不出证据；推送之后 CI 才红 | 验证纪律 | `references/workflow/verification-discipline.md` |
 | 代码能跑但不对味；想找 AI 生成代码的典型问题 | 评审 | `references/workflow/reviewing-ai-code.md` |
+| 拿不准一段代码该不该抽象、该不该引入某个模式 | 设计原则判断框架 | `references/rigor/design-principles.md`；设计过重要删时读 `references/slimming/over-engineering.md` |
 | 文档和代码对不上 | 文档维护 | `references/workflow/docs-maintenance.md` |
 | 难复现的 Bug、性能、只读调查、重构、开 PR、过夜长跑 | 严谨模式：先选剧本 | 下文「严谨模式」 |
 | 代码越来越臃肿，或想立预算、做一轮清理 | 瘦身：量 → 定位 → 排序 → 动手 → 守住 → 组织 | 下文「代码瘦身」 |
@@ -127,11 +128,11 @@ Agent 的自我纠错全靠判定：它改完代码，要有一个它自己能�
 
 ## 代码瘦身
 
-只管「减法」：度量与预算、删除与合并的手法、大规模清理的组织、成果的守护。结构性重构手法与过度设计的取舍不在这里，见设计模式技能 `skills/playbook-design-patterns/SKILL.md`。
+只管「减法」：度量与预算、删除与合并的手法、大规模清理的组织、成果的守护。过度设计的识别与停止线见 `references/slimming/over-engineering.md`；「该不该抽象、该不该引入模式」的判断框架见 `references/rigor/design-principles.md`；确认要引入模式后，各模式的落地形态在设计模式技能 `skills/playbook-design-patterns/SKILL.md`。
 
 **何时用**：文件越来越长；重复代码在扩散，或工具报出一批没人用的导出、依赖；间接层在变厚（透传包装、只有一个实现的接口）；AI 生成的代码能跑但臃肿；想给仓库定代码预算并放进 lint 与 CI；要组织跨模块的大规模清理。
 
-**何时不用**：问题本质是「该不该用某个抽象」（模式选型）；AI 生成代码能不能合入的评审（走上面的评审流程）；某个语言内部怎么写才地道（前后端技能的编码规范）；仓库整体推翻重来。
+**何时不用**：问题本质是「该不该用某个抽象」——先过 `references/rigor/design-principles.md` 的判断框架，再回来看要不要删（`references/slimming/over-engineering.md`）；AI 生成代码能不能合入的评审（走上面的评审流程）；某个语言内部怎么写才地道（前后端技能的编码规范）；仓库整体推翻重来。
 
 ### 工作流：量 → 定位 → 排序 → 动手 → 守住 → 组织
 
@@ -184,9 +185,11 @@ Agent 的自我纠错全靠判定：它改完代码，要有一个它自己能�
 | 技能 | 分工 | 何时去那边 |
 | --- | --- | --- |
 | `skills/playbook-project-research/SKILL.md` | 拆解外部项目、竞品与技术方案调研 | 对象是别人的仓库而非本仓库任务 |
-| `skills/playbook-design-patterns/SKILL.md` | 模式取舍、重构手法、过度设计的解药、领域建模 | Refactoring 剧本要「说出缺的结构与目标形状」时；结构性重构手法 |
+| `skills/playbook-design-patterns/SKILL.md` | 模式的落地形态：GoF 模式、并发模式、企业应用与 DDD 模式在 Go / Java / TS 里的写法与常见误用 | 已确认要引入模式，查该模式在当前语言的地道写法时；并发协作与系统边界（分层、领域建模、跨服务一致性）的结构问题 |
 | `skills/playbook-frontend-react/SKILL.md`、`skills/playbook-backend-engineering/SKILL.md` | 前端的编码规范与测试做法；后端的流程主干（分层、API 合同、建表清单、Go） | 语言内部怎么写才地道；后端任务该按什么顺序做决定 |
 | `skills/playbook-classic-solutions/SKILL.md`、`skills/playbook-data-modeling/SKILL.md` | 经典技术方案与行业数据建模两个知识库 | 要落地一个后端经典方案（缓存、锁、限流、索引、事务），或要看某类业务在成熟项目里的表 |
+
+判断：设计原则（该不该抽象、该不该引入模式、过度设计的解药）在这个技能，见 `references/rigor/design-principles.md` 与 `references/slimming/over-engineering.md`；设计模式技能只放模式的落地形态，不放「何时用、何时别用」的论证。
 
 ## 参考文件
 
@@ -208,7 +211,7 @@ Agent 的自我纠错全靠判定：它改完代码，要有一个它自己能�
 | `references/workflow/verification-discipline.md` | 写可判定的验收；定 Bug 排查流程；做推送前验证；把验证结果如实写进交付说明 |
 | `references/workflow/evals.md` | 重复性任务需要稳定质量；决定要不要投入做 evals |
 | `references/workflow/reviewing-ai-code.md` | 评审 AI 生成的代码；把评审规则变成 linter 或守护测试 |
-| `references/workflow/refactoring-and-anti-bloat.md` | 渐进重构；清理重复与死代码；决定何时停下功能开发还债 |
+| `references/workflow/refactoring-and-anti-bloat.md` | 渐进重构；重构的触发时机（五种工作流）；清理重复与死代码；决定何时停下功能开发还债 |
 | `references/workflow/docs-maintenance.md` | 哪些改动必须同步哪些文档；每类文档的单一事实来源放哪；防死链 |
 | `references/workflow/ai-coding-sources.md` | 查一手资料：Agent Skills 规范、上下文工程、harness engineering、evals 等 |
 | `references/workflow/agent-notes-and-skills.md` | 为契约、决策笔记或技能体系找真实仓库参照：deepseek-harness 怎样治理契约自身、决策笔记的生命周期、22 个仓库内技能的组织 |
@@ -229,6 +232,7 @@ Agent 的自我纠错全靠判定：它改完代码，要有一个它自己能�
 | `references/rigor/verification.md` | 写完成判据、搭验证台架、核测量数字时；按本篇生成并维护「验证技能 + 功能地图」 |
 | `references/rigor/review-and-correction.md` | 评审 diff、裁处评审意见、纠正反复出现的错误；把模糊说法问成准确需求 |
 | `references/rigor/memory-and-orchestration.md` | 过夜长跑、队列编排、接续会话与安全暂停的细节；搭「会话结束沉淀、定期审计修剪」的记忆循环 |
+| `references/rigor/design-principles.md` | 写新模块前判断该不该抽象、该不该引入模式；评审里有人提议「用一个工厂/策略」时；判断组合 vs 继承、接口 vs 抽象类与 SOLID 取舍时 |
 
 ### 代码瘦身
 
@@ -239,3 +243,4 @@ Agent 的自我纠错全靠判定：它改完代码，要有一个它自己能�
 | `references/slimming/large-scale-cleanup.md` | 清理跨多个模块或多个 PR：划范围、分批、与功能并行、趋势展示；常见错误 |
 | `references/slimming/commit-discipline.md` | 从一个高水准仓库的提交历史学维护纪律：拆提交节奏、净删除提交的写法 |
 | `references/slimming/guards-and-simplification.md` | 写仓库守护脚本，或看「找简化点」的日常做法 |
+| `references/slimming/over-engineering.md` | 怀疑设计过重、在为将来设计；评审里判断必要复杂度还是臆想复杂度；要给抽象数量定停止线 |
