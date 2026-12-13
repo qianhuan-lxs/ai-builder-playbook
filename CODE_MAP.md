@@ -161,12 +161,16 @@
 
 | 出现什么信号 | 状态 | 读 |
 | --- | --- | --- |
+| 要接第二家上游、第二个存储或消息实现；评审 AI 生成的适配器代码；排查「上游一改字段就炸」「超时被判成失败」类事故 | 定稿 | `skills/playbook-design-patterns/references/adapter-and-ports.md` |
+| 给新仓库定 mapper/repository 骨架；评审 AI 生成的「每表一个仓储接口」和万能基类；列表查询堆进 service 要收口；准备 Repository、Unit of Work 类面试题 | 定稿 | `skills/playbook-design-patterns/references/data-access-repository.md` |
 | 要加进程内事件、钩子分发、事件总线或按游标拉取的事件流；评审 AI 生成的 `@EventListener` / `@OnEvent` / 信号代码；排查「事务回滚了通知却发出去了」「一个监听器拖垮全部」 | 定稿 | `skills/playbook-design-patterns/references/events-and-observers.md` |
+| 写下第一段 `go func`、`@Async` 或 `asyncio.create_task` 之前；评审 AI 生成的线程池与 worker 循环；排查 goroutine 泄漏、线程池打满、关闭丢任务 | 定稿 | `skills/playbook-design-patterns/references/in-process-concurrency.md` |
 | 给仓库定包结构或做多模块拆分；评审「这层不该 import 那层」；发现模块互相 import、handler 里长出 SQL；准备架构边界类面试题 | 定稿 | `skills/playbook-design-patterns/references/layering-and-module-boundaries.md` |
 | 给一组路由加横切能力；评审 AI 生成的中间件、过滤器、守卫代码；排查「守卫没拦住」「SSE 被缓冲」「异常被吞」 | 定稿 | `skills/playbook-design-patterns/references/pipeline-and-middleware.md` |
 | 要接第二个实现；每个租户要一份带自己凭据的客户端实例；实现要交给第三方开发安装；评审 AI 生成的工厂和注册表代码 | 定稿 | `skills/playbook-design-patterns/references/registry-and-plugins.md` |
 | 同一个「能不能 X」的判断写进了两处且开始互相矛盾；要接支付回调、审批、工单这类会重放的外部状态源；评审 AI 生成的 enum 加 if 校验代码 | 定稿 | `skills/playbook-design-patterns/references/state-machine.md` |
 | 要加第二个渠道、算法或节点实现；评审 AI 生成的策略接口、switch 分发或查表分发；排查「实现加了却没被分发到」；准备策略与模板方法的落地类面试题 | 定稿 | `skills/playbook-design-patterns/references/strategy-and-dispatch.md` |
+| 要写 AbstractXxx 基类或模块生命周期回调；给插件定启动停止顺序；评审 AI 生成的模板方法骨架 | 定稿 | `skills/playbook-design-patterns/references/template-method-and-hooks.md` |
 <!-- codemap:pattern-cards:end -->
 
 ### 数据与实验

@@ -1,6 +1,6 @@
 ---
 name: playbook-design-patterns
-description: 设计模式的工业级落地方案库。每个模式族一篇卡片，内容从开源项目的生产代码里提取，不写自拟示例：什么时候用哪种变体、AI 最常写错的、落地时必须回答的问题（每个问题至少两个真实项目的选择）、原样摘录的真实项目骨架（带仓库路径、行号和 commit）。已覆盖注册表与扩展点、策略与分发、管道与中间件、事件与观察者、状态机、分层与模块边界。该不该抽象、该不该引入模式的判断框架在「驾驭 AI coding」技能。触发场景：要加第二个渠道、算法或节点实现；按渠道码、存储类型或插件 ID 找实现；给框架或插件定扩展点；给一组路由加中间件、过滤器或守卫；加进程内事件、钩子分发或事件总线；给订单、任务、会话定状态迁移；给仓库定包结构或做多模块拆分；评审 AI 生成的工厂、注册表、策略接口、中间件、事件监听或「读出来、判状态、再保存」的代码。
+description: 设计模式的工业级落地方案库。每个模式族一篇卡片，内容从开源项目的生产代码里提取，不写自拟示例：什么时候用哪种变体、AI 最常写错的、落地时必须回答的问题（每个问题至少两个真实项目的选择）、原样摘录的真实项目骨架（带仓库路径、行号和 commit）。已覆盖注册表与扩展点、策略与分发、管道与中间件、事件与观察者、状态机、分层与模块边界、进程内并发、模板方法与钩子、适配器与端口、数据访问与仓储。该不该抽象、该不该引入模式的判断框架在「驾驭 AI coding」技能。触发场景：要加第二个渠道、算法或节点实现；按渠道码、存储类型或插件 ID 找实现；给框架或插件定扩展点；给一组路由加中间件、过滤器或守卫；加进程内事件、钩子分发或事件总线；给订单、任务、会话定状态迁移；给仓库定包结构或做多模块拆分；评审 AI 生成的工厂、注册表、策略接口、中间件、事件监听或「读出来、判状态、再保存」的代码；写下第一段线程池、`go func` 或生命周期回调之前；接第二家上游或做防腐层；给新仓库定 mapper、repository 骨架。
 ---
 
 # 设计模式的工业级落地方案
@@ -22,18 +22,27 @@ description: 设计模式的工业级落地方案库。每个模式族一篇卡�
 | 要加进程内事件、钩子分发、事件总线或按游标拉取的事件流；排查「事务回滚了通知却发出去了」「一个监听器拖垮全部」 | 事件与观察者 | `references/events-and-observers.md` |
 | 同一个「能不能 X」的判断写进了两处；要接支付回调、审批、工单这类会重复推送的外部状态源；并发下迁移被跳过 | 状态机 | `references/state-machine.md` |
 | 给仓库定包结构或做多模块拆分；评审「这层不该 import 那层」；模块互相 import、handler 里长出 SQL | 分层与模块边界 | `references/layering-and-module-boundaries.md` |
+| 写下第一段线程池、`go func`、`@Async` 之前；排查 goroutine 泄漏、线程池打满、关闭时丢任务 | 进程内并发 | `references/in-process-concurrency.md` |
+| 要写 AbstractXxx 基类或模块生命周期回调；给插件定启动停止顺序；钩子该有几个、默认实现给什么 | 模板方法与钩子 | `references/template-method-and-hooks.md` |
+| 要接第二家上游、第二个存储或消息实现；评审防腐层；排查「上游一改字段就炸」「超时被判成失败」 | 适配器与端口 | `references/adapter-and-ports.md` |
+| 给新仓库定 mapper、repository 骨架；评审「每表一个仓储接口」和万能基类；事务开在仓储还是上层 | 数据访问与仓储 | `references/data-access-repository.md` |
 
 3. **只知道 GoF 的名字时，按这张表找：**
 
 | GoF 模式 | 在哪张卡 |
 | --- | --- |
-| 策略 Strategy、模板方法 Template Method | `references/strategy-and-dispatch.md` |
+| 策略 Strategy | `references/strategy-and-dispatch.md` |
+| 模板方法 Template Method | `references/template-method-and-hooks.md` |
 | 工厂方法 Factory Method、抽象工厂 Abstract Factory；单例 Singleton（作为登记实例的注册表） | `references/registry-and-plugins.md` |
 | 职责链 Chain of Responsibility | `references/pipeline-and-middleware.md` |
 | 观察者 Observer、中介者 Mediator | `references/events-and-observers.md` |
 | 状态 State | `references/state-machine.md` |
+| 门面 Facade（模块对外只露契约模块或 api 包） | `references/layering-and-module-boundaries.md` |
 | 不属于 GoF：分层、六边形 / 整洁架构、限界上下文、模块之间怎么调用 | `references/layering-and-module-boundaries.md` |
-| 其余（适配器、桥接、组合、装饰器、门面、享元、代理、建造者、原型、命令、迭代器、访问者、备忘录、解释器） | 还没成卡，先看下面的三篇形态对照 |
+| 不属于 GoF：Repository、Unit of Work、查询对象 | `references/data-access-repository.md` |
+| 不属于 GoF：线程池、worker 池、取消与超时 | `references/in-process-concurrency.md` |
+| 适配器 Adapter、桥接 Bridge | `references/adapter-and-ports.md` |
+| 其余（组合、装饰器、享元、代理、建造者、原型、命令、迭代器、访问者、备忘录、解释器） | 还没成卡，先看下面的三篇形态对照 |
 
 4. **读卡片。** 先读「先判断：用不用，用哪种」；要落地就把「落地时必须回答的问题」逐条给自己的项目定答案；写代码时对照「AI 最常写错的」；做完按「怎么验证」自查。
 5. **落地后复查。** 新引入的抽象至少服务两个真实调用点；测试全绿，没有为了「可测」新建只剩一个实现的接口；给同事三句话讲不清新结构，说明间接层过深，回 `skills/playbook-ai-coding/SKILL.md` 的瘦身部分减回来。
