@@ -163,6 +163,7 @@
 | --- | --- | --- |
 | 要接第二家上游、第二个存储或消息实现；评审 AI 生成的适配器代码；排查「上游一改字段就炸」「超时被判成失败」类事故 | 定稿 | `skills/playbook-design-patterns/references/adapter-and-ports.md` |
 | 给新仓库定 mapper/repository 骨架；评审 AI 生成的「每表一个仓储接口」和万能基类；列表查询堆进 service 要收口；准备 Repository、Unit of Work 类面试题 | 定稿 | `skills/playbook-design-patterns/references/data-access-repository.md` |
+| 要加日志、计时、幂等、限流、鉴权这类横切逻辑；写 `http.RoundTripper` 包装、AOP 切面、Python 装饰器或动态代理；排查「切面没生效」「包装层数多了排不出错」「线程上下文串到下一个请求」 | 定稿 | `skills/playbook-design-patterns/references/decorator-interceptor-proxy.md` |
 | 要加进程内事件、钩子分发、事件总线或按游标拉取的事件流；评审 AI 生成的 `@EventListener` / `@OnEvent` / 信号代码；排查「事务回滚了通知却发出去了」「一个监听器拖垮全部」 | 定稿 | `skills/playbook-design-patterns/references/events-and-observers.md` |
 | 写下第一段 `go func`、`@Async` 或 `asyncio.create_task` 之前；评审 AI 生成的线程池与 worker 循环；排查 goroutine 泄漏、线程池打满、关闭丢任务 | 定稿 | `skills/playbook-design-patterns/references/in-process-concurrency.md` |
 | 给仓库定包结构或做多模块拆分；评审「这层不该 import 那层」；发现模块互相 import、handler 里长出 SQL；准备架构边界类面试题 | 定稿 | `skills/playbook-design-patterns/references/layering-and-module-boundaries.md` |
