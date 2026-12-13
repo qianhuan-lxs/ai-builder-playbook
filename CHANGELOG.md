@@ -25,6 +25,7 @@
 - 验证地基第一篇：「单元测试与 TDD」（`skills/playbook-ai-coding/references/foundation/unit-testing.md`）。讲清为什么先看到测试失败才算数，怎么发现一个怎么改都能通过的假测试，期望值为什么必须手推，参数化测试与严格桩怎么写。示例在本机实跑：TypeScript 用 bun，Java 用 JDK 21。
 - 经典技术方案库试点五张卡片定稿：缓存穿透、击穿与雪崩；分布式锁；索引设计；锁与死锁；幂等写入与 upsert（从原「分布式锁与幂等」草稿里拆出）。每张八段齐全；「真实项目怎么做」7 到 15 行，取自 open-ai-canvas、ruoyi-vue-pro、jeepay、ShedLock、Redisson、BullMQ、Dify、LiteLLM、Zulip、Shlink、Nakama 等仓库的 `路径:行号`；「常见坑」分「AI 最常写错的」与「线上最常出事的」两块。
 - advanced-java 精编第一篇：「缓存与 Redis」（`skills/playbook-classic-solutions/references/digests/advanced-java-cache-and-redis.md`，935 行）。取用 doocs/advanced-java 的 15 篇，按主题重排成十三节；原文里随版本变化的说法不删，在原处加 31 条编注，逐条对照 Redis 官方文档与源码核实。
+- 设计模式库：`playbook-design-patterns` 技能改成从开源项目的生产代码里提取的工业级落地方案库。每个模式族一篇卡片，七段：先判断用不用与用哪种、AI 最常写错的、落地时必须回答的问题（每个问题至少两个真实项目的选择）、真实项目的落地骨架、真实项目怎么做、怎么验证、什么时候不该这么做；不写自拟示例，代码一律原样摘录并带仓库路径、行号和 commit。第一批六篇：注册表与扩展点、策略与分发、管道与中间件、事件与观察者、状态机、分层与模块边界，证据取自 ruoyi-vue-pro、jeepay、killbill、open-ai-canvas、spring-cloud-gateway、InvenTree、saleor、redmine、matomo、shlink、immich、Ghost、openmrs-core、zulip、litellm、chatwoot、bullmq、dify 共 18 个仓库。原来三篇自写示例的形态对照（GoF 对照、并发模式、企业应用与 DDD）保留到各族的卡片写完再删，其中不重复的判断随卡片并入。
 
 ### 改进
 
@@ -55,9 +56,11 @@
 - 幂等卡片补上 MySQL Connector/J 的一个坑：默认连接带 `CLIENT_FOUND_ROWS`，`INSERT ... ON DUPLICATE KEY UPDATE` 里「值未变化」的行拿到的是 1 而不是 0。
 - 方案库卡片改成「给强模型的引导」。试点五张卡片（缓存穿透、击穿与雪崩；分布式锁；索引设计；锁与死锁；幂等写入与 upsert）和地基篇「单元测试与 TDD」从八段教程改成七段：先判断用不用与用哪种、AI 最常写错的、容易记错或过时的事实、落地骨架、怎么验证、线上事故速查、真实项目怎么做。教科书式的原理讲解、完整的类和 import 一类样板删掉，六篇从 386 到 537 行压到 178 到 284 行；「AI 最常写错的」一条没丢，「真实项目怎么做」的表格逐行保留。Java 骨架仍从卡片原文抽出来用 JDK 21 编译：缓存、幂等、锁与死锁三张卡片的片段补桩后编译通过，缓存卡片里的 resilience4j 片段本机没有 jar，对着源码核对了方法名与默认值；只编译，没有连接 Redis 或数据库运行。方案库指南与 `AGENTS.md` 写作规范新增「引导，不教学」：只写强模型不看就会做错的内容，每句话问一遍删掉以后模型会不会做错。
 - 设计原则归到「AI coding 驾驭」技能。选型框架（变化轴、四个问题、成本清单、否决清单、三次原则与 DRY 边界、组合与继承、接口与抽象类、SOLID 速查）、过度设计的解药（YAGNI 的四类成本、Chesterton's Fence、停止抽象的规模、评审五问）、重构手法三篇参考文件从设计模式技能移入，前两篇成为 `skills/playbook-ai-coding/references/rigor/design-principles.md` 与 `skills/playbook-ai-coding/references/slimming/over-engineering.md`，第三篇里不重复的五种重构工作流与「闻到不等于有问题」并入 `skills/playbook-ai-coding/references/workflow/refactoring-and-anti-bloat.md`；重复的论证和教学用的走例不重写。此后「该不该抽象、该不该引入模式」只在一个技能里回答，设计模式技能只讲模式的落地形态。
+- 查找表 `CODE_MAP.md` 全面更新。方案库与设计模式库的卡片改由脚本 `scripts/build-codemap-tables.mjs` 从卡片头部生成（带「定稿 / 草稿」状态），持续集成校验是否最新；此前方案库的 18 张卡片一张都没有进查找表，而检查脚本只要求新文件有任意一处链接，查找表漏了不会被发现。新增「仓库文件与维护脚本」一节；项目拆解、界面设计、React 前端、数据与实验、架构与部署各节补上技能入口链接；AI coding 驾驭补「不知道该走轻流程还是严谨模式」一行。
 
 ### 修正
 
+- 审稿时加了严格路径检查，改正设计模式卡片里 57 处路径写法：去掉路径前面多写的仓库名（`killbill/pom.xml` 实际是仓库根的 `pom.xml`，按后缀还会匹配到另一个不相干的 `profiles/killbill/pom.xml`），同名的几个文件补上目录后缀（open-ai-canvas 有四个 `registry.go`，InvenTree 有四个 `registry.py`）。引用审计按文件名也能命中，这两类问题此前不会报错。
 - 改正缓存卡片一处漏删：上一版「布隆过滤器的建立与查询」一节在一次代码块替换里被整段删掉（替换脚本把代码块的结束标记认错，一路删到下一个代码块），已补回 RedisBloom 命令与 Redisson 客户端两段。
 - 快照下载脚本：重试提示里的变量名紧挨着全角括号，被 shell 当成变量名的一部分，报「unbound variable」并在下载中途退出。变量改用花括号写。
 - 方案库索引脚本：真实实现索引里的卡片链接按技能入口的路径写，从它所在的 `references/` 目录出发会指到不存在的位置。此前没有定稿卡片、索引是空的，问题没有暴露；有了定稿卡片就报几十处链接目标不存在。改为按该文件所在目录的相对路径。

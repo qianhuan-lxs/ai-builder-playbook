@@ -128,7 +128,7 @@ Agent 的自我纠错全靠判定：它改完代码，要有一个它自己能�
 
 ## 代码瘦身
 
-只管「减法」：度量与预算、删除与合并的手法、大规模清理的组织、成果的守护。过度设计的识别与停止线见 `references/slimming/over-engineering.md`；「该不该抽象、该不该引入模式」的判断框架见 `references/rigor/design-principles.md`；确认要引入模式后，各模式的落地形态在设计模式技能 `skills/playbook-design-patterns/SKILL.md`。
+只管「减法」：度量与预算、删除与合并的手法、大规模清理的组织、成果的守护。过度设计的识别与停止线见 `references/slimming/over-engineering.md`；「该不该抽象、该不该引入模式」的判断框架见 `references/rigor/design-principles.md`；确认要引入模式后，各模式族在真实项目里的落地方案在设计模式技能 `skills/playbook-design-patterns/SKILL.md`。
 
 **何时用**：文件越来越长；重复代码在扩散，或工具报出一批没人用的导出、依赖；间接层在变厚（透传包装、只有一个实现的接口）；AI 生成的代码能跑但臃肿；想给仓库定代码预算并放进 lint 与 CI；要组织跨模块的大规模清理。
 
@@ -185,11 +185,11 @@ Agent 的自我纠错全靠判定：它改完代码，要有一个它自己能�
 | 技能 | 分工 | 何时去那边 |
 | --- | --- | --- |
 | `skills/playbook-project-research/SKILL.md` | 拆解外部项目、竞品与技术方案调研 | 对象是别人的仓库而非本仓库任务 |
-| `skills/playbook-design-patterns/SKILL.md` | 模式的落地形态：GoF 模式、并发模式、企业应用与 DDD 模式在 Go / Java / TS 里的写法与常见误用 | 已确认要引入模式，查该模式在当前语言的地道写法时；并发协作与系统边界（分层、领域建模、跨服务一致性）的结构问题 |
+| `skills/playbook-design-patterns/SKILL.md` | 真实项目的模式落地方案：每个模式族一篇卡片（注册表与扩展点、策略与分发、管道与中间件、状态机、事件与观察者、分层与模块边界等），代码原样摘录 | 已确认要引入模式、要落地时；并发协作与系统边界（分层、领域建模、跨服务一致性）的结构问题 |
 | `skills/playbook-frontend-react/SKILL.md`、`skills/playbook-backend-engineering/SKILL.md` | 前端的编码规范与测试做法；后端的流程主干（分层、API 合同、建表清单、Go） | 语言内部怎么写才地道；后端任务该按什么顺序做决定 |
 | `skills/playbook-classic-solutions/SKILL.md`、`skills/playbook-data-modeling/SKILL.md` | 经典技术方案与行业数据建模两个知识库 | 要落地一个后端经典方案（缓存、锁、限流、索引、事务），或要看某类业务在成熟项目里的表 |
 
-判断：设计原则（该不该抽象、该不该引入模式、过度设计的解药）在这个技能，见 `references/rigor/design-principles.md` 与 `references/slimming/over-engineering.md`；设计模式技能只放模式的落地形态，不放「何时用、何时别用」的论证。
+判断：设计原则（该不该抽象、该不该引入模式、过度设计的解药）在这个技能，见 `references/rigor/design-principles.md` 与 `references/slimming/over-engineering.md`；设计模式技能只放从真实项目提取的工业级落地方案，不放「何时用、何时别用」的论证。
 
 ## 参考文件
 

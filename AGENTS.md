@@ -28,11 +28,13 @@
 | `skills/playbook-classic-solutions/references/scenarios/`、`redis/`、`sql/` | 经典技术方案库的三翼：业务与技术场景、Redis 经典场景、高并发高可用 SQL。一个问题一篇卡片，头部三行与「真实项目怎么做」由脚本读取 |
 | `skills/playbook-classic-solutions/references/digests/` | 精编：一份中文进阶资料按主题摘编，保留工程问答的细节，过时处加编注 |
 | `skills/playbook-classic-solutions/references/library-guide.md` | 方案库指南：卡片模板、证据规则、来源怎么用、调研与对标记录、覆盖范围与排期 |
+| `skills/playbook-design-patterns/references/` | 设计模式库：每个模式族一篇卡片，从开源项目的生产代码里提取落地方案，不写自拟示例；卡片头部由脚本读取 |
 | `skills/playbook-classic-solutions/references/real-world-index.md` | 按项目查「真实项目怎么做」。由脚本生成，不手改 |
 | `CODE_MAP.md` | 「我要解决什么问题 → 读哪个文件」的查找表，人和 Agent 共用 |
 | `scripts/check-skills.mjs` | 结构、内链、引用完整性检查；`--urls` 额外检查外链 |
 | `scripts/build-pattern-index.mjs` | 汇总各卡片的模式，生成跨项目对照，并刷新建模库技能入口里的卡片索引；`--check` 校验索引是否最新 |
 | `scripts/build-solutions-index.mjs` | 汇总方案库卡片的头部与「真实项目怎么做」，刷新方案库入口里的专题索引和按项目查的真实实现索引；`--check` 校验是否最新 |
+| `scripts/build-codemap-tables.mjs` | 按方案库与设计模式库卡片的头部，刷新根目录 `CODE_MAP.md` 里的两张卡片表；`--check` 校验是否最新 |
 | `skills/playbook-project-research/scripts/` | 拆解工具：只读快照下载、提交历史导出、`路径:行号` 引用审计 |
 
 依赖方向：`SKILL.md` → 自己的 `references/` / `assets/`。技能可能被单独安装，所以技能入口（`SKILL.md`）指向别的技能时，只指向对方的 `SKILL.md` 或技能目录；参考文件可以引用别的技能的内部文件，但要写成仓库相对路径（`skills/<name>/references/...`），让读者知道那是另一个技能的文件。技能内部的参考文件分子目录时（`playbook-ai-coding` 的四个部分、`playbook-classic-solutions` 的三翼），子目录之间仍写相对技能根目录的路径。两个技能的参考文件来回引用得多了，说明它们该合并，或者该在 README 的「怎么用」里注明要一起安装。
@@ -67,8 +69,8 @@
 
 1. 在 `CODE_MAP.md` 找到主题归属；没有合适位置就先讨论，不新建顶层目录。
 2. 核实来源（打开链接、读代码），再写内容。
-3. 新文件要在对应 `SKILL.md` 或同目录其他文件里挂上链接，否则 Agent 找不到它。
-4. 运行 `node scripts/check-skills.mjs`，错误清零；改动涉及外链时加 `--urls`。改动了建模库（`skills/playbook-data-modeling/references/`）的卡片或细读时，运行 `node scripts/build-pattern-index.mjs` 更新入口里的卡片索引；改动了方案库（`skills/playbook-classic-solutions/references/`）卡片的头部或「真实项目怎么做」时，运行 `node scripts/build-solutions-index.mjs` 更新专题索引与真实实现索引。本地有对应快照时再跑一次引用审计 `node skills/playbook-project-research/scripts/audit-citations.mjs <目录> <快照根>`。提交后把提交导出到一个空目录（`git archive HEAD | tar -x -C <空目录>`）再跑一遍以上检查：空目录不会进 Git，工作区里的检查发现不了指向它的引用。
+3. 新文件要在对应 `SKILL.md` 或同目录其他文件里挂上链接，否则 Agent 找不到它。根目录 `CODE_MAP.md` 里也要能按「我要解决什么问题」找到它：方案库与设计模式库的卡片由脚本生成，其他文件手写一行。
+4. 运行 `node scripts/check-skills.mjs`，错误清零；改动涉及外链时加 `--urls`。改动了建模库（`skills/playbook-data-modeling/references/`）的卡片或细读时，运行 `node scripts/build-pattern-index.mjs` 更新入口里的卡片索引；改动了方案库（`skills/playbook-classic-solutions/references/`）卡片的头部或「真实项目怎么做」时，运行 `node scripts/build-solutions-index.mjs` 更新专题索引与真实实现索引；增删了方案库或设计模式库的卡片、改了它们的头部或状态时，运行 `node scripts/build-codemap-tables.mjs` 更新查找表里的卡片表。本地有对应快照时再跑一次引用审计 `node skills/playbook-project-research/scripts/audit-citations.mjs <目录> <快照根>`。提交后把提交导出到一个空目录（`git archive HEAD | tar -x -C <空目录>`）再跑一遍以上检查：空目录不会进 Git，工作区里的检查发现不了指向它的引用。
 5. 在 `CHANGELOG.md` 的「未发布」下加一行。
 
 内容过期时（上游代码、文档版本变化）：直接更新对应条目和来源，不要在旁边追加「注意已过期」——读者要的是当前正确的说法。

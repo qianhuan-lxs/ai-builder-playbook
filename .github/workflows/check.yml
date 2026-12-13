@@ -18,6 +18,8 @@ jobs:
       - run: node scripts/build-pattern-index.mjs --check
       # 方案库的专题索引与按项目查的真实实现索引同样是生成物
       - run: node scripts/build-solutions-index.mjs --check
+      # 根目录查找表里的两张卡片表同样是生成物
+      - run: node scripts/build-codemap-tables.mjs --check
 
   # 外链检查放在 CI：运行器不受本地网络限制。失败不阻断合并，但会在检查页标红。
   links:

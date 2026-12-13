@@ -22,7 +22,7 @@
 | [`playbook-uiux-design`](skills/playbook-uiux-design/SKILL.md) | 没有设计师时做出合格界面：token 与配色、排版布局、用户动线、页面状态、AI 产品交互；通用组件与交互的案例集、数据可视化、配色方案库、设计网站索引、上线自查 |
 | [`playbook-frontend-react`](skills/playbook-frontend-react/SKILL.md) | React + TypeScript 工程手册：分层、状态归属、请求封装、性能方法论、浏览器原理、工程化选型、编码规范与代码预算、Ant Design 实战、学习路线 |
 | [`playbook-backend-engineering`](skills/playbook-backend-engineering/SKILL.md) | 后端流程主干：接到任务先定规模与一致性要求，再定分层与 API 合同、按清单建表、定性能指标；Java 工程师转 Go 的学习路线、概念对照与编码规范 |
-| [`playbook-design-patterns`](skills/playbook-design-patterns/SKILL.md) | 模式的落地形态：GoF 模式、并发模式、企业应用与 DDD 模式在 Go、Java、TypeScript 里的惯用写法与常见误用；该不该用模式的判断框架在「AI coding 驾驭」技能 |
+| [`playbook-design-patterns`](skills/playbook-design-patterns/SKILL.md) | 从开源项目的生产代码里提取的工业级落地方案，每个模式族一篇卡片（注册表与扩展点、策略与分发、管道与中间件、事件与观察者、状态机、分层与模块边界等），代码原样摘录并带仓库路径、行号和 commit，不写自拟示例；该不该用模式的判断框架在「AI coding 驾驭」技能 |
 | [`playbook-data-experiments`](skills/playbook-data-experiments/SKILL.md) | 埋点体系、指标建模、AB 测试、实验平台 |
 | [`playbook-architecture-deploy`](skills/playbook-architecture-deploy/SKILL.md) | 架构取舍、数据库选型、部署形态、发布迁移与回滚、安全基线 |
 
@@ -65,7 +65,7 @@
 
 - 约定见 [AGENTS.md](AGENTS.md)，变更记录见 [CHANGELOG.md](CHANGELOG.md)。
 - `node scripts/check-skills.mjs` 检查结构、链接与引用；加 `--urls` 检查外链。
-- `node scripts/build-pattern-index.mjs` 重建建模库索引，`node scripts/build-solutions-index.mjs` 重建方案库索引。
+- `node scripts/build-pattern-index.mjs` 重建建模库索引，`node scripts/build-solutions-index.mjs` 重建方案库索引，`node scripts/build-codemap-tables.mjs` 刷新查找表里的卡片表。
 - 改了卡片或深读里的 `路径:行号` 后，用 `skills/playbook-project-research/scripts/audit-citations.mjs` 对着本地快照核对（用法见脚本头部）。
 - 持续集成在每次推送时运行以上检查，并额外检查外链（本机网络不稳定时核不了的站点由它兜底，外链失败不阻断合并）。
 
