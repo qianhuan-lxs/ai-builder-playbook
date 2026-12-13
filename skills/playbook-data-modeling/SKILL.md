@@ -16,7 +16,7 @@ description: 行业数据建模库：17 个开源项目的数据表建模拆解�
 | 一张表为什么这样设计：非显然的列、约束、状态机由哪段代码保证、典型查询靠哪些索引 | 该项目的卡片；表多的项目再读对应子域的深读（索引里的「深读 N 篇」） |
 | 要看某张表的全部字段：每一列的名字、类型、约束、索引，不要解读 | 该子域的「表结构」文件（`references/detail/<项目>/schema/`），照录源码里的定义，由脚本提取，17 个项目都有 |
 | 行业在库里没有覆盖 | 找相邻行业的卡片；或按项目拆解技能（`skills/playbook-project-research/SKILL.md`）的建模分支拆一个，再按 `references/library-guide.md` 的规格加进库 |
-| 想系统学建模，而不只是查一个问题 | 按行业读卡片，配合后端工程技能（`skills/playbook-backend-engineering/SKILL.md`）的经典专题大纲，把取舍框架和成熟项目的实际选择对照着看 |
+| 想系统学建模，而不只是查一个问题 | 按行业读卡片，配合经典技术方案库（`skills/playbook-classic-solutions/SKILL.md`）的卡片，把取舍框架和成熟项目的实际选择对照着看；两个库的专题对照表在 `skills/playbook-classic-solutions/references/library-guide.md` 第 9 节 |
 
 ## 查的步骤
 

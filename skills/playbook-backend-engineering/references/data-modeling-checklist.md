@@ -1,6 +1,6 @@
 # 表设计检查清单
 
-建表或改表前，逐项过这张清单。每项先讲「为什么」，再用 `ddcat-ai/open-ai-canvas`（commit `037b5833`）的真实实体作示例，示例均出自该项目同一 commit 的实现 [2]；第 1 节与第 11 节贯穿使用一个虚构教学产品「AI 写作工作台」（Go + Gin + GORM + PostgreSQL，可切 SQLite，按团队多租户）——第 1 节从需求推出表清单，第 11 节给出核心表改前、改后的 DDL，行业证据引用仓库的数据建模卡片（`skills/playbook-data-modeling/references/cards/` 下文件名）。多租户隔离级别的选型见 `references/classic-multi-tenant.md`，账本与计费的完整方案见 `references/classic-billing-ledger.md`。
+建表或改表前，逐项过这张清单。每项先讲「为什么」，再用 `ddcat-ai/open-ai-canvas`（commit `037b5833`）的真实实体作示例，示例均出自该项目同一 commit 的实现 [2]；第 1 节与第 11 节贯穿使用一个虚构教学产品「AI 写作工作台」（Go + Gin + GORM + PostgreSQL，可切 SQLite，按团队多租户）——第 1 节从需求推出表清单，第 11 节给出核心表改前、改后的 DDL，行业证据引用仓库的数据建模卡片（`skills/playbook-data-modeling/references/cards/` 下文件名）。多租户隔离级别的选型见 `skills/playbook-classic-solutions/references/scenarios/multi-tenant.md`，账本与计费的完整方案见 `skills/playbook-classic-solutions/references/scenarios/billing-ledger.md`。
 
 | # | 检查项 | 一句话判断标准 |
 | --- | --- | --- |

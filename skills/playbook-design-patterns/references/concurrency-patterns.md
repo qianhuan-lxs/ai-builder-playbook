@@ -111,6 +111,8 @@ if !lim.Allow() {
 
 判断取舍：`Allow` 做「保护自己」的入口限流（超了就拒绝），`Wait` 做「尊重别人」的出口限流（调用下游前排队）。何时不该：不要对每个请求新建 limiter——限流器必须是共享单例才有意义；需要跨实例全局配额时，进程内令牌桶不够，要用集中式配额（Redis 等，判断）。
 
+集中式做法的 Lua 全文与取舍查经典技术方案库：限流 `skills/playbook-classic-solutions/references/redis/rate-limiting.md`，跨进程的互斥 `skills/playbook-classic-solutions/references/redis/distributed-lock.md`；第五节的击穿合并换成跨实例方案时，从方案库入口 `skills/playbook-classic-solutions/SKILL.md` 的 Redis 翼查。
+
 ## 七、幂等与重试退避
 
 问题：网络世界只有 at-least-once 语义。消息中继可能在发出消息后、记录「已发送」前崩溃，重启后重发；消息代理本身也可能重复投递——所以消费者必须幂等，例如追踪已处理消息 ID [10]。重试同理：能重试的前提是「做两次无害」。

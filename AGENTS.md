@@ -4,7 +4,7 @@
 
 ## 1. 仓库是什么
 
-一套用 Agent Skills 格式写的个人工程手册：把「设计 / 前端 / 服务端 / 架构与部署 / 数据与实验 / 设计模式 / AI coding / 代码瘦身 / 严谨模式 / 项目调研 / 行业数据建模」沉淀成可被 Agent 按需加载的技能，同时是一份可读、可核对的知识库。
+一套用 Agent Skills 格式写的个人工程手册：把「设计 / 前端 / 服务端 / 架构与部署 / 数据与实验 / 设计模式 / AI coding 驾驭（含严谨模式与代码瘦身）/ 项目调研 / 行业数据建模 / 经典技术方案」沉淀成可被 Agent 按需加载的技能，同时是一份可读、可核对的知识库。
 
 所有改动都要服务两个硬性目标之一：
 
@@ -24,12 +24,20 @@
 | `skills/playbook-data-modeling/references/library-guide.md` | 建模库指南：读卡片的约定、卡片 / 全景 / 表结构 / 深读的编写规格、维护流程、覆盖范围 |
 | `skills/playbook-data-modeling/references/detail/<项目>/schema/` | 表结构：每个子域每张表的原始字段定义，只照录不解读。由本技能的提取脚本从源码生成，不手改 |
 | `skills/playbook-data-modeling/scripts/extract/` | 建模库的表结构提取脚本，一个项目一个；读卡片声明的 commit 上的源码，输出到对应项目的 `schema/` 目录 |
+| `skills/playbook-ai-coding/references/` | AI coding 驾驭的参考文件，四部分各占一个子目录：`workflow/` 交付工作流、`rigor/` 严谨模式、`slimming/` 代码瘦身；验证地基的专题文件放 `foundation/` |
+| `skills/playbook-classic-solutions/references/scenarios/`、`redis/`、`sql/` | 经典技术方案库的三翼：业务与技术场景、Redis 经典场景、高并发高可用 SQL。一个问题一篇卡片，头部三行与「真实项目怎么做」由脚本读取 |
+| `skills/playbook-classic-solutions/references/digests/` | 精编：一份中文进阶资料按主题摘编，保留工程问答的细节，过时处加编注 |
+| `skills/playbook-classic-solutions/references/library-guide.md` | 方案库指南：卡片模板、证据规则、来源怎么用、调研与对标记录、覆盖范围与排期 |
+| `skills/playbook-classic-solutions/references/real-world-index.md` | 按项目查「真实项目怎么做」。由脚本生成，不手改 |
 | `CODE_MAP.md` | 「我要解决什么问题 → 读哪个文件」的查找表，人和 Agent 共用 |
 | `scripts/check-skills.mjs` | 结构、内链、引用完整性检查；`--urls` 额外检查外链 |
 | `scripts/build-pattern-index.mjs` | 汇总各卡片的模式，生成跨项目对照，并刷新建模库技能入口里的卡片索引；`--check` 校验索引是否最新 |
+| `scripts/build-solutions-index.mjs` | 汇总方案库卡片的头部与「真实项目怎么做」，刷新方案库入口里的专题索引和按项目查的真实实现索引；`--check` 校验是否最新 |
 | `skills/playbook-project-research/scripts/` | 拆解工具：只读快照下载、提交历史导出、`路径:行号` 引用审计 |
 
-依赖方向：`SKILL.md` → 自己的 `references/` / `assets/`。技能可能被单独安装，所以技能入口（`SKILL.md`）指向别的技能时，只指向对方的 `SKILL.md` 或技能目录；参考文件可以引用别的技能的内部文件，但要写成仓库相对路径（`skills/<name>/references/...`），让读者知道那是另一个技能的文件。例外是 AI coding、严谨模式、代码瘦身：它们是从一个技能拆出来的，入口之间也直接引用彼此的参考文件，要整组安装。两个技能的参考文件来回引用得多了，说明它们该合并，或者该在 README 的「怎么用」里注明要一起安装。
+依赖方向：`SKILL.md` → 自己的 `references/` / `assets/`。技能可能被单独安装，所以技能入口（`SKILL.md`）指向别的技能时，只指向对方的 `SKILL.md` 或技能目录；参考文件可以引用别的技能的内部文件，但要写成仓库相对路径（`skills/<name>/references/...`），让读者知道那是另一个技能的文件。技能内部的参考文件分子目录时（`playbook-ai-coding` 的四个部分、`playbook-classic-solutions` 的三翼），子目录之间仍写相对技能根目录的路径。两个技能的参考文件来回引用得多了，说明它们该合并，或者该在 README 的「怎么用」里注明要一起安装。
+
+十个技能分三层：工作方法（AI coding 驾驭、项目拆解与调研）、领域手册（界面设计、React 前端、后端工程、设计模式、数据与实验、架构与部署）、知识库（行业数据建模库、经典技术方案库）。领域手册写流程与规范；一个专题的完整方案只写在知识库里，别处需要时给一行指向。
 
 路径写法：技能内部文件写相对技能根目录的路径（`references/xxx.md`）；仓库根的文档写相对仓库根的路径（`skills/...`）。检查脚本按这两种规则解析。引用外部仓库（被拆解的项目、pstack、deepseek-harness 等）的文件时，把能区分的仓库前缀放进反引号里（`pstack/skills/tdd/SKILL.md`、`.agents/notes/...`），否则外部仓库里恰好同名的 `scripts/`、`skills/` 目录会被当成本仓库文件报错。
 
@@ -39,9 +47,10 @@
 
 - **证据分级**：在 `references/` 里（含建模库的卡片、全景与深读），事实性论断后用 `[n]` 指向文末 `## 来源`。来源条目写成 `- [1] [doc] …` 或 `1. [doc] …`，类型标签有：`[doc]` 官方文档、`[paper]` 论文、`[oss]` 开源仓库（写许可证和路径）、`[book]` 书、`[exp]` 可复现实验（写步骤）、`[case]` 本仓库的案例拆解。没有来源的判断以「判断：」开头，表明是作者观点。
 - **代码位置**：写成 `路径:行号`。行号只对文件开头声明的 commit 有效，必须对着带行号的原文数出来，不估：引用一段结构体时，范围是 `type X struct {` 到它对应的 `}`。写完用 `skills/playbook-project-research/scripts/audit-citations.mjs` 对着本地快照核一遍。
-- **约定与索引类文件**：建模库的 `skills/playbook-data-modeling/references/library-guide.md`、生成物 `patterns-across-projects.md`，以及以 `-index.md` 结尾的资源索引，本身是撰写约定或链接清单，不要求 `## 来源`，但每个链接都要打开核实过；本机打不开的放进文内的「未核实」小节，由持续集成里的外链检查兜底。
-- **原创**：用自己的话写。可以短句引用并注明出处，不搬运文章、书籍或付费专栏的正文、图表、PDF；引用专栏或书籍只写名称与作者，作为延伸阅读。
-- **许可证**：本仓库的原创内容以 MIT 许可证发布（根目录 `LICENSE`）。引用、拆解的第三方项目按它们各自的许可证使用：只用自己的话描述，写明出处与许可证，不把第三方的代码或配置整段放进仓库。
+- **约定与索引类文件**：两个库的指南（`skills/playbook-data-modeling/references/library-guide.md`、`skills/playbook-classic-solutions/references/library-guide.md`）、生成物 `patterns-across-projects.md`，以及以 `-index.md` 结尾的资源索引，本身是撰写约定或链接清单，不要求 `## 来源`，但每个链接都要打开核实过；本机打不开的放进文内的「未核实」小节，由持续集成里的外链检查兜底。
+- **拿来主义**：本仓库是个人学习手册，自用不商用，好的资料直接拿，不重复造轮子。带开源或知识共享许可证的资料可以整段取用或改写，在文件头或「来源」留一行出处；沿用对方许可证的要求，取用知识共享许可证资料的文件按同一个许可证共享。没有许可证的资料和付费专栏、书籍只用自己的话写，署名，不贴原文、图表、PDF；引用专栏或书籍只写名称与作者，作为延伸阅读。
+- **先拿后补**：写方案卡片的顺序是，先把各来源里这个专题最好的部分拼齐，再补参考实现、真实项目怎么做、AI 最常写错的和验证方法，最后对着官方文档核对事实。来源清单与各自怎么用见方案库指南。
+- **许可证**：本仓库的原创内容以 MIT 许可证发布（根目录 `LICENSE`），整理自公开资料的文件沿用来源的许可证。被拆解的第三方项目按它们各自的许可证使用，写明出处与许可证。
 - **不编造**：URL、行号、star 数、许可证、版本号必须核实过才写；没核实就写「未核实」或删掉。
 - **语言**：中文为主，术语、代码、命令保留英文。读者是有后端经验的工程师：先讲问题与取舍，再讲操作。
 - **不写过期时间**：正文写「核对时的版本」（如「React 19.2 文档」），不写「上周」「今年」。变动记录进 `CHANGELOG.md`。
@@ -57,7 +66,7 @@
 1. 在 `CODE_MAP.md` 找到主题归属；没有合适位置就先讨论，不新建顶层目录。
 2. 核实来源（打开链接、读代码），再写内容。
 3. 新文件要在对应 `SKILL.md` 或同目录其他文件里挂上链接，否则 Agent 找不到它。
-4. 运行 `node scripts/check-skills.mjs`，错误清零；改动涉及外链时加 `--urls`。改动了建模库（`skills/playbook-data-modeling/references/`）的卡片或细读时，运行 `node scripts/build-pattern-index.mjs` 更新入口里的卡片索引；本地有对应快照时再跑一次引用审计 `node skills/playbook-project-research/scripts/audit-citations.mjs <目录> <快照根>`。
+4. 运行 `node scripts/check-skills.mjs`，错误清零；改动涉及外链时加 `--urls`。改动了建模库（`skills/playbook-data-modeling/references/`）的卡片或细读时，运行 `node scripts/build-pattern-index.mjs` 更新入口里的卡片索引；改动了方案库（`skills/playbook-classic-solutions/references/`）卡片的头部或「真实项目怎么做」时，运行 `node scripts/build-solutions-index.mjs` 更新专题索引与真实实现索引。本地有对应快照时再跑一次引用审计 `node skills/playbook-project-research/scripts/audit-citations.mjs <目录> <快照根>`。
 5. 在 `CHANGELOG.md` 的「未发布」下加一行。
 
 内容过期时（上游代码、文档版本变化）：直接更新对应条目和来源，不要在旁边追加「注意已过期」——读者要的是当前正确的说法。

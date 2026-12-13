@@ -164,8 +164,11 @@ for (const file of mdFiles) {
   }
 
   // 引用编号：正文用到的 [n] 必须在「## 来源」里定义
-  // 约定与索引类文件本身是撰写约定或链接清单，不需要「## 来源」：建模库的指南与生成物、以 -index.md 结尾的资源索引
-  const isIndex = /^skills\/playbook-data-modeling\/references\/(library-guide|patterns-across-projects)\.md$/.test(rel(file)) || /-index\.md$/.test(rel(file));
+  // 约定与索引类文件本身是撰写约定或链接清单，不需要「## 来源」：两个库的指南、建模库的跨项目对照、以 -index.md 结尾的资源索引
+  const isIndex =
+    /^skills\/playbook-(?:data-modeling|classic-solutions)\/references\/library-guide\.md$/.test(rel(file)) ||
+    /^skills\/playbook-data-modeling\/references\/patterns-across-projects\.md$/.test(rel(file)) ||
+    /-index\.md$/.test(rel(file));
   const needsSources = !isIndex && /^skills\/[^/]+\/references\/.*\.md$/.test(rel(file));
   if (!needsSources) continue;
   const sourceAt = text.search(/^## 来源\s*$/m);

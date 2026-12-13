@@ -38,7 +38,7 @@ fetch() {
       ok=1
       break
     fi
-    echo "retry  $name（第 $attempt 次）"
+    echo "retry  ${name}（第 ${attempt} 次）"
     rm -f "$archive"
     sleep 8
   done

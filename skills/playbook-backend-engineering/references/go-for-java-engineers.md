@@ -37,7 +37,7 @@
 | 构建与依赖 | Maven/Gradle 多模块 | go mod 单模块 + 包/目录组织。判断：跨仓库复用需求出现前不必拆模块 |
 | 可见性 | public/private/包级 | 标识符首字母大小写 = 是否导出；`internal/` 目录编译期隔离，等价 Maven 私有模块 |
 | Web 框架 | Spring MVC | Gin [8]；中间件只作用于之后注册的路由，注册顺序即语义——参照项目把只读守卫刻意挂在所有业务路由之前（`backend/internal/handler/api.go:13-14`）[1] |
-| ORM | JPA/Hibernate、MyBatis | GORM tag 声明模型（索引、部分唯一索引写在 tag 里）[9]；AutoMigrate 只做增量加列建表，危险变更走版本账本 [1]（见 `references/transactions-and-locks.md` 第 8 节） |
+| ORM | JPA/Hibernate、MyBatis | GORM tag 声明模型（索引、部分唯一索引写在 tag 里）[9]；AutoMigrate 只做增量加列建表，危险变更走版本账本 [1]（见 `skills/playbook-classic-solutions/references/sql/write-path-correctness.md` 第 8 节） |
 | 事务 | `@Transactional`（AOP 代理） | GORM 函数式事务 [10]、项目 `repo.Transaction(fn)` [1]；无自调用失效问题，边界肉眼可见 |
 | 异常 | try/catch、checked exception | error 值返回 + `errors.Is/As` 判型；panic 只留给不可恢复错误，由 Recovery 中间件兜底 [1]；错误→HTTP 的投影集中在一处（`failService`，`backend/internal/handler/response.go:30-48`）[1] |
 | 接口 | implements 显式声明 | 隐式满足，惯用小接口；跨层回调由「域包定义接口、组装根实现注入」（auth 的 Host 接口，`backend/internal/auth/host.go:16-29`）[1] |
