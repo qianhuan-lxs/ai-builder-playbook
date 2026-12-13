@@ -25,7 +25,8 @@
 | `skills/playbook-data-modeling/references/detail/<项目>/schema/` | 表结构：每个子域每张表的原始字段定义，只照录不解读。由本技能的提取脚本从源码生成，不手改 |
 | `skills/playbook-data-modeling/scripts/extract/` | 建模库的表结构提取脚本，一个项目一个；读卡片声明的 commit 上的源码，输出到对应项目的 `schema/` 目录 |
 | `skills/playbook-ai-coding/references/` | AI coding 驾驭的参考文件，四部分各占一个子目录：`workflow/` 交付工作流、`rigor/` 严谨模式、`slimming/` 代码瘦身；验证地基的专题文件放 `foundation/` |
-| `skills/playbook-classic-solutions/references/scenarios/`、`redis/`、`sql/` | 经典技术方案库的三翼：业务与技术场景、Redis 经典场景、高并发高可用 SQL。一个问题一篇卡片，头部三行与「真实项目怎么做」由脚本读取。精编放同级的 `digests/` 子目录：一份中文进阶资料按主题摘编，保留工程问答的细节，过时处加编注 |
+| `skills/playbook-classic-solutions/references/scenarios/`、`redis/`、`sql/` | 经典技术方案库的三翼：业务与技术场景、Redis 经典场景、高并发高可用 SQL。一个问题一篇卡片，头部三行与「真实项目怎么做」由脚本读取 |
+| `skills/playbook-classic-solutions/references/digests/` | 精编：一份中文进阶资料按主题摘编，保留工程问答的细节，过时处加编注 |
 | `skills/playbook-classic-solutions/references/library-guide.md` | 方案库指南：卡片模板、证据规则、来源怎么用、调研与对标记录、覆盖范围与排期 |
 | `skills/playbook-classic-solutions/references/real-world-index.md` | 按项目查「真实项目怎么做」。由脚本生成，不手改 |
 | `CODE_MAP.md` | 「我要解决什么问题 → 读哪个文件」的查找表，人和 Agent 共用 |
@@ -49,6 +50,7 @@
 - **约定与索引类文件**：两个库的指南（`skills/playbook-data-modeling/references/library-guide.md`、`skills/playbook-classic-solutions/references/library-guide.md`）、生成物 `patterns-across-projects.md`，以及以 `-index.md` 结尾的资源索引，本身是撰写约定或链接清单，不要求 `## 来源`，但每个链接都要打开核实过；本机打不开的放进文内的「未核实」小节，由持续集成里的外链检查兜底。
 - **拿来主义**：本仓库是个人学习手册，自用不商用，好的资料直接拿，不重复造轮子。带开源或知识共享许可证的资料可以整段取用或改写，在文件头或「来源」留一行出处；沿用对方许可证的要求，取用知识共享许可证资料的文件按同一个许可证共享。没有许可证的资料和付费专栏、书籍只用自己的话写，署名，不贴原文、图表、PDF；引用专栏或书籍只写名称与作者，作为延伸阅读。
 - **先拿后补**：写方案卡片的顺序是，先把各来源里这个专题最好的部分拼齐，再补参考实现、真实项目怎么做、AI 最常写错的和验证方法，最后对着官方文档核对事实。来源清单与各自怎么用见方案库指南。
+- **代码要真核对**：卡片里的应用层代码写成完整的类，每段写明验证到哪一步（实跑、编译通过、未实跑），依据的版本写进 `[exp]` 来源。本机有工具链的就按卡片原文编译或运行，没有的把方法名对着来源仓库的源码核对并写明；第三方库的方法名不凭印象写。
 - **许可证**：本仓库的原创内容以 MIT 许可证发布（根目录 `LICENSE`），整理自公开资料的文件沿用来源的许可证。被拆解的第三方项目按它们各自的许可证使用，写明出处与许可证。
 - **不编造**：URL、行号、star 数、许可证、版本号必须核实过才写；没核实就写「未核实」或删掉。
 - **语言**：中文为主，术语、代码、命令保留英文。读者是有后端经验的工程师：先讲问题与取舍，再讲操作。

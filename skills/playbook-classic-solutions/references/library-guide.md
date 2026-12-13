@@ -12,7 +12,7 @@
 | 业务与技术场景 | `references/scenarios/` | 从业务问题出发的路线图，跨 Redis、数据库、消息队列多种技术：秒杀、Feed、登录、多租户、计费 |
 | Redis 经典场景 | `references/redis/` | 以 Redis 为工具的专题 |
 | 高并发高可用 SQL | `references/sql/` | 以关系库为工具的专题，MySQL 为主、PostgreSQL 并列 |
-| advanced-java 精编 | `digests/` | 一份中文进阶资料按主题摘编，保留工程问答的细节 |
+| advanced-java 精编 | `references/digests/` | 一份中文进阶资料按主题摘编，保留工程问答的细节 |
 
 归类规则是**一个问题一篇卡片**：跨多种技术的按业务问题归场景翼，以 Redis 为工具的归 Redis 翼，以关系库为工具的归 SQL 翼。同一个问题不写两篇；场景卡片给路线图，路线里某一环的细节链到 Redis 翼或 SQL 翼。
 
@@ -23,7 +23,7 @@
 - 头部的「解决什么问题」「何时读」由 `scripts/build-solutions-index.mjs` 汇成技能入口里的索引，不要手改索引。
 - 「状态」只有两种：**草稿**是存量内容，已迁进库里但还没按模板补全；**定稿**八段齐全，「真实项目怎么做」至少两行。引用草稿时留意。
 - 「核对时的版本」写卡片核对时依据的软件与文档版本。数据库与中间件的行为随版本变化，跨版本先查官方文档。
-- 参考实现是说明性示例，标了「实跑」的才在本机跑过并附步骤；没标的对着官方文档核对后再用。
+- 参考实现是说明性示例，每段开头写明验证到哪一步：「实跑」是在本机跑过并附步骤；「编译通过」只保证代码能编译，没有连真实的 Redis 或数据库运行；「未实跑」只对照了官方文档。用之前按自己的环境再核一遍。
 - 判断性内容以「判断：」开头；事实性内容有出处。
 
 ## 3. 卡片模板
@@ -47,7 +47,7 @@
 ## 1. 先判断规模            什么量级下用不着本篇，先劝退
 ## 2. 方案对比              表：方案 | 一致性 | 性能或代价 | 复杂度 | 适用场景
 ## 3. 原理                  机制，逐条带出处
-## 4. 参考实现              能照抄的完整实现，每段标「示例自拟」或来源
+## 4. 参考实现              能照抄的完整实现，每段写明验证到哪一步，标「示例自拟」或来源
 ## 5. 真实项目怎么做        表：项目 | 位置 | 做法 | 取舍
 ## 6. 常见坑                先写「AI 最常写错的」，再写「线上最常出事的」；现象 → 根因 → 修法
 ## 7. 怎么验证              能执行的命令、SQL、监控指标、压测方法
@@ -60,8 +60,8 @@
 对各段的要求：
 
 - **先判断规模**：多数专题在量级不够时是负收益。给出量级分界（并发、数据量、一致性要求）和「不够时的替代做法」。
-- **参考实现**：Redis 给命令序列与 Lua 全文；SQL 给语句与建表语句；应用层代码以 Java 为主，关键处并列 Go。不写伪代码占位。
-- **真实项目怎么做**：至少两个开源实现。「位置」写 `路径:行号`，行号基于「来源」里声明的 commit；「取舍」写对方为什么这么做、照搬前要确认的约束。找不到可引用的实现就如实写「未找到可引用的开源实现」，不凑数。
+- **参考实现**：Redis 给命令序列与 Lua 全文；SQL 给语句与建表语句；应用层代码以 Java 为主，关键处并列 Go。应用层代码写成完整的类，带 import 与构造器，用到的每个符号都要有着落——写成片段时省掉的字段和方法，正是照抄的人踩坑的地方。每段开头写明验证到哪一步：Java 用本机 JDK 对着依赖的 jar 编译，编译器能抓到拼错的方法名和不存在的重载；没有 jar 可用的库，把方法名对照快照里的源码核对；Go、Lua、SQL 没有工具链，如实写「未实跑」。
+- **真实项目怎么做**：至少两个开源实现。「位置」写 `路径:行号`，行号基于「来源」里声明的 commit；「取舍」写对方为什么这么做、照搬前要确认的约束。找不到可引用的实现就如实写「未找到可引用的开源实现」，不凑数。「项目」一栏写 GitHub 上的仓库名，保留原大小写（如 `ShedLock`、`ruoyi-vue-pro`、`open-ai-canvas`），不带 owner；owner、许可证与 commit 写在「来源」里。真实实现索引按这一格的写法归并同一项目，同一个仓库在不同卡片里必须同名。
 - **AI 最常写错的**：AI 生成这块代码时最常犯的错，每条给出错写法和正确写法的差别。这一段是评审 AI 代码时的检查清单。
 - **怎么验证**：写读者能直接执行的东西。实跑过的标「实跑」并给出步骤与输出；没条件实跑（本机没有对应环境）的写明「未实跑」。
 - **行数**：以讲清为准，通常 250–450 行。不写为凑行数的内容。
@@ -149,10 +149,10 @@ Redis 官方那篇[介绍文章](https://redis.io/blog/we-built-an-agent-skill-s
 | 主从、哨兵、Cluster 与脑裂 | replication-and-ha.md | 待写 |
 | key 规范、连接池、超时重试与排障 | client-and-troubleshooting.md | 待写 |
 | 缓存读写策略与 TTL 设计 | cache-read-write-strategies.md | 待写 |
-| 缓存穿透、击穿与雪崩 | cache-penetration-breakdown-avalanche.md | 待写 |
+| 缓存穿透、击穿与雪崩 | cache-penetration-breakdown-avalanche.md | 定稿 |
 | 缓存与数据库一致性 | cache-consistency.md | 待写 |
 | 热 key 与大 key | hot-key-big-key.md | 待写 |
-| 分布式锁 | distributed-lock.md | 草稿，自后端工程技能迁入（幂等部分将拆到 SQL 翼） |
+| 分布式锁 | distributed-lock.md | 定稿 |
 | 限流 | rate-limiting.md | 草稿，自后端工程技能迁入（唯一 ID 部分将拆到场景翼） |
 | 幂等键与去重 | idempotency-dedup.md | 待写 |
 | 延迟队列与定时任务 | delay-queue.md | 待写 |
@@ -171,12 +171,12 @@ Redis 官方那篇[介绍文章](https://redis.io/blog/we-built-an-agent-skill-s
 | 专题 | 文件 | 状态 |
 | --- | --- | --- |
 | SQL 评审清单 | sql-review-checklist.md | 待写 |
-| 索引设计 | index-design.md | 待写 |
+| 索引设计 | index-design.md | 定稿 |
 | 读懂执行计划 | execution-plan.md | 待写 |
 | 查询改写：深分页、count、排序、join、批量写 | query-rewriting.md | 待写 |
 | 事务隔离级别与三大日志 | transactions-and-isolation.md | 待写 |
-| 锁与死锁 | locks-and-deadlocks.md | 待写 |
-| 幂等写入与 upsert | idempotent-writes-and-upsert.md | 待写 |
+| 锁与死锁 | locks-and-deadlocks.md | 定稿 |
+| 幂等写入与 upsert | idempotent-writes-and-upsert.md | 定稿 |
 | 写路径的正确写法（应用层） | write-path-correctness.md | 草稿，自后端工程技能迁入 |
 | 慢查询治理 | slow-query-triage.md | 待写 |
 | 高并发写入：热点行、批量、自增、队列化 | high-concurrency-writes.md | 待写 |
@@ -193,14 +193,14 @@ Redis 官方那篇[介绍文章](https://redis.io/blog/we-built-an-agent-skill-s
 
 | 专题 | 文件 | 状态 |
 | --- | --- | --- |
-| 缓存与 Redis | advanced-java-cache-and-redis.md | 待写 |
+| 缓存与 Redis | advanced-java-cache-and-redis.md | 定稿 |
 | 消息队列 | advanced-java-message-queue.md | 待写 |
 | 分库分表与读写分离 | advanced-java-sharding-read-replica.md | 待写 |
 | 限流、熔断、降级与高可用 | advanced-java-rate-limit-ha.md | 待写 |
 
 ### 已知缺口
 
-- 实跑验证：本机没有 Redis、MySQL 与 Docker，参考实现里标「未实跑」的都没有在本机跑过。
+- 实跑验证：本机没有 Redis、MySQL、PostgreSQL、Go 工具链与 Docker。方案库卡片里的命令、Lua、SQL、Go 都没有运行过，Java 参考实现做到「按卡片原文编译通过」；真正运行过的只有精编里的 LRU 示例和 AI coding 技能「单元测试与 TDD」里的测试示例。有条件时优先补这一项。
 - Redis 官方技能有而本库没做的三个专题：全文与向量检索、LLM 语义缓存、Agent 记忆。它们偏 AI 应用方向，等有真实项目可引时再补。
 - 通知与推送、搜索、文件存储三个业务场景还没排期。
 - 位图、HyperLogLog、GEO、Stream、订阅 binlog 更新缓存这几个专题，已拆解的 17 个项目里没有可引用的实现，需要另找开源项目。
@@ -291,7 +291,7 @@ Redis 官方那篇[介绍文章](https://redis.io/blog/we-built-an-agent-skill-s
 
 ## 10. 维护流程
 
-1. **加一篇卡片**：按「覆盖范围」确认归属哪一翼、文件名是否已定；按第 5 节的流程先拿后补；头部三行写全；没写完标「状态：草稿」。
+1. **加一篇卡片**：按「覆盖范围」确认归属哪一翼、文件名是否已定；按第 5 节的流程先拿后补；头部三行写全；没写完标「状态：草稿」。Java 参考实现交稿前把卡片里的代码块原样抽出来编译一遍，版本写进 `[exp]` 来源。
 2. **挂上链接**：运行 `node scripts/build-solutions-index.mjs` 重建索引，入口和真实实现索引都会更新。卡片不需要手工挂链接。
 3. **核对**：`node scripts/check-skills.mjs` 零 error 零 warning；`node scripts/build-solutions-index.mjs --check` 通过；`路径:行号` 用审计脚本对快照核一遍；新外链用 `--urls` 或手动打开核对。
 4. **更新本指南**：改了覆盖范围、来源或对标记录，同步改这份文件；在 `CHANGELOG.md` 的「未发布」下加一行。

@@ -42,7 +42,7 @@ Agent 的自我纠错全靠判定：它改完代码，要有一个它自己能�
 | 层 | 是什么 | 现在在哪讲 |
 | --- | --- | --- |
 | 静态检查 | 类型检查、lint、格式化。规则能被机器查，就不要只写在文档里靠 AI 自觉 | `references/workflow/agents-md-guide.md`「每条规则的三种归宿」；`references/workflow/reviewing-ai-code.md` 第四节（把评审规则变成 linter 或守护测试） |
-| 单元测试 | 可判定的验收先于实现；AI 声称测过时要核对 | `references/workflow/verification-discipline.md`；`references/workflow/spec-driven-development.md` 第四节 |
+| 单元测试 | 说真话的测试、红绿循环、防跳过与防变脆；可判定的验收先于实现 | `references/foundation/unit-testing.md`；验收怎么写见 `references/workflow/verification-discipline.md` |
 | CI 与钩子 | 本地镜像 CI、推送前验证、守护钩子、预算棘轮 | `references/workflow/verification-discipline.md`「推送前验证」；`references/slimming/guards-and-simplification.md`；`references/slimming/measure-and-budgets.md` 第四、五节 |
 
 判断：规则反复被违反时，往上挪一层——写进提示、变成检查、变成钩子或 CI 门禁，一级比一级不靠自觉。
@@ -189,6 +189,12 @@ Agent 的自我纠错全靠判定：它改完代码，要有一个它自己能�
 | `skills/playbook-classic-solutions/SKILL.md`、`skills/playbook-data-modeling/SKILL.md` | 经典技术方案与行业数据建模两个知识库 | 要落地一个后端经典方案（缓存、锁、限流、索引、事务），或要看某类业务在成熟项目里的表 |
 
 ## 参考文件
+
+### 验证地基
+
+| 文件 | 何时读 |
+| --- | --- |
+| `references/foundation/unit-testing.md` | 让 Agent 给有分支的领域逻辑补测试；评审 AI 写的测试；给仓库立测试门禁；被问「你的测试到底测了什么」 |
 
 ### 交付工作流
 

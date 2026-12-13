@@ -78,7 +78,8 @@ for (const wing of WINGS) {
     if (wing.dir !== "digests" && status === FINAL && evidence.length < MIN_EVIDENCE) {
       problems.push(`${rel}: 标了「状态：定稿」，但「真实项目怎么做」只有 ${evidence.length} 行真实实现（至少 ${MIN_EVIDENCE} 行）；没写完就在头部标「状态：草稿」`);
     }
-    cards.push({ wing, file, rel, path: `references/${wing.dir}/${file}`, topic, problem, when, status, evidence });
+    // path 相对技能入口，refPath 相对 references/ 目录（真实实现索引放在那里）
+    cards.push({ wing, file, rel, path: `references/${wing.dir}/${file}`, refPath: `${wing.dir}/${file}`, topic, problem, when, status, evidence });
   }
 }
 
@@ -122,14 +123,14 @@ if (!projects.length) {
   realWorldDoc.push("## 项目 × 专题", "", "| 项目 | 出现在哪些专题 |", "| --- | --- |");
   for (const key of projects) {
     const { display, rows } = byProject.get(key);
-    const links = rows.filter((r, i) => rows.findIndex((x) => x.card === r.card) === i).map((r) => `[${esc(r.card.topic)}](${r.card.path})`);
+    const links = rows.filter((r, i) => rows.findIndex((x) => x.card === r.card) === i).map((r) => `[${esc(r.card.topic)}](${r.card.refPath})`);
     realWorldDoc.push(`| ${esc(display)} | ${links.join("、")} |`);
   }
   realWorldDoc.push("");
   for (const key of projects) {
     const { display, rows } = byProject.get(key);
     realWorldDoc.push(`## ${display}`, "", "| 专题 | 位置 | 做法 | 取舍 |", "| --- | --- | --- | --- |");
-    for (const r of rows) realWorldDoc.push(`| [${esc(r.card.topic)}](${r.card.path}) | ${r.location} | ${r.how} | ${r.tradeoff} |`);
+    for (const r of rows) realWorldDoc.push(`| [${esc(r.card.topic)}](${r.card.refPath}) | ${r.location} | ${r.how} | ${r.tradeoff} |`);
     realWorldDoc.push("");
   }
 }

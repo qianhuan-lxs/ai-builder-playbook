@@ -15,6 +15,7 @@
 | 我要解决 | 读 |
 | --- | --- |
 | 仓库没有能一键跑通的 lint、测试或 CI，AI 说「做完了」你没法核对；要给仓库配静态检查、单元测试或 CI | `skills/playbook-ai-coding/SKILL.md` 的「地基」一节 |
+| 让 AI 给代码补测试；检查 AI 写的测试是不是怎么改都能通过；测试里该断言什么、期望值怎么来 | `skills/playbook-ai-coding/references/foundation/unit-testing.md` |
 
 #### 交付工作流
 
